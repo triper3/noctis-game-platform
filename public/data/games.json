@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "games": [
+    {
+      "id": "stellar-echo",
+      "title": "星渊回响",
+      "subtitle": "INTO THE UNKNOWN",
+      "description": "为未来的探索冒险游戏预留的作品位。这里将承载下一段旅程，具体内容与上线时间待定。",
+      "genre": "探索冒险",
+      "status": "planned",
+      "theme": "violet",
+      "cover": "",
+      "launchUrl": "",
+      "featured": true
+    },
+    {
+      "id": "forest-letters",
+      "title": "林间来信",
+      "subtitle": "LET THE WORLD SLOW DOWN",
+      "description": "为未来的休闲治愈游戏预留的作品位。暂未提供游戏内容，等待一个适合慢慢展开的故事。",
+      "genre": "休闲治愈",
+      "status": "planned",
+      "theme": "emerald",
+      "cover": "",
+      "launchUrl": "",
+      "featured": false
+    },
+    {
+      "id": "frontier-era",
+      "title": "边境纪元",
+      "subtitle": "BUILD YOUR OWN WORLD",
+      "description": "为未来的策略模拟游戏预留的作品位。玩法与制作计划尚待确定，目前不可游玩。",
+      "genre": "策略模拟",
+      "status": "planned",
+      "theme": "amber",
+      "cover": "",
+      "launchUrl": "",
+      "featured": false
+    }
+  ]
+}
