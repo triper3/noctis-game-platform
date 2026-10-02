@@ -2173,3 +2173,38 @@ footer p {
     font-size: 13px;
   }
 }
+
+@media (max-width: 420px) {
+  body {
+    min-width: 0;
+  }
+  .topbar {
+    gap: 12px;
+  }
+  .breadcrumbs {
+    flex-shrink: 0;
+  }
+  .top-actions {
+    flex: 1;
+    min-width: 0;
+  }
+  .topbar .search-box {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .profile-avatar {
+    flex-shrink: 0;
+  }
+  .collection-strip > div:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+  .collection-strip small {
+    max-width: 145px;
+  }
+  .strip-icon,
+  .collection-numbers {
+    flex-shrink: 0;
+  }
+}
