@@ -10,3 +10,6 @@ output/
 PROJECT_STATUS.md
 AGENTS.md
 *.log
+.sites-runtime/
+.sites-checkout/
+.sites-checkout-*/
