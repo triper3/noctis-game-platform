@@ -1,0 +1,46 @@
+NOCTIS - Stellar Echo: Temple Gates / 星渊回响 · 古庙之门
+Background music credits (verified 2026-10-03)
+
+1. outer-sanctum.mp3 — Ancient Temple
+   Music by Alexandr Zhelanov.
+   Source: https://opengameart.org/content/ancient-temple
+   Author's channel: https://www.youtube.com/channel/UCxmng6_DMIayDwkiWGVzVRQ
+   Original file: https://opengameart.org/sites/default/files/Ancient%20Temple.ogg
+   Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+   License: https://creativecommons.org/licenses/by/4.0/
+   Legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+   Changes: converted from Ogg Vorbis to 128 kb/s MP3, resampled to 44.1 kHz
+   stereo, loudness adjusted for background use, and descriptive filename/ID3
+   tags added. Musical composition and duration are retained. In-game looping,
+   volume control, and scene transitions are playback operations.
+   Used for the entrance and outer chambers (rooms 1–4).
+
+2. sunken-halls.mp3 — Nautilus
+   Music by poinl.
+   Source: https://opengameart.org/content/nautilus
+   Original file: https://opengameart.org/sites/default/files/ambient2%28Nautilus%29_4.mp3
+   Dedicated to the public domain under CC0 1.0 Universal.
+   License: https://creativecommons.org/publicdomain/zero/1.0/
+   Legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+   Changes: re-encoded to 128 kb/s MP3, resampled to 44.1 kHz stereo, loudness
+   adjusted for background use, and descriptive filename/ID3 tags added.
+   Musical composition and duration are retained.
+   Used for the moonwater halls and inner sanctuary (rooms 5–8).
+
+3. stellar-heart.mp3 — Another space background track
+   (Original archive/file name: ObservingTheStar / Observing the Star)
+   Music by yd.
+   Source: https://opengameart.org/content/another-space-background-track
+   Original archive: https://opengameart.org/sites/default/files/ObservingTheStar.zip
+   Archive member used: ObservingTheStar.ogg
+   Dedicated to the public domain under CC0 1.0 Universal.
+   License: https://creativecommons.org/publicdomain/zero/1.0/
+   Legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+   Changes: converted from Ogg Vorbis to 128 kb/s MP3, resampled to 44.1 kHz
+   stereo, loudness adjusted for background use, and descriptive filename/ID3
+   tags added. Musical composition and duration are retained.
+   Used for the broken oracle and stellar core (rooms 9–10).
+
+The authors do not endorse this project. These music assets retain their own
+licenses, independently of this project's source code and generated artwork.
+Attribution for the CC0 tracks is voluntary and retained for provenance.

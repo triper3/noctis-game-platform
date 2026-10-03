@@ -3,3 +3,8 @@
 *.tsx text eol=lf
 *.json text eol=lf
 *.yml text eol=lf
+*.mp3 binary
+*.blend binary
+*.glb binary
+*.png binary
+*.webp binary

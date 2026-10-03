@@ -88,6 +88,30 @@
   gap: 15px;
   align-items: center;
 }
+.temple-header-actions { display: flex; align-items: center; gap: 12px; }
+.temple-music-icon { min-width: 42px; min-height: 42px; }
+.temple-music-strip { display: flex; align-items: center; gap: 10px; color: #c4b390; padding: 12px 14px; background: #131d26; border: 1px solid #8c9bab22; border-radius: 5px; }
+.temple-music-strip > span { flex: 1; min-width: 0; font-size: 11px; }
+.temple-music-strip small { display: block; margin-top: 4px; color: #879bab; font-size: 10px; overflow-wrap: anywhere; }
+.temple-music-strip button { display: grid; place-items: center; min-width: 42px; min-height: 42px; background: transparent; border: 1px solid #8c9bab30; color: #ddc9a0; border-radius: 50%; }
+.temple-audio-settings { padding: 10px 0 6px; }
+.temple-audio-now { display: flex; align-items: center; gap: 18px; color: #ddc9a0; }
+.temple-audio-now span { color: #98aab8; font-size: 11px; }
+.temple-audio-now h3 { margin: 8px 0; font-size: 18px; font-weight: 450; overflow-wrap: anywhere; }
+.temple-audio-description { line-height: 1.9; color: #afbdc9; font-size: 13px; margin: 22px 0; }
+.temple-audio-volume { display: block; margin: 26px 0 16px; }
+.temple-audio-volume > span { display: flex; justify-content: space-between; color: #b6c6d2; font-size: 12px; }
+.temple-audio-volume b { color: #ddc9a0; font-weight: 450; }
+.temple-audio-volume input { accent-color: #ddc9a0; width: 100%; height: 44px; cursor: pointer; margin-top: 8px; }
+.temple-audio-note { color: #8ea5b7; font-size: 11px; line-height: 1.8; overflow-wrap: anywhere; }
+.temple-music-credits { border-top: 1px solid #8396a430; margin-top: 24px; padding-top: 18px; font-size: 11px; color: #aab9c4; line-height: 1.9; }
+.temple-music-credits summary { color: #ddc9a0; cursor: pointer; min-height: 36px; }
+.temple-music-credits article { padding: 12px 0; border-bottom: 1px solid #8396a422; }
+.temple-music-credits article > span { display: block; font-size: 10px; color: #8d9da9; }
+.temple-music-credits a { color: #ddc9a0; overflow-wrap: anywhere; }
+.temple-music-credits article p { margin: 2px 0; }
+.temple-key-art { width: 112px; height: 112px; object-fit: contain; }
+.temple-key-inventory { width: 46px; height: 46px; object-fit: contain; }
 .temple-header-center span {
   color: #ddc9a0;
 }

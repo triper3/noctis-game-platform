@@ -1,13 +1,15 @@
 {
   "name": "noctis-game-platform",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --experimental-strip-types --test src/catalog.test.ts src/temple/model.test.ts"
+    "test": "node --experimental-strip-types --test src/catalog.test.ts src/temple/model.test.ts src/temple/audio.test.ts",
+    "blender:build": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/blender/run-blender.ps1 -Mode Build",
+    "blender:validate": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/blender/run-blender.ps1 -Mode Validate"
   },
   "dependencies": {
     "lucide-react": "^1.50.0",

@@ -32,6 +32,8 @@ npm run preview # 预览 dist，需要先停止占用 4173 的开发服务
 - 配置导出与导入，导入替换前确认。
 - 原生弹窗的键盘操作、Esc 关闭、焦点恢复、减少动画设置。
 - 十关古庙探索：独立背景、探索热点、背包、手记、分层提示、可重试机关、关卡地图、通关结局与独立浏览器存档。
+- 三段神庙配乐随探索阶段切换，支持淡入淡出、静音和音量。点击开始游戏或音乐按钮后播放；游戏暂停或页面进入后台时暂停。音乐设置中可查看来源鸣谢。
+- Blender 设计/建模工作流已接入：门廊石钥在 Blender 建模、渲染并导出 GLB，透明渲染图用于第一关物品与背包。
 
 ## 数据存放方式
 
@@ -54,11 +56,15 @@ npm run preview # 预览 dist，需要先停止占用 4173 的开发服务
 
 ## 工程与 GitHub
 
+设计与建模优先用 Blender。双击 `打开Blender.cmd` 打开石钥源场景；`npm run blender:build` 重新建模/渲染/导出，`npm run blender:validate` 回导检验模型与透明图片。使用现有本机 Blender 或 `BLENDER_EXE` 指定路径，浏览器玩家不需要安装 Blender。当前为已验证的 CLI/Python 连接；详细说明见 [Blender 工作流](docs/BLENDER_WORKFLOW.md)。
+
 - React + TypeScript + Vite，图标使用 Lucide。
 - `src/App.tsx`：页面、交互和槽位编辑。
 - `src/catalog.ts`：校验、存储、导入导出、默认回退。
 - `src/styles.css`：响应式主题和样式。
 - `src/temple/`：古庙游戏界面、十关数据与防御性存档/动作引擎；游戏按需加载。
+- `public/audio/temple/`：三首已核对授权的场景音乐与公开鸣谢，见 [音乐来源](docs/AUDIO_SOURCES.md)。音乐与声音偏好不混入游戏进度，清空旅程不会清空音量设置。
+- `assets/blender/`、`tools/blender/`：Blender 源场景、构建/渲染与验证脚本。`public/models/temple/stone-key.glb` 供后续三维使用；当前网页展示该模型的透明渲染图。
 - `public/images/covers/` 与 `public/images/temple/`：三张独立封面和十张关卡背景；精确提示词与元数据见 [外庭素材](docs/ARTWORK_OUTER.md) 和 [内殿素材](docs/ARTWORK_INNER.md)。
 - `public/images/noctis-portal.png`：内置 imagegen 生成的背景，提示词见 [素材记录](docs/ARTWORK.md)。
 - `.github/workflows/ci.yml`：提交和 PR 自动运行测试、类型检查与构建。

@@ -15,10 +15,13 @@ import {
   LockKeyhole,
   Map,
   Moon,
+  Music2,
   RotateCcw,
   Settings2,
   Sparkles,
   Sun,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
 import { TEMPLE_LEVELS } from "./levels";
@@ -33,6 +36,8 @@ import {
   saveTempleSave,
 } from "./model";
 import type { TempleAction } from "./model";
+import { useTempleMusic } from "./useTempleMusic";
+import { MUSIC_CREDITS } from "./music-tracks";
 import "./temple.css";
 
 const asset = (path: string) =>
@@ -43,6 +48,7 @@ type Overlay =
   | { kind: "journal" }
   | { kind: "map" }
   | { kind: "pause" }
+  | { kind: "audio" }
   | null;
 
 function TempleDialog({
@@ -115,6 +121,8 @@ export default function TempleGame() {
       : undefined;
   const mechanism = level.mechanism;
   const inspected = level.hotspots.filter((h) => room.inspected.includes(h.id));
+  const music = useTempleMusic(level.id, started, overlay?.kind === "pause");
+  const musicAudible = music.state.status === "playing" && !music.state.muted && music.state.volume > 0;
 
   useEffect(() => {
     document.title = "星渊回响 · 古庙之门 | NOCTIS";
@@ -155,6 +163,10 @@ export default function TempleGame() {
     act({ type: "inspect", hotspotId: id });
     setOverlay({ kind: "object", id });
   }
+  function closeOverlay() {
+    if (overlay?.kind === "pause") void music.startMusic();
+    setOverlay(null);
+  }
   function cancelTransition() {
     if (transitionTimer.current !== null) {
       clearTimeout(transitionTimer.current);
@@ -176,6 +188,7 @@ export default function TempleGame() {
     );
   }
   function begin() {
+    void music.startMusic();
     setStarted(true);
     setShowEnding(complete && level.id === 10 && room.cleared);
     setMessage(level.story);
@@ -211,6 +224,10 @@ export default function TempleGame() {
           <i />
           古庙之门
         </div>
+        <div className="temple-header-actions">
+          <button className="temple-icon temple-music-icon" aria-label="音乐设置" onClick={() => setOverlay({ kind: "audio" })}>
+            {musicAudible ? <Volume2 size={18} /> : <VolumeX size={18} />}
+          </button>
         {started ? (
           <button
             className="temple-icon"
@@ -229,6 +246,7 @@ export default function TempleGame() {
             返回大厅
           </a>
         )}
+        </div>
       </header>
       {!started ? (
         <main className="temple-title-screen">
@@ -433,7 +451,7 @@ export default function TempleGame() {
                   <div className="temple-items">
                     {inventory.map((item) => (
                       <div key={item.id} className="temple-item">
-                        <Gem size={22} />
+                        {item.id === "gate-key" ? <img className="temple-key-inventory" src={asset("images/temple/stone-key.png")} alt="" /> : <Gem size={22} />}
                         <span>{item.name}</span>
                       </div>
                     ))}
@@ -476,6 +494,14 @@ export default function TempleGame() {
               <p className="temple-save-label">
                 {saveError ? "进度暂未保存" : "进度自动保存在此浏览器"}
               </p>
+              <div className="temple-music-strip">
+                <Music2 size={15} />
+                <span>{musicAudible ? "神庙的声音" : "音乐已静默"}<small>{music.state.title}</small></span>
+                <button aria-label={musicAudible ? "静音背景音乐" : "开启背景音乐"} onClick={music.toggleMusic}>
+                  {musicAudible ? <Volume2 size={16} /> : <VolumeX size={16} />}
+                </button>
+              </div>
+              {music.state.error && <p className="temple-audio-note" role="status">{music.state.error}</p>}
             </aside>
           </div>
           <div className="temple-depth">
@@ -509,14 +535,18 @@ export default function TempleGame() {
                   ? "神庙地图"
                   : overlay.kind === "journal"
                     ? "探索手记"
+                    : overlay.kind === "audio"
+                      ? "神庙的声音"
                     : "旅途稍歇"
           }
-          onClose={() => setOverlay(null)}
+          onClose={closeOverlay}
         >
           {overlay.kind === "object" && selectedObject && (
             <div className="temple-object-detail">
               <div className="temple-object-emblem">
-                {selectedObject.item ? (
+                {selectedObject.item?.id === "gate-key" ? (
+                  <img className="temple-key-art" src={asset("images/temple/stone-key.png")} alt="门廊石钥，带金色门形纹饰的古老石钥" />
+                ) : selectedObject.item ? (
                   <Gem size={40} strokeWidth={1} />
                 ) : (
                   <BookOpen size={40} strokeWidth={1} />
@@ -748,7 +778,7 @@ export default function TempleGame() {
               <p>你的旅程已走过 {completed} 道门。进度会保存在当前浏览器。</p>
               <button
                 className="temple-button temple-primary"
-                onClick={() => setOverlay(null)}
+                onClick={closeOverlay}
               >
                 继续探索
                 <ArrowRight size={16} />
@@ -757,7 +787,7 @@ export default function TempleGame() {
                 className="temple-button temple-secondary"
                 onClick={() => {
                   act({ type: "resetLevel" });
-                  setOverlay(null);
+                  closeOverlay();
                 }}
               >
                 重新探索本关
@@ -806,6 +836,28 @@ export default function TempleGame() {
                   清空进度，重新开始
                 </button>
               )}
+            </div>
+          )}
+          {overlay.kind === "audio" && (
+            <div className="temple-audio-settings">
+              <div className="temple-audio-now">
+                <Music2 size={26} strokeWidth={1} />
+                <div><span>当前场景配乐</span><h3>{music.state.title}</h3></div>
+              </div>
+              <p className="temple-audio-description">外庭的低语、地下水廊的回声，逐渐走向星渊。音乐会随探索阶段轻柔过渡。</p>
+              <button className="temple-button temple-primary" onClick={music.toggleMusic}>
+                {musicAudible ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                {musicAudible ? "静音背景音乐" : music.state.status === "error" || music.state.status === "blocked" ? "重试播放音乐" : "开启背景音乐"}
+              </button>
+              <label className="temple-audio-volume"><span>背景音乐音量 <b>{music.state.volume}%</b></span>
+                <input type="range" min="0" max="100" step="1" value={music.state.volume} aria-label="背景音乐音量" onChange={e => music.setVolume(Number(e.target.value))} />
+              </label>
+              <p className="temple-audio-note" role="status">{music.state.error || music.warning || (music.state.status === "loading" ? "正在加载这段音乐…" : music.state.muted || music.state.volume === 0 ? "当前静音。声音偏好保存在此浏览器。" : musicAudible ? "正在播放。离开页面或暂停游戏时，音乐也会暂停。" : "点击开启音乐即可播放。")}</p>
+              <details className="temple-music-credits"><summary>音乐鸣谢与授权</summary>
+                {MUSIC_CREDITS.map(credit => <article key={credit.id}><span>{credit.phase}</span><a href={credit.source} target="_blank" rel="noreferrer">{credit.title}</a><p>{credit.author} · <a href={credit.licenseUrl} target="_blank" rel="noreferrer">{credit.license}</a></p></article>)}
+                <p>三首作品均已重新编码并调整响度。感谢创作者允许分享这些声音。</p>
+                <a href={asset("audio/temple/ATTRIBUTION.txt")} target="_blank" rel="noreferrer">查看完整来源与处理说明</a>
+              </details>
             </div>
           )}
         </TempleDialog>

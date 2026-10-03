@@ -1,0 +1,23 @@
+{
+  "asset_id": "gate-key",
+  "title": "门廊石钥",
+  "origin": "Original Blender mesh and render",
+  "blender_version": "4.5.12 LTS",
+  "source": "assets/blender/temple-stone-key.blend",
+  "generator": "tools/blender/build_stone_key.py",
+  "model": "public/models/temple/stone-key.glb",
+  "icon": "public/images/temple/stone-key.png",
+  "icon_resolution": [
+    512,
+    512
+  ],
+  "render_samples": 48,
+  "mesh_objects": 20,
+  "materials": [
+    "Weathered temple limestone",
+    "Ancient brushed gold inlay",
+    "Recess shadow stone"
+  ],
+  "license": "Original project asset; no external mesh or texture used",
+  "gltf_material_note": "glTF uses the PBR base colors; the tiny procedural stone bump is render-only."
+}
