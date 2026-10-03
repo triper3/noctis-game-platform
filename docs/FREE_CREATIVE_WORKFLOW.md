@@ -1,0 +1,82 @@
+# 全免费美术制作工具
+
+用户要求本项目工具和素材采购费用为0元。使用官方免费发行版、开源软件以及公开免费的许可素材，不使用付费订阅、付费插件或限时试用作为制作前提。
+
+## 工具与连接方式
+
+| 工具 | 位置/作用 | 接入方式 |
+| --- | --- | --- |
+| Blender 4.5.12 LTS | 复用现有 D 盘安装，建模、雕刻、布光和渲染 | CLI/Python，见 `BLENDER_WORKFLOW.md` |
+| Rigify | 已有 Blender 自带，创建骨骼控制系统 | 后台 Python 实际生成测试人体 rig；蒙皮和动作需按人物设计继续制作 |
+| Krita 5.3.4 | `E:\创作工具\Krita-5.3.4`，二维贴图、符文、笔刷绘制 | CLI 导入/导出、可编辑文件；官网便携 ZIP 免费 |
+| Material Maker 1.7 | `E:\创作工具\MaterialMaker-1.7`，程序化 PBR 材质 | 便携编辑器、可编辑 `.ptex`；批处理用官方源码 API + Godot 4.7 |
+| Godot 4.7 stable | `E:\创作工具\Godot-4.7` | 免费运行器，运行 Material Maker 源码的批量材质导出 |
+| Three.js | 项目 E 盘 `node_modules`，独立网页素材工作台 | Vite 构建与 GLB/PBR 加载；仅制作预览，主游戏不加载 |
+
+**这是已配置的本机制作流程，不是在线 MCP 服务。** 浏览器里的正式游戏只使用发布后的静态成品，不调用本机软件。Krita 绘画、人物雕刻和美术调整不会因配置入口而自动完成；脚本覆盖可重复的导出、导入和检查步骤。
+
+下载的软件包保存在 `E:\创作工具\downloads`，校验及来源在 `tools/creative/krita/download-manifest.json`、`tools/creative/material-maker/download-manifest.json`。安装包是软件安装资源，不是游戏发布回退备份；软件主体不提交到 GitHub。
+
+Krita 明确使用 `--resource-location` 保存大部分笔刷/资源到 E 盘。Windows 的已知文件夹机制可能仍将少量配置或日志放到 C 盘用户目录；没有移动、删除这些文件，也未修改系统 PATH、默认文件关联或全局环境。
+
+Material Maker 原版 EXE 的批量导出在本机发生访问冲突。实际可用的批处理采用官方 1.7 源码和 Godot 4.7，等待初始化后调用材质 API；已重复导出六张512×512贴图，哈希一致。原版桌面编辑器保留，不能把批处理绕过方案描述为原版 CLI 已修复。详见 `tools/creative/material-maker/README.md`。
+
+## 统一入口
+
+双击项目根目录 `创作工具.cmd`，选择 Blender、Krita、Material Maker、网页预览、状态或完整验证。菜单是用户主动操作入口；后台检查采用隐藏批处理。
+
+```powershell
+npm run creative:status   # 查看安装与连接记录
+npm run creative:rigify   # 真正生成一个 Rigify 检查源场景
+npm run creative:validate # Krita 导出、材质检查、Blender导入/导出、预览构建
+npm run asset:dev         # 本机预览 http://127.0.0.1:5193/
+npm run asset:test        # 路径与清单边界测试
+npm run asset:build       # 生成独立制作预览到 output/creative-tools/preview
+npm run asset:preview     # 预览该独立构建产物
+```
+
+预览只监听 `127.0.0.1:5193`，不是正式游戏网址；关闭制作窗口可停服务，重新执行命令可再开启。
+
+Krita 导出自己绘制的纹理：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/creative/krita/run-krita.ps1 `
+  -Mode Export -InputFile 'E:\我的素材\门纹.kra' -OutputFile 'E:\我的素材\门纹.png'
+```
+
+源文件和输出文件都使用明确路径，已有输出不会被批处理覆盖。`KRITA_EXE`、`MATERIAL_MAKER_EXE` 与 `BLENDER_EXE` 可用于其他安装位置；不需要修改全局 PATH。
+
+重新导出 Material Maker 材质时指定空目录：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/creative/material-maker/run-material-maker.ps1 `
+  -Mode Export -OutputDirectory 'E:\我的素材\新石材'
+```
+
+`MATERIAL_MAKER_EXE` 选择桌面编辑器；批处理运行器和源码位置读取下载记录的 `validated` 项。
+
+## 制作与浏览器检查
+
+1. 在 Blender 中确定人物、道具或建筑的结构，保留可编辑 `.blend` 和设计脚本。
+2. 用 Blender Texture Paint/Krita 绘制需要人工控制的细节；用 Material Maker 节点制作石材、金属、木纹等材质。Material Maker 的三维绘制属于实验性功能，主要采用其程序材质能力。
+3. 材质导出以 `albedo`、`normal`、`roughness`、`metallic`、`ao`、`height` 的 JSON 映射记录，保留原文件名和来源许可。Blender 将四张数据 EXR 以 Raw 转换为网页 PNG，保留原 EXR；实际渲染样板连接颜色、法线、粗糙度和金属度，AO/高度加载并保留。网页工作台读取六张贴图，法线与高度同时存在时优先显示法线；高度不会改变网格轮廓。
+4. 网页工作台默认读取现有 `public/models/temple/stone-key.glb`。可旋转、缩放、调整曝光、检查线框/法线；导出动画后可选择动作片段。当前石钥没有动画，不显示虚假的动作。
+5. 只读路径 `/creative-materials/` 对应 `output/creative-tools/material-maker`。填 `/creative-materials/maps.json` 可检查导出材质球；同时填写 GLB 路径可临时替换预览材质，不修改模型源和线上成品。
+
+GLB 示例地址：`http://127.0.0.1:5193/?model=/models/temple/stone-key.glb`。
+材质球示例地址：`http://127.0.0.1:5193/?maps=/creative-materials/maps.json`。
+
+工作台读取同源、自包含、未压缩 GLB；模型超过64MiB应先优化。DRACO/KTX2压缩资产需将匹配解码器另行加入制作流程后再使用，不能把保留扩展类型当作已经验证支持。
+
+`output/creative-tools` 是生成的技术检查样板和预览，可重复构建，不是发布回退归档。Blender 验证每次生成独立时间目录；已有转换 PNG 经来源和内容哈希检查后复用，已改动的 PNG/清单拒绝覆盖。验证样板不自动进入 `public/` 或现有十关游戏；真实美术升级需要设计、性能检查和独立发布。
+
+## 免费素材与许可
+
+- [Blender](https://code.blender.org/2019/06/blender-is-free-software/) 免费开源，可用于商业创作。
+- [Krita 官网下载](https://krita.org/en/download/)免费；[许可](https://krita.org/en/about/license/)允许商业创作。商店支持版并非本项目使用版本。
+- [Material Maker](https://rodzilla.itch.io/material-maker)可选择0美元下载，[源代码 MIT](https://github.com/RodZill4/material-maker/blob/master/LICENSE.md)；程序许可与额外下载素材的许可分别核对。
+- [Three.js MIT](https://github.com/mrdoob/three.js/blob/dev/LICENSE)；项目保留依赖许可。
+- [Godot MIT](https://godotengine.org/license/)；运行器免费，原安装目录保留许可证。
+- [Poly Haven](https://polyhaven.com/license)、[ambientCG](https://docs.ambientcg.com/license/)公开免费资源采用CC0。手动下载素材并保留来源，不把付费支持插件、提前访问或整个库同步当作已接入。
+
+软件授权和上述选定免费素材采购可以为0元；实际制作仍需要时间和现有硬件，不承诺托管、算力或账号额度无限免费。

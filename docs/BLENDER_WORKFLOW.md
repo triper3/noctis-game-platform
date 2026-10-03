@@ -50,6 +50,8 @@ GLB 使用 glTF 支持的基础色、金属度和粗糙度；细小程序化石�
 
 ## 后续美术规则
 
+免费扩展制作流程已接入 Krita、Material Maker 1.7 官方源码 API + Godot 4.7、Blender 自带 Rigify，以及独立 Three.js GLB/PBR 工作台。新下载软件在 E 盘，使用 `创作工具.cmd` 或 `npm run creative:validate`；实际导出、转换、骨骼生成和浏览器检查见 [全免费制作流程](FREE_CREATIVE_WORKFLOW.md)。现有 Blender 安装继续复用。
+
 - 今后涉及物品、机关、建筑、场景结构、灯光或三维设计时，优先在 Blender 创建/调整，保留 `.blend` 源与可重复生成脚本，再导出网页需要的 GLB 或渲染图。
 - 需要概念图、纹理或声音时可以结合其他工具，按素材许可记录来源；现有 imagegen 场景和封面没有在本轮冒充 Blender 重建。
 - 稳定物品 ID 与存档含义保持一致；改模型外观不改变游戏 ID。

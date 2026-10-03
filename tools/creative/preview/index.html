@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121b1e'/%3E%3Cpath d='M18 46V18l28 28V18' fill='none' stroke='%23bdd298' stroke-width='6' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <title>NOCTIS · 素材工作台</title>
+  </head>
+  <body>
+    <main class="workbench">
+      <header class="masthead">
+        <div><p class="eyebrow">NOCTIS / CREATIVE TOOLS</p><h1>素材工作台</h1><p class="intro">检查 Blender 模型和 Material Maker 贴图，准备下一件遗物。</p></div>
+        <span class="local-badge">本机制作工具</span>
+      </header>
+      <section class="stage-layout">
+        <div class="viewport-shell">
+          <div id="viewport" class="viewport" aria-label="可旋转和缩放的三维素材预览"></div>
+          <div class="stage-label"><span id="stage-mode">GLB 模型</span><span>拖动旋转 · 滚轮缩放 · 双指缩放</span></div>
+          <div id="status" class="status" role="status" aria-live="polite">准备渲染环境…</div>
+        </div>
+        <aside class="sidebar">
+          <section class="panel"><h2>素材</h2>
+            <form id="asset-form">
+              <label for="model-path">模型路径（GLB）</label>
+              <input id="model-path" name="model" spellcheck="false" autocomplete="off" value="/models/temple/stone-key.glb" />
+              <label for="maps-path">PBR 贴图目录或 JSON 清单（可选）</label>
+              <input id="maps-path" name="maps" spellcheck="false" autocomplete="off" placeholder="/creative-materials/maps.json" />
+              <p class="field-note">模型读取 public；本地材质读取 output/creative-tools/material-maker。只填贴图显示材质球；同时填模型与贴图则替换模型材质供检查。</p>
+              <button type="submit" class="primary">加载素材</button>
+            </form>
+          </section>
+          <section class="panel"><h2>视图</h2>
+            <div class="button-pair"><button id="reset-view" type="button">重置视角</button><button id="auto-rotate" type="button" aria-pressed="false">自动旋转</button></div>
+            <label for="exposure">光照曝光 <output id="exposure-value">1.0</output></label>
+            <input id="exposure" type="range" min="0.3" max="2.2" step="0.1" value="1" />
+            <label for="geometry-view">表面显示</label>
+            <select id="geometry-view"><option value="material">原始材质</option><option value="wireframe">线框叠加</option><option value="normal">法线方向</option></select>
+            <label for="animation">动画片段</label><select id="animation" disabled><option value="">无动画片段</option></select>
+          </section>
+          <section class="panel"><h2>素材信息</h2><dl id="asset-info"><dt>状态</dt><dd>等待加载</dd></dl><p id="asset-warning" class="asset-warning" role="alert" hidden></p></section>
+          <p class="footnote">免费 Three.js 渲染。这里的改动只作用于预览，不修改源文件或线上游戏。</p>
+        </aside>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

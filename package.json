@@ -9,7 +9,14 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --experimental-strip-types --test src/catalog.test.ts src/temple/model.test.ts src/temple/audio.test.ts",
     "blender:build": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/blender/run-blender.ps1 -Mode Build",
-    "blender:validate": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/blender/run-blender.ps1 -Mode Validate"
+    "blender:validate": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/blender/run-blender.ps1 -Mode Validate",
+    "creative:status": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/creative/run-creative.ps1 -Mode Status",
+    "creative:validate": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/creative/run-creative.ps1 -Mode Validate",
+    "creative:rigify": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/creative/run-creative.ps1 -Mode Rigify",
+    "asset:dev": "vite --config tools/creative/preview/vite.config.ts",
+    "asset:build": "tsc -p tools/creative/preview/tsconfig.json && vite build --config tools/creative/preview/vite.config.ts",
+    "asset:preview": "vite preview --config tools/creative/preview/vite.config.ts",
+    "asset:test": "node --experimental-strip-types --test tools/creative/preview/paths.test.ts"
   },
   "dependencies": {
     "lucide-react": "^1.50.0",
@@ -20,7 +27,9 @@
     "@types/node": "^26.6.4",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.186.0",
     "@vitejs/plugin-react": "^6.1.1",
+    "three": "^0.186.1",
     "typescript": "^7.0.2",
     "vite": "^8.3.2"
   }

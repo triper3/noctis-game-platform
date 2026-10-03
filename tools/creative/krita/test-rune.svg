@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Original CC0 Krita file-bridge validation texture</title>
+  <rect width="256" height="256" fill="#28343c"/>
+  <rect x="16" y="16" width="224" height="224" rx="18" fill="#596468"/>
+  <path d="M48 194V98a80 80 0 0 1 160 0v96" fill="none" stroke="#d6b879" stroke-width="12"/>
+  <path d="M128 72l32 56-32 56-32-56z" fill="#79c6bd"/>
+  <path d="M128 93v70M108 128h40" fill="none" stroke="#e4d6ae" stroke-width="6"/>
+  <rect x="44" y="212" width="168" height="8" rx="4" fill="#28343c"/>
+</svg>

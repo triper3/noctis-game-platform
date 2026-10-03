@@ -58,6 +58,8 @@ npm run preview # 预览 dist，需要先停止占用 4173 的开发服务
 
 设计与建模优先用 Blender。双击 `打开Blender.cmd` 打开石钥源场景；`npm run blender:build` 重新建模/渲染/导出，`npm run blender:validate` 回导检验模型与透明图片。使用现有本机 Blender 或 `BLENDER_EXE` 指定路径，浏览器玩家不需要安装 Blender。当前为已验证的 CLI/Python 连接；详细说明见 [Blender 工作流](docs/BLENDER_WORKFLOW.md)。
 
+本项目制作工具和素材选型要求全免费。新增 Krita、Material Maker 的 E 盘官方便携安装与命令行入口，启用 Blender 自带 Rigify，并增加独立 Three.js 素材工作台。双击 `创作工具.cmd` 进入统一菜单；`npm run creative:status` 查看连接，`npm run creative:validate` 检查制作流程，`npm run asset:dev` 在 `127.0.0.1:5193` 检查 GLB/材质。软件安装文件不进入 Git，工作台不改变现有游戏玩法，也未配置为在线 MCP。详见 [全免费制作流程](docs/FREE_CREATIVE_WORKFLOW.md)。
+
 - React + TypeScript + Vite，图标使用 Lucide。
 - `src/App.tsx`：页面、交互和槽位编辑。
 - `src/catalog.ts`：校验、存储、导入导出、默认回退。
