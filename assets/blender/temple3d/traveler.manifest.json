@@ -1,0 +1,32 @@
+{
+  "bytes": 607164,
+  "sha256": "e1a041a7610098b69c0c94d247288e911410f3af963f789f03537365956d0a71",
+  "mesh_primitives": 11,
+  "triangles": 13716,
+  "animations": [
+    "Idle",
+    "Walk"
+  ],
+  "skins": 1,
+  "named_nodes": [
+    "head",
+    "hand.L",
+    "forearm.L",
+    "upper_arm.L",
+    "hand.R",
+    "forearm.R",
+    "upper_arm.R",
+    "spine",
+    "foot.L",
+    "shin.L",
+    "thigh.L",
+    "foot.R",
+    "shin.R",
+    "thigh.R",
+    "pelvis",
+    "root",
+    "AsterSkinnedMesh",
+    "AsterRig",
+    "traveler"
+  ]
+}

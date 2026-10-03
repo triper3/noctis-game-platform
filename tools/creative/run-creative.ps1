@@ -42,7 +42,7 @@ function Prepare-WebMaterial([string]$ExportManifest) {
 
 if ($Mode -eq 'Menu') {
     Write-Host 'NOCTIS 免费创作工具'
-    Write-Host '1  Blender 建模（打开现有石钥）'
+    Write-Host '1  Blender 建模（打开神庙与主角）'
     Write-Host '2  Krita 贴图绘制'
     Write-Host '3  Material Maker 材质节点'
     Write-Host '4  Three.js 网页模型预览（仅本机）'
@@ -68,7 +68,7 @@ switch ($Mode) {
     }
     'Krita' { Invoke-CreativeScript (Join-Path $PSScriptRoot 'krita\run-krita.ps1') @('-Mode', 'Open') }
     'MaterialMaker' { Invoke-CreativeScript (Join-Path $PSScriptRoot 'material-maker\run-material-maker.ps1') @('-Mode', 'Open') }
-    'Blender' { Invoke-CreativeScript (Join-Path $projectRoot 'tools\blender\run-blender.ps1') @('-Mode', 'Open') }
+    'Blender' { Invoke-CreativeScript (Join-Path $projectRoot 'tools\blender\run-blender.ps1') @('-Mode', 'WorldOpen') }
     'Rigify' { Invoke-FreeBlender '' }
     'Validate' {
         Invoke-CreativeScript (Join-Path $PSScriptRoot 'krita\run-krita.ps1') @('-Mode', 'Validate')

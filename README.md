@@ -2,9 +2,11 @@
 
 深色风格的个人游戏平台，预留游戏作品位，随时添加自己的新世界。
 
-当前已接入第一个可玩的游戏 **《星渊回响 · 古庙之门》**：在异世界神庙中点击探索、收集遗物、破解机关，逐步穿过十道门。另两款“林间来信”“边境纪元”仍为规划中槽位。三款作品各有独立 imagegen 场景封面。
+第一个游戏 **《星渊回响 · 古庙之门》** 已在源码 **0.4.0** 中升级为三维探索：操控有骨骼动画的原创旅人，走进十座古庙，观察实体道具、安装遗物、完成分阶段机关并穿过十道门。另两款“林间来信”“边境纪元”仍为规划中槽位。三款作品各有独立 imagegen 场景封面。
 
 正式游戏入口：https://games.soldavia-demo.com/#/play/stellar-echo 。操作与关卡说明见 [古庙探索指南](docs/TEMPLE_GUIDE.md)，GitHub 工程借鉴记录见 [参考说明](docs/REFERENCE_NOTES.md)。
+
+**当前源码版本0.4.0。** 54项自动检查、Blender模型回导与生产构建通过；十关真实操作、结局、刷新恢复和手机控制已验证。GitHub推送与网站发布分别执行，准确部署提交及结果保存在本地协作文件 `PROJECT_STATUS.md`。三维玩法、控制及资产预算见 [三维古庙说明](docs/TEMPLE_3D.md)。
 
 ## 本地启动
 
@@ -18,7 +20,7 @@ npm run dev
 打开 http://127.0.0.1:4173/ 。Windows 也可以双击 `启动平台.cmd`；首次运行会安装依赖。请通过开发服务器访问，不要直接双击 `index.html`。端口被占用时应复用已经启动的平台，或者停止旧服务后再启动。
 
 ```powershell
-npm test       # 数据校验、存储与备份测试
+npm test       # 目录、存档、十关动作、平面寻路与特效检查
 npm run build # TypeScript 检查与生产构建
 npm run preview # 预览 dist，需要先停止占用 4173 的开发服务
 ```
@@ -31,9 +33,12 @@ npm run preview # 预览 dist，需要先停止占用 4173 的开发服务
 - “可游玩”槽位通过安全的新窗口打开游戏地址；未完成作品不显示虚假启动入口。
 - 配置导出与导入，导入替换前确认。
 - 原生弹窗的键盘操作、Esc 关闭、焦点恢复、减少动画设置。
-- 十关古庙探索：独立背景、探索热点、背包、手记、分层提示、可重试机关、关卡地图、通关结局与独立浏览器存档。
+- 十座真实三维古庙：外庭、壁画厅、镜庭、衡殿、水廊、藏书室、观测室、祭殿、神谕前室与星渊核心；有可行走地面、建筑/装置实体、碰撞与近距离交互。
+- 原创行者阿斯特：兜帽、披风、五官、肩甲、靴扣和具体背包；16骨骼、真实蒙皮与Idle/Walk动画。16件遗物有独立模型和透明物品图，背包展示具体形象。
+- 分阶段谜题包括显露/安装道具、校零再配重、排淤再导水、保存两种联灯状态、联动镜阵/星盘及分段记忆；背包、手记、分层提示、地图、结局和浏览器存档保留。
+- 拾取汇聚粒子、发光符阵、机关光束、门封印与穿门效果；暂停菜单提供流畅/均衡/华丽画质和减弱动态效果。
 - 三段神庙配乐随探索阶段切换，支持淡入淡出、静音和音量。点击开始游戏或音乐按钮后播放；游戏暂停或页面进入后台时暂停。音乐设置中可查看来源鸣谢。
-- Blender 设计/建模工作流已接入：门廊石钥在 Blender 建模、渲染并导出 GLB，透明渲染图用于第一关物品与背包。
+- 三维人物、建筑、机关、遗物与背包由免费Blender工作流真实建模/渲染/导出，保留可编辑源；石墙使用真实Material Maker PBR贴图。
 
 ## 数据存放方式
 
@@ -56,17 +61,18 @@ npm run preview # 预览 dist，需要先停止占用 4173 的开发服务
 
 ## 工程与 GitHub
 
-设计与建模优先用 Blender。双击 `打开Blender.cmd` 打开石钥源场景；`npm run blender:build` 重新建模/渲染/导出，`npm run blender:validate` 回导检验模型与透明图片。使用现有本机 Blender 或 `BLENDER_EXE` 指定路径，浏览器玩家不需要安装 Blender。当前为已验证的 CLI/Python 连接；详细说明见 [Blender 工作流](docs/BLENDER_WORKFLOW.md)。
+设计与建模优先用 Blender。`npm run blender:world:build` 生成三维角色/建筑/遗物和透明渲染图，`npm run blender:world:validate` 回导四份GLB并验证实际骨骼变形与图片。用 `tools/blender/run-blender.ps1 -Mode WorldOpen` 打开新的古庙源。`打开Blender.cmd`、`blender:build` 与 `blender:validate` 仍保留首枚石钥的原入口。使用现有本机Blender或 `BLENDER_EXE` 指定路径，浏览器玩家不需要安装Blender。连接为CLI/Python，详见 [Blender工作流](docs/BLENDER_WORKFLOW.md)。
 
-本项目制作工具和素材选型要求全免费。新增 Krita、Material Maker 的 E 盘官方便携安装与命令行入口，启用 Blender 自带 Rigify，并增加独立 Three.js 素材工作台。双击 `创作工具.cmd` 进入统一菜单；`npm run creative:status` 查看连接，`npm run creative:validate` 检查制作流程，`npm run asset:dev` 在 `127.0.0.1:5193` 检查 GLB/材质。软件安装文件不进入 Git，工作台不改变现有游戏玩法，也未配置为在线 MCP。详见 [全免费制作流程](docs/FREE_CREATIVE_WORKFLOW.md)。
+本项目制作工具和素材选型要求全免费。复用E盘Krita、Material Maker/Godot与现有D盘Blender，自带Rigify的生成验证入口保留；当前阿斯特采用为网页设计的16骨骼。双击 `创作工具.cmd` 进入菜单；`creative:status` 查看连接，`creative:validate` 检查工具链，`asset:dev` 在 `127.0.0.1:5193` 单独检查GLB/材质。Three.js同时用于0.4.0游戏中的实际三维渲染。软件安装文件不进入Git，未配置在线MCP，详见 [全免费制作流程](docs/FREE_CREATIVE_WORKFLOW.md)。
 
 - React + TypeScript + Vite，图标使用 Lucide。
 - `src/App.tsx`：页面、交互和槽位编辑。
 - `src/catalog.ts`：校验、存储、导入导出、默认回退。
 - `src/styles.css`：响应式主题和样式。
-- `src/temple/`：古庙游戏界面、十关数据与防御性存档/动作引擎；游戏按需加载。
+- `src/temple/`：游戏界面、十关分阶段谜题、空间布局、防御性存档/动作引擎；`three/`负责角色/环境加载、平面寻路、碰撞、镜头与特效，游戏按需加载。
 - `public/audio/temple/`：三首已核对授权的场景音乐与公开鸣谢，见 [音乐来源](docs/AUDIO_SOURCES.md)。音乐与声音偏好不混入游戏进度，清空旅程不会清空音量设置。
-- `assets/blender/`、`tools/blender/`：Blender 源场景、构建/渲染与验证脚本。`public/models/temple/stone-key.glb` 供后续三维使用；当前网页展示该模型的透明渲染图。
+- `assets/blender/temple3d/`、`tools/blender/build_temple_world.py`：可编辑三维源、模型清单与制作脚本；`public/models/temple3d/`为四份GLB，`public/images/temple/items/`为16件道具、背包及人物的透明渲染图。原`temple/stone-key.glb`和石钥脚本保留。
+- `public/textures/temple3d/`：真正烘焙的石材颜色/法线/粗糙度贴图与MIT公开许可通知。
 - `public/images/covers/` 与 `public/images/temple/`：三张独立封面和十张关卡背景；精确提示词与元数据见 [外庭素材](docs/ARTWORK_OUTER.md) 和 [内殿素材](docs/ARTWORK_INNER.md)。
 - `public/images/noctis-portal.png`：内置 imagegen 生成的背景，提示词见 [素材记录](docs/ARTWORK.md)。
 - `.github/workflows/ci.yml`：提交和 PR 自动运行测试、类型检查与构建。

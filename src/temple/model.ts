@@ -1,5 +1,5 @@
-import { getTempleLevel, TEMPLE_LEVELS } from "./levels.ts";
-import type { TempleItem, TempleLevel } from "./levels.ts";
+import { getLegacyTempleLevel, getTempleLevel, TEMPLE_LEVELS } from "./levels.ts";
+import type { TempleItem, TempleLevel, TempleSceneInteraction } from "./levels.ts";
 
 export const TEMPLE_SAVE_KEY = "noctis.temple.progress.v1";
 export const TEMPLE_BACKUP_KEY = `${TEMPLE_SAVE_KEY}.backup`;
@@ -14,10 +14,11 @@ export interface TempleRoomState {
   solved: boolean;
   cleared: boolean;
   hintsUsed: number;
+  sceneSteps: string[];
 }
 
 export interface TempleSave {
-  version: 1;
+  version: 2;
   currentLevel: number;
   /** 已完成关卡的连续前缀；重玩某关不会删除这段历史。 */
   completedLevels: number[];
@@ -27,6 +28,7 @@ export interface TempleSave {
 export type TempleAction =
   | { type: "inspect" | "collect"; hotspotId: string }
   | { type: "operate"; controlId: string }
+  | { type: "interact"; interactionId: string }
   | { type: "setMechanism"; values: string[] }
   | { type: "enterLevel"; levelId: number }
   | { type: "clearMechanism" | "solve" | "openDoor" | "hint" | "resetLevel" | "resetAll" };
@@ -49,11 +51,12 @@ function freshRoom(level: TempleLevel): TempleRoomState {
     solved: false,
     cleared: false,
     hintsUsed: 0,
+    sceneSteps: [],
   };
 }
 
 export function createTempleSave(): TempleSave {
-  return { version: 1, currentLevel: 1, completedLevels: [], rooms: TEMPLE_LEVELS.map(freshRoom) };
+  return { version: 2, currentLevel: 1, completedLevels: [], rooms: TEMPLE_LEVELS.map(freshRoom) };
 }
 
 export function getLevelState(save: TempleSave, levelId = save.currentLevel): TempleRoomState {
@@ -85,7 +88,7 @@ function cloneSave(save: TempleSave): TempleSave {
   return {
     ...save,
     completedLevels: [...save.completedLevels],
-    rooms: save.rooms.map((room) => ({ ...room, inspected: [...room.inspected], collected: [...room.collected], mechanism: [...room.mechanism] })),
+    rooms: save.rooms.map((room) => ({ ...room, inspected: [...room.inspected], collected: [...room.collected], mechanism: [...room.mechanism], sceneSteps: [...room.sceneSteps] })),
   };
 }
 
@@ -96,7 +99,7 @@ function canonicalSelection(level: TempleLevel, values: string[]): string[] {
   return level.mechanism.options.filter((entry) => values.includes(entry.value)).map((entry) => entry.value);
 }
 
-function valuesAreValid(level: TempleLevel, values: unknown): values is string[] {
+function valuesAreValid(level: Pick<TempleLevel, "mechanism">, values: unknown): values is string[] {
   if (!Array.isArray(values) || values.some((value) => typeof value !== "string")) return false;
   const mechanism = level.mechanism;
   switch (mechanism.kind) {
@@ -109,11 +112,42 @@ function valuesAreValid(level: TempleLevel, values: unknown): values is string[]
   }
 }
 
-function matchesSolution(level: TempleLevel, room: TempleRoomState): boolean {
+function matchesSolution(level: Pick<TempleLevel, "mechanism"> & { sceneInteractions?: TempleSceneInteraction[] }, room: TempleRoomState): boolean {
   if (!level.mechanism.requiredItems.every((id) => room.collected.includes(id))) return false;
+  if (level.sceneInteractions && !level.sceneInteractions.every((step) => room.sceneSteps.includes(step.id))) return false;
   if (level.mechanism.kind === "selection" || level.mechanism.kind === "toggle")
     return sameSet(room.mechanism, level.mechanism.solution);
   return sameValues(room.mechanism, level.mechanism.solution);
+}
+
+function matchesMechanism(level: TempleLevel, room: TempleRoomState, expected: string[]): boolean {
+  return level.mechanism.kind === "selection" || level.mechanism.kind === "toggle"
+    ? sameSet(room.mechanism, expected) : sameValues(room.mechanism, expected);
+}
+
+export interface TempleSceneInteractionStatus { ready: boolean; completed: boolean; message: string; }
+
+/** 供场景热点、背包与机关面板显示缺失步骤；状态转换仍在 dispatch 内重新检查。 */
+export function getSceneInteractionStatus(save: TempleSave, interactionId: string): TempleSceneInteractionStatus {
+  const level = getTempleLevel(save.currentLevel);
+  const room = getLevelState(save);
+  const interaction = level.sceneInteractions.find((entry) => entry.id === interactionId);
+  if (!interaction) return { ready: false, completed: false, message: "没有找到这个场景装置。" };
+  if (room.sceneSteps.includes(interaction.id)) return { ready: true, completed: true, message: interaction.result };
+  const requires = interaction.requires;
+  const missingStep = level.sceneInteractions.find((entry) => requires.steps?.includes(entry.id) && !room.sceneSteps.includes(entry.id));
+  if (missingStep) return { ready: false, completed: false, message: `先完成「${missingStep.label}」。` };
+  const missingHotspot = level.hotspots.find((entry) => requires.inspected?.includes(entry.id) && !room.inspected.includes(entry.id));
+  if (missingHotspot) return { ready: false, completed: false, message: `先观察「${missingHotspot.label}」，找到装置的操作依据。` };
+  const missingItem = level.hotspots.find((entry) => entry.item && requires.items?.includes(entry.item.id) && !room.collected.includes(entry.item.id));
+  if (missingItem?.item) return { ready: false, completed: false, message: `背包中缺少${missingItem.item.name}，先找到并拾取。` };
+  if (requires.mechanism && !matchesMechanism(level, room, requires.mechanism))
+    return { ready: false, completed: false, message: `装置的当前状态尚不符合「${interaction.label}」的条件。${interaction.description}` };
+  return { ready: true, completed: false, message: interaction.description };
+}
+
+export function getSceneProgress(save: TempleSave): { completed: number; total: number } {
+  return { completed: getLevelState(save).sceneSteps.length, total: getTempleLevel(save.currentLevel).sceneInteractions.length };
 }
 
 function missingItems(level: TempleLevel, room: TempleRoomState): TempleItem[] {
@@ -155,9 +189,19 @@ export function dispatchTempleAction(save: TempleSave, action: TempleAction): Te
       const hotspot = level.hotspots.find((entry) => entry.id === action.hotspotId);
       if (!hotspot?.item) return failure("这个位置没有可收取的物品。" );
       if (room.collected.includes(hotspot.item.id)) return unchanged(`${hotspot.item.name}已经在背包中。`);
+      const blocked = hotspot.requiredSteps?.find((id) => !room.sceneSteps.includes(id));
+      if (blocked) return failure(`物品还没有显露。先完成「${level.sceneInteractions.find((entry) => entry.id === blocked)?.label ?? "场景装置"}」。`);
       if (!room.inspected.includes(hotspot.id)) room.inspected.push(hotspot.id);
       room.collected.push(hotspot.item.id);
       return success(`已收取${hotspot.item.name}。${hotspot.item.description}`);
+    }
+    case "interact": {
+      const status = getSceneInteractionStatus(save, action.interactionId);
+      if (status.completed) return unchanged(status.message);
+      if (!status.ready) return failure(status.message);
+      const interaction = level.sceneInteractions.find((entry) => entry.id === action.interactionId)!;
+      room.sceneSteps.push(interaction.id);
+      return success(interaction.result);
     }
     case "hint": {
       if (room.hintsUsed >= level.hints.length) return unchanged(level.hints[level.hints.length - 1]);
@@ -176,6 +220,8 @@ export function dispatchTempleAction(save: TempleSave, action: TempleAction): Te
       if (room.solved) return unchanged("机关已经解开，门正在等待你的开启。" );
       const missing = missingItems(level, room);
       if (missing.length) return failure(`机关缺少${missing.map((entry) => entry.name).join("、")}。继续探索房间并收取物品。`);
+      const sceneStep = level.sceneInteractions.find((entry) => !room.sceneSteps.includes(entry.id));
+      if (sceneStep) return failure(`场景装置尚未完成：${sceneStep.label}。靠近${level.hotspots.find((entry) => entry.id === sceneStep.hotspotId)?.label ?? "对应物件"}完成实物操作。`);
       if (!matchesSolution(level, room)) return failure(level.mechanism.kind === "sequence" && room.mechanism.length < (level.mechanism.length ?? 0)
         ? `符文尚未完整，需要 ${level.mechanism.length} 次回应。`
         : "机关没有回应。对照房间里的线索调整后再试；物品没有被消耗。" );
@@ -216,16 +262,26 @@ export function dispatchTempleAction(save: TempleSave, action: TempleAction): Te
           const currentIndex = options.findIndex((entry) => entry.value === room.mechanism[index]);
           let chosen = options[(currentIndex + 1) % options.length];
           if (mechanism.kind === "arrangement") {
-            chosen = Array.from({ length: options.length }, (_, offset) => options[(currentIndex + offset + 1) % options.length]).find((entry) => room.collected.includes(entry.value)) ?? chosen;
-            if (!room.collected.includes(chosen.value)) return failure("先探索房间并收取壁画碎片。" );
+            chosen = Array.from({ length: options.length }, (_, offset) => options[(currentIndex + offset + 1) % options.length]).find((entry) => entry.value === "empty" || room.collected.includes(entry.value)) ?? chosen;
+            if (chosen.value === "empty" && room.mechanism[index] === "empty") return failure("先探索房间并收取壁画碎片。" );
+            if (chosen.value !== "empty" && !room.collected.includes(chosen.value)) return failure("先探索房间并收取壁画碎片。" );
           }
           if (!chosen) return failure("这个控件暂时无法转动。" );
           if (room.mechanism[index] === chosen.value) return unchanged("背包中只有这一块可用碎片，继续寻找其他碎片。" );
-          if (mechanism.kind === "arrangement") {
+          if (mechanism.kind === "arrangement" && chosen.value !== "empty") {
             const occupiedIndex = room.mechanism.findIndex((value, otherIndex) => otherIndex !== index && value === chosen.value);
             if (occupiedIndex !== -1) room.mechanism[occupiedIndex] = room.mechanism[index];
           }
           room.mechanism[index] = chosen.value;
+          if (mechanism.kind === "dials") {
+            for (const link of mechanism.dialLinks?.[control.id] ?? []) {
+              const otherIndex = mechanism.controls.findIndex((entry) => entry.id === link.controlId);
+              const otherOptions = mechanism.controls[otherIndex]?.options;
+              if (!otherOptions?.length) continue;
+              const oldIndex = otherOptions.findIndex((entry) => entry.value === room.mechanism[otherIndex]);
+              room.mechanism[otherIndex] = otherOptions[(oldIndex + link.offset + otherOptions.length) % otherOptions.length].value;
+            }
+          }
           return success(`${control.label}已转到${chosen.label}。`);
         }
         case "selection": {
@@ -261,12 +317,14 @@ export function parseTempleSave(raw: string): TempleSave {
   if (typeof raw !== "string" || new TextEncoder().encode(raw).byteLength > MAX_SAVE_BYTES) throw new Error("存档大小无效。");
   let value: unknown;
   try { value = JSON.parse(raw); } catch { throw new Error("存档不是有效的 JSON。"); }
-  if (!isRecord(value) || value.version !== 1) throw new Error("存档版本不受支持。");
+  if (!isRecord(value) || (value.version !== 1 && value.version !== 2)) throw new Error("存档版本不受支持。");
+  const legacy = value.version === 1;
   if (!Array.isArray(value.completedLevels) || value.completedLevels.length > TEMPLE_LEVELS.length || value.completedLevels.some((entry, index) => entry !== index + 1)) throw new Error("关卡解锁记录损坏。");
   if (!Number.isInteger(value.currentLevel) || Number(value.currentLevel) < 1 || Number(value.currentLevel) > Math.min(value.completedLevels.length + 1, TEMPLE_LEVELS.length)) throw new Error("当前关卡无效或尚未解锁。");
   if (!Array.isArray(value.rooms) || value.rooms.length !== TEMPLE_LEVELS.length) throw new Error("关卡进度不完整。");
   const rooms: TempleRoomState[] = value.rooms.map((entry: unknown, index: number) => {
-    const level = TEMPLE_LEVELS[index];
+    const currentLevel = TEMPLE_LEVELS[index];
+    const level = legacy ? getLegacyTempleLevel(currentLevel.id) : currentLevel;
     if (!isRecord(entry) || entry.levelId !== level.id) throw new Error(`第 ${index + 1} 关引用损坏。`);
     if (!uniqueKnownStrings(entry.inspected, level.hotspots.map((hotspot) => hotspot.id))) throw new Error(`第 ${index + 1} 关探索记录损坏。`);
     if (!uniqueKnownStrings(entry.collected, level.hotspots.flatMap((hotspot) => hotspot.item ? [hotspot.item.id] : []))) throw new Error(`第 ${index + 1} 关背包记录损坏。`);
@@ -275,13 +333,30 @@ export function parseTempleSave(raw: string): TempleSave {
     if (!valuesAreValid(level, entry.mechanism)) throw new Error(`第 ${index + 1} 关机关记录损坏。`);
     if ((level.mechanism.kind === "selection" || level.mechanism.kind === "arrangement") && entry.mechanism.some((id) => id !== "empty" && !(entry.collected as string[]).includes(id))) throw new Error(`第 ${index + 1} 关机关物品不在背包中。`);
     if (typeof entry.solved !== "boolean" || typeof entry.cleared !== "boolean" || !Number.isInteger(entry.hintsUsed) || Number(entry.hintsUsed) < 0 || Number(entry.hintsUsed) > level.hints.length) throw new Error(`第 ${index + 1} 关状态损坏。`);
-    const room: TempleRoomState = { levelId: level.id, inspected: [...entry.inspected], collected: [...entry.collected], mechanism: [...entry.mechanism], solved: entry.solved, cleared: entry.cleared, hintsUsed: Number(entry.hintsUsed) };
+    if (!legacy && !uniqueKnownStrings(entry.sceneSteps, currentLevel.sceneInteractions.map((step) => step.id))) throw new Error(`第 ${index + 1} 关场景装置记录损坏。`);
+    const room: TempleRoomState = { levelId: level.id, inspected: [...entry.inspected], collected: [...entry.collected], mechanism: [...entry.mechanism], solved: entry.solved, cleared: entry.cleared, hintsUsed: Number(entry.hintsUsed), sceneSteps: legacy ? [] : [...entry.sceneSteps as string[]] };
+    if (!legacy) {
+      for (const interaction of currentLevel.sceneInteractions) {
+        if (room.sceneSteps.includes(interaction.id) && interaction.requires.steps?.some((id) => !room.sceneSteps.includes(id))) throw new Error(`第 ${index + 1} 关装置依赖状态矛盾。`);
+      }
+      if (currentLevel.hotspots.some((hotspot) => hotspot.item && room.collected.includes(hotspot.item.id) && hotspot.requiredSteps?.some((id) => !room.sceneSteps.includes(id)))) throw new Error(`第 ${index + 1} 关物品尚未显露。`);
+    }
     if (room.solved && !matchesSolution(level, room)) throw new Error(`第 ${index + 1} 关机关完成状态矛盾。`);
     if (room.cleared && (!room.solved || !(value.completedLevels as number[]).includes(level.id))) throw new Error(`第 ${index + 1} 关开门状态矛盾。`);
-    if (level.id > Math.min((value.completedLevels as number[]).length + 1, TEMPLE_LEVELS.length) && (room.inspected.length || room.collected.length || room.solved || room.cleared || room.hintsUsed || !sameValues(room.mechanism, level.mechanism.initial))) throw new Error(`第 ${index + 1} 关尚未解锁，不能有探索记录。`);
+    if (level.id > Math.min((value.completedLevels as number[]).length + 1, TEMPLE_LEVELS.length) && (room.inspected.length || room.collected.length || room.solved || room.cleared || room.hintsUsed || room.sceneSteps.length || !sameValues(room.mechanism, level.mechanism.initial))) throw new Error(`第 ${index + 1} 关尚未解锁，不能有探索记录。`);
+    if (legacy) {
+      // 已通过的旧谜题授予新增场景步骤，不撤销旧通关。第二关旧三声补上新增的羽翼。
+      if (room.solved) {
+        room.sceneSteps = currentLevel.sceneInteractions.map((step) => step.id);
+        if (level.id === 2) room.mechanism = [...currentLevel.mechanism.solution];
+      } else if (level.id === 1 && room.collected.includes("gate-key")) {
+        // 旧版已拿到的钥匙仍保留；显露步骤视作在旧版中完成，安装仍须玩家执行。
+        room.sceneSteps = ["turn-guardian", "sweep-sand"];
+      }
+    }
     return room;
   });
-  return { version: 1, currentLevel: Number(value.currentLevel), completedLevels: [...value.completedLevels] as number[], rooms };
+  return { version: 2, currentLevel: Number(value.currentLevel), completedLevels: [...value.completedLevels] as number[], rooms };
 }
 
 function browserStorage(): TempleStorage {
@@ -293,7 +368,10 @@ export function loadTempleSave(storage?: TempleStorage): { save: TempleSave; war
     const target = storage ?? browserStorage();
     const raw = target.getItem(TEMPLE_SAVE_KEY);
     if (raw === null) return { save: createTempleSave() };
-    try { return { save: parseTempleSave(raw) }; }
+    try {
+      const save = parseTempleSave(raw);
+      return { save, ...(JSON.parse(raw).version === 1 ? { warning: "旧版进度已升级为三维探索存档；已通关记录、物品与当前关卡均保留。后续保存前会保留旧版原文。" } : {}) };
+    }
     catch {
       const backup = target.getItem(TEMPLE_BACKUP_KEY);
       if (backup !== null) {

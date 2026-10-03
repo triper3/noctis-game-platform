@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,12 +14,10 @@ import {
   KeyRound,
   LockKeyhole,
   Map,
-  Moon,
   Music2,
   RotateCcw,
   Settings2,
   Sparkles,
-  Sun,
   Volume2,
   VolumeX,
   X,
@@ -34,11 +32,17 @@ import {
   isAdventureComplete,
   loadTempleSave,
   saveTempleSave,
+  getSceneInteractionStatus,
+  getSceneProgress,
 } from "./model";
 import type { TempleAction } from "./model";
 import { useTempleMusic } from "./useTempleMusic";
 import { MUSIC_CREDITS } from "./music-tracks";
+import { TempleScene } from "./three/TempleScene";
+import type { TempleSceneHandle } from "./three/TempleScene";
+import type { VfxQuality } from "./three/vfx";
 import "./temple.css";
+import "./temple3d.css";
 
 const asset = (path: string) =>
   `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
@@ -106,8 +110,16 @@ export default function TempleGame() {
   const [showMarkers, setShowMarkers] = useState(true);
   const [transition, setTransition] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
-  const [imageError, setImageError] = useState(false);
   const [showEnding, setShowEnding] = useState(false);
+  const [quality, setQuality] = useState<VfxQuality>(() => {
+    try { const q = JSON.parse(localStorage.getItem('noctis.temple.visual.v1') || '{}').quality; if (['low','medium','high'].includes(q)) return q; } catch { /* Default is independent of progress. */ }
+    return window.innerWidth < 760 ? 'medium' : 'high';
+  });
+  const [reducedMotion, setReducedMotion] = useState(() => {
+    try { const value = JSON.parse(localStorage.getItem('noctis.temple.visual.v1') || '{}').reducedMotion; if (typeof value === 'boolean') return value; } catch { /* Keep the system preference. */ }
+    return matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+  const scene3DRef = useRef<TempleSceneHandle>(null);
   const sceneRef = useRef<HTMLElement>(null);
   const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const level = TEMPLE_LEVELS[save.currentLevel - 1];
@@ -121,6 +133,7 @@ export default function TempleGame() {
       : undefined;
   const mechanism = level.mechanism;
   const inspected = level.hotspots.filter((h) => room.inspected.includes(h.id));
+  const sceneProgress = getSceneProgress(save);
   const music = useTempleMusic(level.id, started, overlay?.kind === "pause");
   const musicAudible = music.state.status === "playing" && !music.state.muted && music.state.volume > 0;
 
@@ -131,14 +144,11 @@ export default function TempleGame() {
       if (transitionTimer.current) clearTimeout(transitionTimer.current);
     };
   }, []);
+  useEffect(() => { try { localStorage.setItem('noctis.temple.visual.v1', JSON.stringify({quality,reducedMotion})); } catch { /* Does not block gameplay. */ } }, [quality,reducedMotion]);
   useEffect(() => {
-    setImageError(false);
-    const next = TEMPLE_LEVELS[save.currentLevel];
-    if (next) {
-      const image = new Image();
-      image.src = asset(next.background);
-    }
-  }, [save.currentLevel]);
+    const key = (event: KeyboardEvent) => { if (event.key === 'Escape' && started && !overlay) { cancelTransition(); setOverlay({kind:'pause'}); } };
+    window.addEventListener('keydown',key); return () => window.removeEventListener('keydown',key);
+  }, [started,overlay]);
   useEffect(() => {
     if (started) sceneRef.current?.focus({ preventScroll: true });
   }, [started, save.currentLevel]);
@@ -148,6 +158,8 @@ export default function TempleGame() {
       cancelTransition();
     }
     const result = dispatchTempleAction(saveRef.current, action);
+    const target = action.type === 'collect' || action.type === 'inspect' ? action.hotspotId : action.type === 'interact' ? level.sceneInteractions.find(s=>s.id===action.interactionId)?.hotspotId : action.type === 'openDoor' ? '@exit' : '@mechanism';
+    if (['collect','inspect','operate','interact','solve','openDoor'].includes(action.type)) scene3DRef.current?.emit(!result.ok ? 'failure' : action.type==='collect' ? 'pickup' : action.type==='solve' ? 'success' : action.type==='openDoor' ? 'door' : action.type==='inspect' ? 'inspect' : 'activate',target);
     setMessage(result.message);
     if (result.changed) {
       saveRef.current = result.save;
@@ -157,6 +169,7 @@ export default function TempleGame() {
         persisted.ok ? "" : persisted.message || "本次进度暂时无法保存。",
       );
     }
+    if (action.type === 'resetLevel' || action.type === 'resetAll') scene3DRef.current?.reset();
     return result;
   }
   function inspect(id: string) {
@@ -184,7 +197,7 @@ export default function TempleGame() {
         act({ type: "enterLevel", levelId: id });
         setTransition(false);
       },
-      matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 360,
+      reducedMotion ? 0 : 1400,
     );
   }
   function begin() {
@@ -205,7 +218,7 @@ export default function TempleGame() {
   };
 
   return (
-    <div className={`temple-app ${transition ? "is-transitioning" : ""}`}>
+    <div className={`temple-app ${transition ? "is-transitioning" : ""} ${reducedMotion ? "is-reduced-motion" : ""}`}>
       <header className="temple-header">
         <a
           href={import.meta.env.BASE_URL}
@@ -275,13 +288,13 @@ export default function TempleGame() {
             <span className="temple-title-progress">
               {completed
                 ? `已穿过 ${completed} / 10 道门 · 从第 ${save.currentLevel} 关继续`
-                : "十个独立场景 · 点击探索 · 自动保存进度"}
+                : "十座立体殿堂 · 自由行走探索 · 多阶段机关"}
             </span>
           </div>
           <div className="temple-title-bottom">
             <span>
               <Compass size={17} />
-              观察场景
+              立体探索
             </span>
             <span>
               <KeyRound size={17} />
@@ -324,13 +337,7 @@ export default function TempleGame() {
                 tabIndex={-1}
                 aria-label={`第${level.id}关探索场景：${level.title}`}
               >
-                <img
-                  key={level.id}
-                  className="temple-room-art"
-                  src={asset(level.background)}
-                  alt={level.subtitle}
-                  onError={() => setImageError(true)}
-                />
+                <TempleScene ref={scene3DRef} level={level} room={room} paused={overlay?.kind === 'pause'} inputEnabled={!overlay && !transition && !showEnding} quality={quality} reducedMotion={reducedMotion} markers={showMarkers} onFeedback={setMessage} onInteract={id => { if(id==='@exit')openDoor();else if(id==='@mechanism')setOverlay({kind:'mechanism'});else inspect(id); }} />
                 <div className="temple-scene-vignette" />
                 <div className="temple-scene-caption">
                   <span>{level.subtitle}</span>
@@ -343,70 +350,11 @@ export default function TempleGame() {
                     {showMarkers ? "标记已显示" : "显示探索点"}
                   </button>
                 </div>
-                {imageError && (
-                  <p className="temple-image-error" role="alert">
-                    场景图片暂时无法加载。仍可通过下方探索点继续游戏。
-                  </p>
-                )}
-                {level.hotspots.map((hotspot, index) => (
-                  <button
-                    key={hotspot.id}
-                    className={`temple-hotspot ${showMarkers ? "show-label" : ""} ${room.inspected.includes(hotspot.id) ? "inspected" : ""}`}
-                    style={{ left: `${hotspot.x}%`, top: `${hotspot.y}%` }}
-                    aria-label={`探索：${hotspot.label}`}
-                    onClick={() => inspect(hotspot.id)}
-                  >
-                    <span className="temple-hotspot-dot">
-                      {hotspot.item &&
-                      room.collected.includes(hotspot.item.id) ? (
-                        <Check size={14} />
-                      ) : (
-                        <span>{String(index + 1).padStart(2, "0")}</span>
-                      )}
-                    </span>
-                    <span className="temple-hotspot-label">
-                      {hotspot.label}
-                    </span>
-                  </button>
-                ))}
-                <button
-                  className={`temple-door ${room.solved ? "unlocked" : ""}`}
-                  aria-label={room.solved ? "穿过下一道门" : "查看封闭的门"}
-                  onClick={openDoor}
-                  style={{ left: "50%", top: "43%" }}
-                >
-                  {room.solved ? (
-                    <DoorOpen size={23} />
-                  ) : (
-                    <LockKeyhole size={21} />
-                  )}
-                  <span>
-                    {room.solved
-                      ? level.id === 10
-                        ? "唤醒星渊"
-                        : "穿过这道门"
-                      : "封闭的门"}
-                  </span>
-                </button>
-                <button
-                  className={`temple-mechanism-point ${room.solved ? "solved" : ""}`}
-                  onClick={() => setOverlay({ kind: "mechanism" })}
-                >
-                  <Sparkles size={17} />
-                  {room.solved ? "机关已解开" : "查看机关"}
-                  <ChevronRight size={15} />
-                </button>
-                <div className="temple-dust" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                </div>
+                <div className="temple-world-actions"><button className={room.solved?'solved':''} onClick={() => scene3DRef.current?.goTo('@mechanism')}><Sparkles size={16}/>{room.solved?'机关已解开':'靠近机关'}</button><button onClick={() => scene3DRef.current?.goTo('@exit')}><DoorOpen size={16}/>{room.solved?'走向通路':'靠近封印之门'}</button></div>
               </section>
               <div className="temple-explore-list" aria-label="本关探索点">
                 {level.hotspots.map((h, index) => (
-                  <button key={h.id} onClick={() => inspect(h.id)}>
+                  <button key={h.id} aria-label={`探索：${h.label}`} onClick={() => scene3DRef.current?.goTo(h.id)}>
                     <span>{String(index + 1).padStart(2, "0")}</span>
                     {h.label}
                     {room.inspected.includes(h.id) && <Check size={12} />}
@@ -421,6 +369,7 @@ export default function TempleGame() {
               </div>
             </div>
             <aside className="temple-sidebar">
+              <div className="temple-traveler"><img src={asset('images/temple/items/traveler-portrait.png')} alt="旅人，身着蓝色披风与兜帽，携带探索背包"/><div><span>星渊旅人</span><b>寻找失落的回响</b><small>第 {level.id} 殿 · {sceneProgress.completed}/{sceneProgress.total} 装置已响应</small></div></div>
               <div className="temple-objective">
                 <span className="temple-eyebrow">YOUR NEXT STEP</span>
                 <h2>本关目标</h2>
@@ -438,11 +387,12 @@ export default function TempleGame() {
                     {room.inspected.length} / {level.hotspots.length} 探索点
                   </b>
                 </div>
+                <div className="temple-step-track">{level.sceneInteractions.map((step,index) => <button key={step.id} className={room.sceneSteps.includes(step.id)?'done':''} onClick={()=>scene3DRef.current?.goTo(step.hotspotId)}><span>{room.sceneSteps.includes(step.id)?<Check size={12}/>:index+1}</span><b>{step.label}</b></button>)}</div>
               </div>
               <div className="temple-inventory">
                 <div className="temple-panel-heading">
                   <h2>
-                    <Gem size={16} />
+                    <img className="temple-bag-icon" src={asset('images/temple/items/backpack.png')} alt="探索背包" />
                     随身遗物
                   </h2>
                   <span>{inventory.length}</span>
@@ -451,16 +401,16 @@ export default function TempleGame() {
                   <div className="temple-items">
                     {inventory.map((item) => (
                       <div key={item.id} className="temple-item">
-                        {item.id === "gate-key" ? <img className="temple-key-inventory" src={asset("images/temple/stone-key.png")} alt="" /> : <Gem size={22} />}
+                        <img className="temple-key-inventory" src={asset(`images/temple/items/${item.id}.png`)} alt={item.name} />
                         <span>{item.name}</span>
                       </div>
                     ))}
                   </div>
                 ) : (
                   <div className="temple-empty-bag">
-                    <Gem size={30} strokeWidth={1} />
+                    <img src={asset('images/temple/items/backpack.png')} alt="空的探索背包" />
                     <span>背包还是空的</span>
-                    <small>点击场景中的物件，寻找可收集的遗物。</small>
+                    <small>走近场景中的物件，收取遗物。</small>
                   </div>
                 )}
               </div>
@@ -544,10 +494,8 @@ export default function TempleGame() {
           {overlay.kind === "object" && selectedObject && (
             <div className="temple-object-detail">
               <div className="temple-object-emblem">
-                {selectedObject.item?.id === "gate-key" ? (
-                  <img className="temple-key-art" src={asset("images/temple/stone-key.png")} alt="门廊石钥，带金色门形纹饰的古老石钥" />
-                ) : selectedObject.item ? (
-                  <Gem size={40} strokeWidth={1} />
+                {selectedObject.item ? (
+                  <img className="temple-key-art" src={asset(`images/temple/items/${selectedObject.item.id}.png`)} alt={selectedObject.item.name} />
                 ) : (
                   <BookOpen size={40} strokeWidth={1} />
                 )}
@@ -574,6 +522,10 @@ export default function TempleGame() {
                   )}
                 </button>
               )}
+              <div className="temple-physical-interactions">{level.sceneInteractions.filter(step=>step.hotspotId===selectedObject.id).map(step=>{
+                const status=getSceneInteractionStatus(save,step.id);
+                return <article key={step.id} className={status.completed?'completed':''}><span className="temple-eyebrow">场景装置</span><h3>{step.label}</h3><p>{step.description}</p><button className="temple-button temple-primary" disabled={status.completed} onClick={()=>act({type:'interact',interactionId:step.id})}>{status.completed?<Check size={16}/>:<Sparkles size={16}/>} {status.completed?'装置已响应':step.label}</button><small>{status.message}</small></article>;
+              })}</div>
               <p className="temple-modal-feedback" role="status">
                 {message}
               </p>
@@ -581,12 +533,13 @@ export default function TempleGame() {
           )}
           {overlay.kind === "mechanism" && (
             <div className="temple-puzzle">
+              <div className={`temple-machine-visual ${room.solved?'activated':''}`} aria-hidden="true"><div className="machine-orbit"/><div className="machine-orbit inner"/><div className="machine-core"><Sparkles size={42}/></div>{room.mechanism.map((value,index)=><span key={index} className="machine-token" style={{'--angle':`${index*360/Math.max(room.mechanism.length,1)}deg`} as CSSProperties}>{glyphFor(value)}</span>)}</div>
               <p className="temple-puzzle-description">
                 {mechanism.description}
               </p>
               {mechanism.kind === "key" ? (
                 <div className="temple-keylock">
-                  <KeyRound size={50} strokeWidth={1} />
+                  <img className="temple-lock-item" src={asset('images/temple/items/gate-key.png')} alt="门廊石钥" />
                   <span>遗物与锁孔之间，藏着第一道答案。</span>
                 </div>
               ) : mechanism.kind === "sequence" ? (
@@ -612,6 +565,7 @@ export default function TempleGame() {
                         }
                         disabled={room.solved}
                       >
+                        <b className="temple-rune-glyph" aria-hidden="true">{glyphFor(c.id)}</b>
                         {c.label}
                       </button>
                     ))}
@@ -628,7 +582,7 @@ export default function TempleGame() {
                       onClick={() => act({ type: "operate", controlId: c.id })}
                       disabled={room.solved}
                     >
-                      <Sun size={23} />
+                      <b className="temple-rune-glyph" aria-hidden="true">{glyphFor(c.id)}</b>
                       <span>{c.label}</span>
                       <small>
                         {room.mechanism.includes(c.id) ? "亮" : "暗"}
@@ -648,7 +602,7 @@ export default function TempleGame() {
                       onClick={() => act({ type: "operate", controlId: c.id })}
                       disabled={room.solved}
                     >
-                      <Gem size={26} />
+                      <img className="temple-lock-item" src={asset(`images/temple/items/${c.id}.png`)} alt="" />
                       <span>{c.label}</span>
                       <small>
                         {room.mechanism.includes(c.id) ? "已放入" : "放入天平"}
@@ -668,7 +622,7 @@ export default function TempleGame() {
                     >
                       <span className="temple-dial-label">{c.label}</span>
                       <span className="temple-dial-disc">
-                        <Moon size={18} />
+                        <span aria-hidden="true">{glyphFor(room.mechanism[i])}</span>
                         <b>{controlValue(i)}</b>
                       </span>
                       <small>
@@ -690,7 +644,12 @@ export default function TempleGame() {
                 </button>
                 <button
                   className="temple-button temple-primary"
-                  onClick={() => act({ type: "solve" })}
+                  onClick={() => {
+                    if (act({ type: "solve" }).ok) {
+                      setOverlay(null);
+                      sceneRef.current?.scrollIntoView({ block: "center", behavior: reducedMotion ? "instant" : "smooth" });
+                    }
+                  }}
                   disabled={room.solved}
                 >
                   {room.solved ? (
@@ -775,6 +734,7 @@ export default function TempleGame() {
           )}
           {overlay.kind === "pause" && (
             <div className="temple-pause">
+              <div className="temple-visual-settings"><label>场景与特效品质<select value={quality} aria-label="场景与特效品质" onChange={e=>setQuality(e.target.value as VfxQuality)}><option value="low">流畅</option><option value="medium">均衡</option><option value="high">华丽</option></select></label><label className="temple-motion-option"><input type="checkbox" checked={reducedMotion} onChange={e=>setReducedMotion(e.target.checked)}/>减弱动态效果</label><small>行走：WASD / 方向键；右键拖动旋转视角；点击物件自动靠近；E 探索。</small></div>
               <p>你的旅程已走过 {completed} 道门。进度会保存在当前浏览器。</p>
               <button
                 className="temple-button temple-primary"
@@ -908,6 +868,11 @@ export default function TempleGame() {
       )}
     </div>
   );
+}
+
+function glyphFor(value: string) {
+  const glyphs: Record<string,string> = {dawn:'◇',feather:'≋',star:'✦',moon:'☾',sun:'☼',river:'≈',mountain:'△',north:'↑',east:'→',south:'↓',west:'←',empty:'○',tree:'♧',rain:'⋮',door:'Π',silence:'◌',stone:'⬡'};
+  return glyphs[value] || (/star/.test(value)?'✦':/moon/.test(value)?'☾':/water|rain|river/.test(value)?'≈':/tree|root/.test(value)?'♧':/door|gate|key/.test(value)?'Π':/light|core/.test(value)?'◈':'⬡');
 }
 
 function OrbitMark() {

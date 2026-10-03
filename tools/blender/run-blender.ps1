@@ -1,5 +1,5 @@
 ﻿param(
-    [ValidateSet('Build', 'Validate', 'Open')][string]$Mode = 'Build',
+    [ValidateSet('Build', 'Validate', 'Open', 'WorldBuild', 'WorldValidate', 'WorldOpen')][string]$Mode = 'Build',
     [string]$Executable = $env:BLENDER_EXE
 )
 $ErrorActionPreference = 'Stop'
@@ -27,7 +27,14 @@ if (-not $Executable -or -not (Test-Path -LiteralPath $Executable -PathType Leaf
 }
 $Executable = (Resolve-Path -LiteralPath $Executable).Path
 Write-Host "Blender: $Executable"
-if ($Mode -eq 'Open') {
+if ($Mode -eq 'WorldOpen') {
+    $blend = Join-Path $projectRoot 'assets\blender\temple3d\temple-world.blend'
+    if (-not (Test-Path -LiteralPath $blend)) { throw '先执行 WorldBuild 生成神庙模型。' }
+    & $Executable $blend
+} elseif ($Mode -eq 'WorldBuild' -or $Mode -eq 'WorldValidate') {
+    $worldScript = if ($Mode -eq 'WorldBuild') { 'build_temple_world.py' } else { 'validate_temple_world.py' }
+    & $Executable --background --factory-startup --python-exit-code 1 --python (Join-Path $PSScriptRoot $worldScript)
+} elseif ($Mode -eq 'Open') {
     $blend = Join-Path $projectRoot 'assets\blender\temple-stone-key.blend'
     if (-not (Test-Path -LiteralPath $blend)) { throw '先执行 Build 生成模型源文件。' }
     & $Executable $blend

@@ -1,0 +1,12 @@
+{
+  "bytes": 32840,
+  "sha256": "0d50465dffbfa936a8ffcb5c3ead4c2c3ba668ec1c97afeae7b7d39b40ebb4df",
+  "mesh_primitives": 5,
+  "triangles": 992,
+  "animations": [],
+  "skins": 0,
+  "named_nodes": [
+    "backpack-icon_mesh",
+    "backpack-icon"
+  ]
+}

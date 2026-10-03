@@ -1,0 +1,58 @@
+{
+  "units": "1 metre; glTF Y-up, forward +Z; template roots at ground zero",
+  "character": {
+    "model": "traveler.glb",
+    "root": "traveler",
+    "name": "Aster / 阿斯特 · 星渊行者",
+    "height": 1.8,
+    "clips": [
+      "Idle",
+      "Walk"
+    ],
+    "rig": "Blender-authored custom 16-bone deform rig; every modeled part weighted, not a runtime assembly"
+  },
+  "environment_templates": [
+    "floor_tile",
+    "wall",
+    "column",
+    "arch",
+    "door",
+    "brazier",
+    "altar",
+    "rune_stone",
+    "mirror",
+    "balance",
+    "water_basin",
+    "star_dial",
+    "lantern",
+    "statue",
+    "root",
+    "crystal",
+    "portal_ring",
+    "chest",
+    "bookshelf",
+    "obelisk"
+  ],
+  "relic_ids": [
+    "gate-key",
+    "resonance-stone",
+    "focus-crystal",
+    "weight-one",
+    "weight-two",
+    "weight-three",
+    "weight-five",
+    "water-wheel",
+    "light-core",
+    "star-chart",
+    "ritual-flint",
+    "shard-star",
+    "shard-rain",
+    "shard-tree",
+    "shard-gate",
+    "echo-seal"
+  ],
+  "icon_pattern": "/images/temple/items/<item-id>.png",
+  "source": "assets/blender/temple3d/temple-world.blend",
+  "generator": "tools/blender/build_temple_world.py",
+  "license": "Original project mesh/rig/animation; baked stone material graph is MIT Material Maker sample, accompanying notice retained"
+}
