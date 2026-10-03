@@ -1,0 +1,1489 @@
+.temple-app {
+  --temple-gold: #ddc9a0;
+  --temple-ink: #0b1015;
+  --temple-muted: #a1adb7;
+  min-height: 100dvh;
+  background: var(--temple-ink);
+  color: #e8ecee;
+  font-family: "Manrope", "Noto Sans SC", sans-serif;
+}
+.temple-app button,
+.temple-app a {
+  -webkit-tap-highlight-color: transparent;
+}
+.temple-app button {
+  cursor: pointer;
+}
+.temple-app button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.temple-app button:focus-visible,
+.temple-app a:focus-visible {
+  outline: 2px solid #e1cfa7;
+  outline-offset: 5px;
+}
+.temple-header {
+  height: 76px;
+  padding: 0 4%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #d7d7cb15;
+  background: #0a1016;
+  position: relative;
+  z-index: 2;
+}
+.temple-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #f2e9da;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 3px;
+}
+.temple-brand small {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #9fa7ae;
+  margin-left: 9px;
+}
+.temple-brand-icon {
+  width: 29px;
+  height: 29px;
+  position: relative;
+  border: 1px solid #ddc9a075;
+  border-radius: 50%;
+  display: block;
+  transform: rotate(-28deg);
+}
+.temple-brand-icon span {
+  position: absolute;
+  inset: 8px -5px;
+  border: 1px solid #ddc9a0;
+  border-radius: 50%;
+}
+.temple-brand-icon i {
+  position: absolute;
+  inset: 6px;
+  border: 1px solid #ddc9a030;
+  border-radius: 50%;
+}
+.temple-brand-icon b {
+  position: absolute;
+  left: 11px;
+  top: 11px;
+  width: 5px;
+  height: 5px;
+  background: #ddc9a0;
+  border-radius: 50%;
+}
+.temple-header-center {
+  color: #83909b;
+  font-size: 12px;
+  letter-spacing: 2px;
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+.temple-header-center span {
+  color: #ddc9a0;
+}
+.temple-header-center i {
+  height: 12px;
+  width: 1px;
+  background: #39434b;
+}
+.temple-back {
+  font-size: 12px;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: #b9c1c7;
+  text-decoration: none;
+}
+.temple-icon {
+  border: 1px solid #8c9bab30;
+  background: #19222b60;
+  color: #ddc9a0;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+}
+.temple-title-screen {
+  min-height: calc(100dvh - 76px);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  padding: 7% 10%;
+  overflow: hidden;
+}
+.temple-title-art {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: 65% center;
+  z-index: -3;
+}
+.temple-title-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #071016ed 0%, #09131bc0 34%, #07101618 77%),
+    linear-gradient(0deg, #070e15db, transparent 40%);
+  z-index: -2;
+}
+.temple-title-copy {
+  max-width: 550px;
+}
+.temple-eyebrow {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  line-height: 1.8;
+  color: #c7b58f;
+}
+.temple-title-copy h1 {
+  font-weight: 450;
+  font-size: clamp(42px, 5.7vw, 80px);
+  letter-spacing: 7px;
+  margin: 20px 0;
+  color: #f3eee2;
+  text-shadow: 0 3px 25px #0005;
+}
+.temple-title-copy h1 span {
+  display: block;
+  margin-top: 15px;
+  font-size: 18px;
+  letter-spacing: 12px;
+  color: #c7b690;
+}
+.temple-title-copy > p {
+  font-size: 14px;
+  color: #b0bec9;
+  line-height: 2.1;
+  margin: 33px 0 30px;
+}
+.temple-button {
+  border: 1px solid transparent;
+  border-radius: 4px;
+  min-height: 44px;
+  padding: 12px 20px;
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.3;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.temple-primary {
+  background: #d9c7a4;
+  color: #11191e;
+  border-color: #efdfbd;
+  box-shadow: 0 3px 18px #dec29c12;
+}
+.temple-primary:hover:not(:disabled) {
+  background: #eee0c2;
+  transform: translateY(-1px);
+}
+.temple-secondary {
+  background: #16222c;
+  border-color: #52627155;
+  color: #c5cfd6;
+}
+.temple-title-copy > .temple-button {
+  min-width: 216px;
+  justify-content: space-between;
+  padding: 15px 21px;
+}
+.temple-title-progress {
+  display: block;
+  font-size: 11px;
+  color: #8296a5;
+  margin-top: 17px;
+}
+.temple-title-bottom {
+  position: absolute;
+  bottom: 34px;
+  left: 10%;
+  right: 6%;
+  display: flex;
+  gap: 32px;
+  align-items: center;
+}
+.temple-title-bottom > span {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: #a9b7c3;
+  font-size: 11px;
+}
+.temple-title-bottom .temple-title-number {
+  margin-left: auto;
+  letter-spacing: 6px;
+  color: #ddc9a090;
+  font-size: 20px;
+}
+.temple-play {
+  max-width: 1640px;
+  margin: auto;
+  padding: 30px 4% 24px;
+}
+.temple-chapter-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+.temple-chapter-line h1 {
+  font-size: 26px;
+  font-weight: 450;
+  letter-spacing: 3px;
+  margin: 5px 0 0;
+}
+.temple-map-button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  color: #b4c2cc;
+  background: #152029;
+  border: 1px solid #4d5f713b;
+  padding: 11px 15px;
+  border-radius: 5px;
+}
+.temple-map-button b {
+  font-weight: 400;
+  font-size: 11px;
+  border-left: 1px solid #4b5c6c;
+  margin-left: 6px;
+  padding-left: 13px;
+  color: #c6b695;
+}
+.temple-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 278px;
+  gap: 24px;
+}
+.temple-scene-column {
+  min-width: 0;
+}
+.temple-scene {
+  position: relative;
+  aspect-ratio: 16/9;
+  background: #132029;
+  border: 1px solid #64798d3d;
+  border-radius: 8px;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    opacity 0.36s,
+    filter 0.36s;
+  outline: none;
+}
+.temple-room-art {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  display: block;
+  animation: templeRoomReveal 0.85s ease both;
+}
+.temple-scene-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, #041018b5, transparent 28%),
+    linear-gradient(180deg, #0410189f, transparent 18%);
+  box-shadow: inset 0 0 80px #01071044;
+}
+.temple-scene-caption {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  color: #e6e2d1;
+  font-size: 11px;
+  text-shadow: 0 2px 7px #000;
+}
+.temple-marker-switch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #aebeca37;
+  background: #10202f9e;
+  color: #c9d4dc;
+  font-size: 10px;
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+.temple-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 7px;
+  color: #fff;
+  z-index: 3;
+  border: 0;
+  background: none;
+  min-width: 44px;
+  min-height: 44px;
+}
+.temple-hotspot-dot {
+  height: 28px;
+  width: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e9dfc7a0;
+  border-radius: 50%;
+  background: #11202bd4;
+  box-shadow:
+    0 0 0 5px #0a172448,
+    0 0 18px #fff3;
+  transition: background 0.2s;
+}
+.temple-hotspot-dot > span {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #ecdfc0;
+}
+.temple-hotspot:hover .temple-hotspot-dot {
+  background: #d7c095;
+  color: #14202c;
+  box-shadow: 0 0 0 7px #d7c09529;
+}
+.temple-hotspot-label {
+  background: #0e1c28de;
+  border: 1px solid #85919b5e;
+  padding: 4px 8px;
+  border-radius: 3px;
+  font-size: 10px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.temple-hotspot.show-label .temple-hotspot-label,
+.temple-hotspot:hover .temple-hotspot-label,
+.temple-hotspot:focus-visible .temple-hotspot-label {
+  opacity: 1;
+}
+.temple-hotspot.inspected .temple-hotspot-dot {
+  border-color: #9ebbaa;
+  color: #a4cab8;
+  background: #193630a6;
+}
+.temple-door {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  width: 104px;
+  height: 108px;
+  background: #0b15222e;
+  border: 1px solid #f3d7ab44;
+  color: #eedfc3;
+  border-radius: 50% 50% 6px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  box-shadow: 0 0 30px #163c634a;
+  transition: all 0.3s;
+}
+.temple-door span {
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+.temple-door.unlocked {
+  background: #dbbd7c29;
+  border-color: #eddfabc9;
+  box-shadow: 0 0 32px #f1cf6a60;
+}
+.temple-door:hover {
+  background: #07142190;
+  border-color: #edd2a9;
+}
+.temple-mechanism-point {
+  position: absolute;
+  bottom: 21px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  background: #12222ce8;
+  border: 1px solid #d2bd8e8c;
+  color: #e7d9bb;
+  padding: 11px 15px;
+  border-radius: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+  box-shadow: 0 0 30px #041221;
+}
+.temple-mechanism-point.solved {
+  border-color: #90c6af;
+  color: #b8e5d3;
+}
+.temple-explore-list {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 13px 0 8px;
+}
+.temple-explore-list button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid #4b5a683e;
+  background: #12202b7d;
+  color: #afbec9;
+  font-size: 10px;
+  border-radius: 4px;
+}
+.temple-explore-list button > span {
+  color: #c6b58d;
+  font-size: 9px;
+}
+.temple-message {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  background: #121d2666;
+  border: 1px solid #65728225;
+  border-radius: 5px;
+  padding: 12px 15px;
+  min-height: 60px;
+}
+.temple-message > span {
+  color: #cdbb94;
+}
+.temple-message p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #b5c3ce;
+  margin: 0;
+}
+.temple-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+.temple-objective {
+  padding: 19px;
+  background: linear-gradient(140deg, #18232b, #121c24);
+  border: 1px solid #7283922a;
+  border-radius: 7px;
+}
+.temple-objective h2 {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  margin: 9px 0 12px;
+}
+.temple-objective p {
+  font-size: 12px;
+  color: #a8bac7;
+  line-height: 1.9;
+  margin: 0;
+}
+.temple-objective-progress {
+  margin-top: 21px;
+  padding-top: 12px;
+  border-top: 1px solid #5f718027;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.temple-objective-progress > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: #ccb994;
+}
+.temple-objective-progress b {
+  font-size: 9px;
+  color: #879eaf;
+  font-weight: 400;
+}
+.temple-inventory {
+  border: 1px solid #687f9230;
+  border-radius: 7px;
+  padding: 16px;
+}
+.temple-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.temple-panel-heading h2 {
+  font-size: 13px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 450;
+  margin: 0;
+}
+.temple-panel-heading > span {
+  font-size: 10px;
+  color: #a8b5be;
+}
+.temple-empty-bag {
+  padding: 21px 12px 9px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 9px;
+  color: #506778;
+}
+.temple-empty-bag span {
+  font-size: 11px;
+  color: #9aadba;
+}
+.temple-empty-bag small {
+  font-size: 10px;
+  text-align: center;
+  line-height: 1.8;
+  color: #758f9f;
+  max-width: 175px;
+}
+.temple-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding-top: 17px;
+}
+.temple-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  background: #1c2a35;
+  padding: 13px 8px;
+  border-radius: 5px;
+  color: #d5c4a2;
+  min-width: 70px;
+}
+.temple-item span {
+  font-size: 10px;
+  color: #c2d0d8;
+}
+.temple-journal-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #64849732;
+  background: #13232d;
+  padding: 14px 16px;
+  color: #bdccd5;
+  border-radius: 6px;
+  text-align: left;
+}
+.temple-journal-button > span {
+  font-size: 12px;
+  flex: 1;
+}
+.temple-journal-button small {
+  display: block;
+  font-size: 9px;
+  color: #7892a3;
+  margin-top: 5px;
+}
+.temple-hint {
+  padding: 0 4px;
+}
+.temple-hint > div {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  color: #a0b6c5;
+}
+.temple-hint h2 {
+  font-size: 12px;
+  font-weight: 400;
+  margin: 0;
+}
+.temple-hint p {
+  font-size: 11px;
+  color: #8096a6;
+  line-height: 1.9;
+  margin: 10px 0;
+}
+.temple-hint > button {
+  background: none;
+  border: 0;
+  color: #c5b490;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 11px;
+  padding: 5px 0;
+}
+.temple-save-label {
+  font-size: 9px;
+  color: #657e91;
+  margin: auto 0 0 4px;
+}
+.temple-depth {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  max-width: 460px;
+  margin: 24px auto 0;
+  color: #6b8293;
+  font-size: 9px;
+}
+.temple-depth > div {
+  flex: 1;
+  display: flex;
+  gap: 7px;
+}
+.temple-depth i {
+  flex: 1;
+  height: 2px;
+  background: #243440;
+}
+.temple-depth i.passed {
+  background: #748d96;
+}
+.temple-depth i.current {
+  background: #d8c79e;
+  box-shadow: 0 0 8px #d8c79e80;
+}
+.temple-dialog {
+  max-width: 630px;
+  width: calc(100% - 32px);
+  max-height: 90dvh;
+  overflow: auto;
+  border: 1px solid #9fa5a450;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #182630, #0d171f);
+  color: #d9e1e7;
+  box-shadow: 0 25px 100px #000b;
+  padding: 25px;
+  margin: auto;
+}
+.temple-dialog::backdrop {
+  background: #020a12b8;
+  backdrop-filter: blur(7px);
+}
+.temple-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 17px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #6476813b;
+}
+.temple-dialog-heading h2 {
+  font-size: 22px;
+  font-weight: 450;
+  letter-spacing: 2px;
+  margin: 5px 0;
+}
+.temple-dialog-heading .temple-eyebrow {
+  font-size: 8px;
+}
+.temple-object-detail {
+  text-align: center;
+}
+.temple-object-emblem {
+  height: 100px;
+  display: grid;
+  place-items: center;
+  color: #d5c19a;
+}
+.temple-object-detail > p,
+.temple-dialog-intro {
+  font-size: 13px;
+  line-height: 2;
+  color: #b7c5cf;
+}
+.temple-object-detail > .temple-button {
+  margin-top: 14px;
+}
+.temple-modal-feedback {
+  padding: 12px;
+  background: #0b141e;
+  border-left: 2px solid #847a62;
+  text-align: left;
+  font-size: 12px;
+  color: #bccbd5;
+  line-height: 1.8;
+  min-height: 42px;
+}
+.temple-modal-feedback.success {
+  border-color: #91bfa8;
+  color: #c4e8d9;
+}
+.temple-puzzle-description {
+  font-size: 13px;
+  line-height: 1.9;
+  color: #b1c3d0;
+}
+.temple-keylock {
+  height: 145px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: #d7c598;
+}
+.temple-keylock > span {
+  font-size: 11px;
+  color: #899fad;
+}
+.temple-sequence {
+  display: flex;
+  gap: 9px;
+  justify-content: center;
+  margin: 24px 0;
+}
+.temple-sequence > span {
+  width: 64px;
+  min-height: 62px;
+  border: 1px solid #697e8d54;
+  background: #0e1b25;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  font-size: 12px;
+  color: #d6c59c;
+  flex: 1;
+  max-width: 75px;
+  text-align: center;
+}
+.temple-sequence > span.filled {
+  border-color: #c1b0848e;
+  background: #2a322e;
+}
+.temple-sequence small {
+  font-size: 10px;
+  color: #607b8e;
+}
+.temple-symbol-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.temple-symbol-buttons > button {
+  background: #223440;
+  color: #ded1ad;
+  border: 1px solid #6b7e8d7a;
+  padding: 14px 19px;
+  border-radius: 4px;
+  min-height: 48px;
+  font-size: 13px;
+}
+.temple-puzzle-footer {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  margin-top: 26px;
+}
+.temple-puzzle-footer > .temple-button {
+  flex: 1;
+}
+.temple-door-cta {
+  display: flex;
+  width: 100%;
+  margin-top: 13px;
+  background: #264139;
+  border-color: #6e9e86;
+  color: #c7ebd5;
+}
+.temple-light-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+  max-width: 290px;
+  margin: 22px auto;
+}
+.temple-light-grid > button:nth-child(3) { grid-column: 2; grid-row: 2; }
+.temple-light-grid > button:nth-child(4) { grid-column: 1; grid-row: 2; }
+.temple-light-grid > button {
+  border: 1px solid #486175;
+  background: #0d1d2c;
+  padding: 14px;
+  color: #5c7c92;
+  border-radius: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  align-items: center;
+  min-height: 80px;
+}
+.temple-light-grid > button.lit {
+  background: #263e3b;
+  border-color: #b8cf92;
+  color: #d9e0a5;
+  box-shadow: inset 0 0 23px #a0c27718;
+}
+.temple-light-grid span {
+  font-size: 10px;
+}
+.temple-light-grid small {
+  font-size: 9px;
+}
+.temple-weight-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 22px 0;
+}
+.temple-weight-grid > button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #95b4c3;
+  background: #162835;
+  border: 1px solid #5a748a70;
+  border-radius: 6px;
+  padding: 17px 13px;
+  min-width: 94px;
+}
+.temple-weight-grid > button.selected {
+  border-color: #ccb77b;
+  background: #343c31;
+  color: #e1d0a3;
+}
+.temple-weight-grid span {
+  font-size: 12px;
+}
+.temple-weight-grid small {
+  font-size: 9px;
+}
+.temple-dials {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 25px 0;
+}
+.temple-dials > button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  background: none;
+  border: none;
+  color: #c3c0a8;
+  min-width: 95px;
+  padding: 8px 0;
+}
+.temple-dial-label {
+  font-size: 11px;
+  color: #9cb2c2;
+}
+.temple-dial-disc {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: 1px solid #b5a7797d;
+  outline: 1px solid #b5a77930;
+  outline-offset: 5px;
+  background: radial-gradient(circle, #243e4d, #152530 70%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 25px #8cbbdd0c;
+}
+.temple-dial-disc b {
+  font-weight: 450;
+  font-size: 14px;
+}
+.temple-dials small {
+  font-size: 9px;
+  color: #7d98ad;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.temple-fragments .temple-dial-disc {
+  border-radius: 5px;
+  width: 93px;
+  height: 110px;
+}
+.temple-journal article {
+  border-bottom: 1px solid #4c64733b;
+  padding: 15px 0;
+}
+.temple-journal article > span {
+  font-size: 9px;
+  color: #bfa77d;
+}
+.temple-journal h3 {
+  font-size: 15px;
+  font-weight: 500;
+  margin: 8px 0;
+}
+.temple-journal p {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #a5bdcc;
+}
+.temple-map {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.temple-map > button {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 13px 15px;
+  border: 1px solid #5166765c;
+  background: #172a36;
+  text-align: left;
+  color: #a8c0d0;
+  border-radius: 4px;
+}
+.temple-map > button > span {
+  font-size: 16px;
+  color: #b4a785;
+  font-family: serif;
+}
+.temple-map > button > div {
+  flex: 1;
+}
+.temple-map b {
+  font-size: 12px;
+  font-weight: 450;
+}
+.temple-map small {
+  display: block;
+  font-size: 10px;
+  margin-top: 4px;
+  color: #7794aa;
+}
+.temple-map > button.active {
+  border-color: #ccba8d;
+  background: #27372f;
+}
+.temple-pause {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.temple-pause > p {
+  font-size: 12px;
+  color: #9db5c6;
+  line-height: 1.8;
+}
+.temple-reset-link {
+  background: none;
+  border: none;
+  color: #a1887e;
+  font-size: 11px;
+  padding: 15px;
+}
+.temple-reset-confirm {
+  border: 1px solid #9d70675e;
+  padding: 14px;
+  border-radius: 5px;
+}
+.temple-reset-confirm > p {
+  font-size: 12px;
+  color: #c8b1a7;
+}
+.temple-danger {
+  background: #7d4138;
+  color: #f8e4d9;
+}
+.temple-reset-confirm .temple-button {
+  margin-right: 8px;
+  margin-top: 5px;
+}
+.temple-ending {
+  text-align: center;
+  padding: 16px 0;
+}
+.temple-ending-star {
+  height: 110px;
+  display: grid;
+  place-items: center;
+  color: #d9c597;
+}
+.temple-ending h2 {
+  font-size: 23px;
+  letter-spacing: 2px;
+  font-weight: 450;
+  margin: 17px 0;
+}
+.temple-ending p {
+  font-size: 12px;
+  line-height: 2;
+  color: #a0b9c8;
+}
+.temple-ending-stat {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin: 25px 0 28px;
+}
+.temple-ending-stat > span {
+  font-size: 10px;
+  color: #91a9b8;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.temple-ending-stat b {
+  font-size: 28px;
+  color: #d9c597;
+  font-weight: 400;
+}
+.temple-ending > .temple-back {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+.temple-save-warning {
+  padding: 12px 4%;
+  font-size: 12px;
+  background: #472920;
+  color: #ead4b5;
+}
+.temple-image-error {
+  position: absolute;
+  bottom: 70px;
+  left: 20px;
+  right: 20px;
+  padding: 12px;
+  background: #071322c9;
+  color: #efd8b4;
+  font-size: 12px;
+  z-index: 5;
+}
+.temple-dust {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.temple-dust i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fff7d19c;
+  animation: templeDust 9s ease-in-out infinite;
+  left: 17%;
+  top: 28%;
+  box-shadow: 0 0 8px #f8e9b9;
+}
+.temple-dust i:nth-child(2) {
+  left: 69%;
+  top: 74%;
+  animation-delay: -3s;
+}
+.temple-dust i:nth-child(3) {
+  left: 38%;
+  top: 81%;
+  animation-delay: -6s;
+}
+.temple-dust i:nth-child(4) {
+  left: 84%;
+  top: 34%;
+  animation-delay: -2s;
+}
+.temple-dust i:nth-child(5) {
+  left: 46%;
+  top: 19%;
+  animation-delay: -7s;
+}
+.is-transitioning .temple-scene {
+  opacity: 0;
+  filter: blur(8px);
+}
+@keyframes templeDust {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translateY(-12px);
+  }
+}
+@keyframes templeRoomReveal {
+  from {
+    opacity: 0;
+    transform: scale(1.025);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (min-width: 1500px) {
+  .temple-layout {
+    grid-template-columns: minmax(0, 1fr) 310px;
+  }
+  .temple-scene-caption {
+    font-size: 13px;
+  }
+  .temple-hotspot-label {
+    font-size: 12px;
+  }
+  .temple-objective p {
+    font-size: 13px;
+  }
+  .temple-play {
+    padding-top: 40px;
+  }
+}
+@media (max-width: 1050px) {
+  .temple-layout {
+    grid-template-columns: minmax(0, 1fr) 230px;
+    gap: 16px;
+  }
+  .temple-play {
+    padding: 23px 3%;
+  }
+  .temple-objective {
+    padding: 14px;
+  }
+  .temple-inventory {
+    padding: 13px;
+  }
+  .temple-sidebar {
+    gap: 13px;
+  }
+  .temple-title-copy h1 {
+    font-size: 55px;
+  }
+  .temple-title-copy {
+    max-width: 430px;
+  }
+  .temple-hotspot-label {
+    font-size: 9px;
+  }
+  .temple-door {
+    height: 85px;
+    width: 78px;
+  }
+  .temple-mechanism-point {
+    bottom: 12px;
+    padding: 9px 13px;
+  }
+  .temple-scene-caption {
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    font-size: 9px;
+  }
+  .temple-marker-switch {
+    font-size: 9px;
+  }
+}
+@media (max-width: 760px) {
+  .temple-header {
+    height: 62px;
+    padding: 0 5%;
+  }
+  .temple-header-center {
+    display: none;
+  }
+  .temple-title-screen {
+    min-height: calc(100dvh - 62px);
+    padding: 10% 8% 100px;
+    align-items: center;
+  }
+  .temple-title-art {
+    object-position: 58% center;
+  }
+  .temple-title-shade {
+    background:
+      linear-gradient(90deg, #09111dcc, #07142165),
+      linear-gradient(0deg, #07121bdd, transparent);
+  }
+  .temple-title-copy h1 {
+    font-size: 48px;
+    letter-spacing: 5px;
+  }
+  .temple-title-copy h1 span {
+    font-size: 16px;
+    letter-spacing: 8px;
+  }
+  .temple-title-copy > p {
+    font-size: 13px;
+    margin: 26px 0;
+  }
+  .temple-title-bottom {
+    left: 8%;
+    right: 8%;
+    bottom: 28px;
+    gap: 18px;
+  }
+  .temple-title-bottom > span {
+    font-size: 9px;
+    gap: 6px;
+  }
+  .temple-title-bottom .temple-title-number {
+    display: none;
+  }
+  .temple-play {
+    padding: 20px 4%;
+  }
+  .temple-chapter-line {
+    margin-bottom: 17px;
+    align-items: flex-end;
+  }
+  .temple-chapter-line h1 {
+    font-size: 23px;
+    letter-spacing: 2px;
+  }
+  .temple-map-button {
+    padding: 9px;
+    gap: 6px;
+    font-size: 10px;
+  }
+  .temple-map-button b {
+    display: none;
+  }
+  .temple-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+  }
+  .temple-sidebar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px;
+  }
+  .temple-hint {
+    grid-column: 1/-1;
+    background: #13212a;
+    padding: 13px;
+    border-radius: 5px;
+  }
+  .temple-save-label {
+    grid-column: 1/-1;
+    text-align: center;
+    margin: 0;
+  }
+  .temple-journal-button {
+    grid-column: 1/-1;
+    padding: 12px 14px;
+  }
+  .temple-objective-progress {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+  .temple-objective p {
+    font-size: 11px;
+  }
+  .temple-empty-bag {
+    padding: 13px 5px 0;
+  }
+  .temple-empty-bag small {
+    font-size: 9px;
+  }
+  .temple-objective h2 {
+    font-size: 13px;
+    margin: 6px 0 9px;
+  }
+  .temple-hotspot-dot {
+    width: 23px;
+    height: 23px;
+    box-shadow: 0 0 0 3px #07172969;
+  }
+  .temple-hotspot-label {
+    font-size: 8px;
+    padding: 3px 5px;
+  }
+  .temple-hotspot {
+    gap: 4px;
+  }
+  .temple-door {
+    height: 61px;
+    width: 57px;
+    gap: 6px;
+  }
+  .temple-door svg {
+    width: 18px;
+  }
+  .temple-door span {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+  .temple-mechanism-point {
+    font-size: 10px;
+    padding: 7px 10px;
+    bottom: 9px;
+    gap: 6px;
+  }
+  .temple-mechanism-point svg {
+    width: 13px;
+  }
+  .temple-scene-caption > span {
+    max-width: 50%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .temple-marker-switch {
+    padding: 4px;
+    font-size: 8px;
+  }
+  .temple-marker-switch svg {
+    width: 12px;
+  }
+  .temple-explore-list {
+    gap: 6px;
+    padding: 11px 0 9px;
+  }
+  .temple-explore-list button {
+    font-size: 10px;
+    padding: 8px;
+  }
+  .temple-message {
+    padding: 11px;
+    gap: 10px;
+  }
+  .temple-message p {
+    font-size: 11px;
+  }
+  .temple-dialog {
+    padding: 19px;
+    max-height: 92dvh;
+  }
+  .temple-dialog-heading h2 {
+    font-size: 20px;
+  }
+  .temple-dials {
+    gap: 12px;
+  }
+  .temple-dials > button {
+    min-width: 80px;
+  }
+  .temple-dial-disc {
+    width: 85px;
+    height: 85px;
+  }
+  .temple-dial-disc b {
+    font-size: 12px;
+  }
+  .temple-dials small {
+    font-size: 9px;
+  }
+  .temple-puzzle-footer .temple-button {
+    font-size: 11px;
+    padding: 11px 9px;
+  }
+  .temple-symbol-buttons {
+    gap: 8px;
+  }
+  .temple-symbol-buttons > button {
+    padding: 13px 15px;
+    font-size: 12px;
+  }
+  .temple-sequence {
+    gap: 6px;
+  }
+  .temple-sequence > span {
+    font-size: 10px;
+    min-height: 52px;
+  }
+  .temple-title-progress {
+    font-size: 10px;
+  }
+  .temple-eyebrow {
+    font-size: 8px;
+    letter-spacing: 1.5px;
+  }
+  .temple-brand {
+    font-size: 16px;
+    letter-spacing: 2px;
+  }
+  .temple-brand small {
+    font-size: 10px;
+  }
+  .temple-ending h2 {
+    font-size: 20px;
+  }
+  .temple-image-error {
+    bottom: 45px;
+    left: 8px;
+    right: 8px;
+    font-size: 10px;
+    padding: 8px;
+  }
+}
+@media (max-width: 360px) {
+  .temple-title-copy h1 {
+    font-size: 39px;
+  }
+  .temple-hotspot-label {
+    display: none;
+  }
+  .temple-scene-caption {
+    top: 6px;
+    left: 8px;
+    right: 8px;
+  }
+  .temple-sidebar {
+    gap: 9px;
+  }
+  .temple-map-button span {
+    display: none;
+  }
+  .temple-weight-grid > button {
+    min-width: 80px;
+    padding: 13px 10px;
+  }
+  .temple-dials {
+    gap: 8px;
+  }
+  .temple-dials > button {
+    min-width: 72px;
+  }
+  .temple-dial-disc {
+    width: 74px;
+    height: 74px;
+  }
+  .temple-title-bottom {
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .temple-app * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .temple-dust {
+    display: none;
+  }
+}

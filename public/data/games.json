@@ -5,12 +5,12 @@
       "id": "stellar-echo",
       "title": "星渊回响",
       "subtitle": "INTO THE UNKNOWN",
-      "description": "为未来的探索冒险游戏预留的作品位。这里将承载下一段旅程，具体内容与上线时间待定。",
+      "description": "走入异世界古庙，穿过十道被遗忘的门。探索场景、收集遗物，破解符文、镜光与星盘机关，听见星渊最深处的回响。",
       "genre": "探索冒险",
-      "status": "planned",
+      "status": "ready",
       "theme": "violet",
-      "cover": "",
-      "launchUrl": "",
+      "cover": "images/covers/stellar-echo.webp",
+      "launchUrl": "./#/play/stellar-echo",
       "featured": true
     },
     {
@@ -21,7 +21,7 @@
       "genre": "休闲治愈",
       "status": "planned",
       "theme": "emerald",
-      "cover": "",
+      "cover": "images/covers/forest-letters.webp",
       "launchUrl": "",
       "featured": false
     },
@@ -33,7 +33,7 @@
       "genre": "策略模拟",
       "status": "planned",
       "theme": "amber",
-      "cover": "",
+      "cover": "images/covers/frontier-era.webp",
       "launchUrl": "",
       "featured": false
     }

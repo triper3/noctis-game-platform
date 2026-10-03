@@ -422,6 +422,8 @@ main {
   display: block;
   transition: transform 0.65s ease;
 }
+.cover.original-art { filter: none; object-position: center; }
+.game-loading { min-height: 100dvh; display: grid; place-items: center; color: #ddc9a0; background: #0b1015; font-size: 14px; letter-spacing: 3px; }
 .hero-image {
   position: absolute;
   inset: 0;

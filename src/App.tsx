@@ -122,7 +122,7 @@ function Cover({
 }) {
   return (
     <img
-      className={`cover theme-${game.theme} ${className}`}
+      className={`cover ${game.cover ? "original-art" : `theme-${game.theme}`} ${className}`}
       src={game.cover || art}
       alt=""
       onError={(e) => {

@@ -1,10 +1,33 @@
-import React from "react";
+import React, { lazy, Suspense, useEffect, useState } from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./styles.css";
 
+const TempleGame = lazy(() => import("./temple/TempleGame"));
+function Root() {
+  const [hash, setHash] = useState(window.location.hash);
+  useEffect(() => {
+    const update = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
+  return hash === "#/play/stellar-echo" ? (
+    <Suspense
+      fallback={
+        <div className="game-loading" role="status">
+          正在唤醒古庙…
+        </div>
+      }
+    >
+      <TempleGame />
+    </Suspense>
+  ) : (
+    <App />
+  );
+}
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App />
+    <Root />
   </React.StrictMode>,
 );

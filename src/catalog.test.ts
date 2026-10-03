@@ -11,6 +11,7 @@ import {
   saveCatalog,
   saveFavorites,
   validateGame,
+  upgradeBundledCatalog,
 } from "./catalog.ts";
 import type { GameSlot } from "./catalog.ts";
 
@@ -54,6 +55,19 @@ beforeEach(() => {
   globalThis.fetch = async () => new Response(exportCatalog(DEFAULT_GAMES));
 });
 
+test("old built-in slots upgrade without replacing user edits or added games", () => {
+  const old = DEFAULT_GAMES.map((entry, index) => ({ ...entry, status: "planned" as const, cover: "", launchUrl: "", ...(index === 0 ? { description: "为未来的探索冒险游戏预留的作品位。这里将承载下一段旅程，具体内容与上线时间待定。" } : {}) }));
+  const all = upgradeBundledCatalog(old);
+  assert.equal(all.updated, 3);
+  assert.deepEqual(all.games, DEFAULT_GAMES);
+  const edited = { ...old[0], title: "我的探索游戏" };
+  const extra = { ...old[1], id: "my-new-game" };
+  const mixed = upgradeBundledCatalog([edited, old[1], extra]);
+  assert.equal(mixed.updated, 1);
+  assert.deepEqual(mixed.games, [edited, DEFAULT_GAMES[1], extra]);
+  assert.deepEqual(old[0].cover, "");
+});
+
 afterEach(() => {
   if (originalStorage)
     Object.defineProperty(globalThis, "localStorage", originalStorage);
@@ -65,21 +79,18 @@ function game(overrides: Partial<GameSlot> = {}): GameSlot {
   return { ...DEFAULT_GAMES[0], ...overrides };
 }
 
-test("shipped catalog and fallback agree, with three honest planned slots", () => {
+test("shipped catalog and fallback agree, with one playable adventure and two planned slots", () => {
   const file = readFileSync(
     new URL("../public/data/games.json", import.meta.url),
     "utf8",
   );
   assert.deepEqual(parseCatalog(file), DEFAULT_GAMES);
   assert.equal(DEFAULT_GAMES.length, 3);
-  assert.ok(
-    DEFAULT_GAMES.every(
-      (entry) =>
-        entry.status === "planned" &&
-        entry.launchUrl === "" &&
-        entry.cover === "",
-    ),
-  );
+  assert.equal(DEFAULT_GAMES[0].status, "ready");
+  assert.equal(DEFAULT_GAMES[0].launchUrl, "./#/play/stellar-echo");
+  assert.ok(DEFAULT_GAMES.slice(1).every(entry => entry.status === "planned" && entry.launchUrl === ""));
+  assert.equal(new Set(DEFAULT_GAMES.map(entry => entry.cover)).size, 3);
+  assert.ok(DEFAULT_GAMES.every(entry => entry.cover.endsWith(".webp")));
   assert.deepEqual(parseCatalog(exportCatalog(DEFAULT_GAMES)), DEFAULT_GAMES);
 });
 
@@ -124,7 +135,7 @@ test("valid external and relative URLs are preserved without rewriting the deplo
     assert.equal(result.error, undefined);
     assert.equal(result.game?.launchUrl, launchUrl);
   }
-  assert.match(validateGame(game({ status: "ready" })).error ?? "", /游戏地址/);
+  assert.match(validateGame(game({ status: "ready", launchUrl: "" })).error ?? "", /游戏地址/);
 });
 
 test("schema rejects missing, unknown, oversized and wrong-type fields", () => {

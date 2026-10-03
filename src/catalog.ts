@@ -41,12 +41,12 @@ export const DEFAULT_GAMES: GameSlot[] = [
     title: "星渊回响",
     subtitle: "INTO THE UNKNOWN",
     description:
-      "为未来的探索冒险游戏预留的作品位。这里将承载下一段旅程，具体内容与上线时间待定。",
+      "走入异世界古庙，穿过十道被遗忘的门。探索场景、收集遗物，破解符文、镜光与星盘机关，听见星渊最深处的回响。",
     genre: "探索冒险",
-    status: "planned",
+    status: "ready",
     theme: "violet",
-    cover: "",
-    launchUrl: "",
+    cover: "images/covers/stellar-echo.webp",
+    launchUrl: "./#/play/stellar-echo",
     featured: true,
   },
   {
@@ -58,7 +58,7 @@ export const DEFAULT_GAMES: GameSlot[] = [
     genre: "休闲治愈",
     status: "planned",
     theme: "emerald",
-    cover: "",
+    cover: "images/covers/forest-letters.webp",
     launchUrl: "",
     featured: false,
   },
@@ -71,7 +71,7 @@ export const DEFAULT_GAMES: GameSlot[] = [
     genre: "策略模拟",
     status: "planned",
     theme: "amber",
-    cover: "",
+    cover: "images/covers/frontier-era.webp",
     launchUrl: "",
     featured: false,
   },
@@ -95,6 +95,24 @@ const GAME_FIELDS = new Set([
   "launchUrl",
   "featured",
 ]);
+
+// Upgrade only byte-for-byte equivalent old built-ins; user edits and added slots stay intact.
+export function upgradeBundledCatalog(games: GameSlot[]): { games: GameSlot[]; updated: number } {
+  const legacy = DEFAULT_GAMES.map((entry, index) => ({
+    ...entry,
+    status: "planned" as const,
+    cover: "",
+    launchUrl: "",
+    ...(index === 0 ? { description: "为未来的探索冒险游戏预留的作品位。这里将承载下一段旅程，具体内容与上线时间待定。" } : {}),
+  }));
+  let updated = 0;
+  return { games: games.map(entry => {
+    const index = legacy.findIndex(old => old.id === entry.id);
+    if (index < 0 || !Object.keys(legacy[index]).every(key => entry[key as keyof GameSlot] === legacy[index][key as keyof GameSlot])) return entry;
+    updated++;
+    return { ...DEFAULT_GAMES[index] };
+  }), updated };
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -268,7 +286,8 @@ export async function loadCatalog(): Promise<{
     const stored = globalThis.localStorage.getItem(CATALOG_KEY);
     if (stored !== null) {
       try {
-        return { games: parseCatalog(stored) };
+        const migrated = upgradeBundledCatalog(parseCatalog(stored));
+        return { games: migrated.games, ...(migrated.updated ? { warning: "内置作品已更新：星渊回响现可游玩，三个封面已升级。你修改过的槽位和新增作品均已保留。" } : {}) };
       } catch (error) {
         const detail =
           error instanceof Error ? error.message : "数据格式不正确。";
@@ -297,7 +316,7 @@ export async function loadCatalog(): Promise<{
     };
   } catch (error) {
     const detail = error instanceof Error ? error.message : "请检查网络连接。";
-    warnings.push(`站点目录未能加载：${detail} 当前显示内置的三个预留作品位。`);
+    warnings.push(`站点目录未能加载：${detail} 当前显示内置游戏目录。`);
     return {
       games: DEFAULT_GAMES.map((game) => ({ ...game })),
       warning: warnings.join(" "),

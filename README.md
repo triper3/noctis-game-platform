@@ -2,7 +2,9 @@
 
 深色风格的个人游戏平台，预留游戏作品位，随时添加自己的新世界。
 
-当前版本是可工作的游戏平台外壳，**不包含已开发完成的游戏**。三个默认作品名称都是可修改、可删除的预留槽位，状态为“规划中”。
+当前已接入第一个可玩的游戏 **《星渊回响 · 古庙之门》**：在异世界神庙中点击探索、收集遗物、破解机关，逐步穿过十道门。另两款“林间来信”“边境纪元”仍为规划中槽位。三款作品各有独立 imagegen 场景封面。
+
+正式游戏入口：https://games.soldavia-demo.com/#/play/stellar-echo 。操作与关卡说明见 [古庙探索指南](docs/TEMPLE_GUIDE.md)，GitHub 工程借鉴记录见 [参考说明](docs/REFERENCE_NOTES.md)。
 
 ## 本地启动
 
@@ -29,6 +31,7 @@ npm run preview # 预览 dist，需要先停止占用 4173 的开发服务
 - “可游玩”槽位通过安全的新窗口打开游戏地址；未完成作品不显示虚假启动入口。
 - 配置导出与导入，导入替换前确认。
 - 原生弹窗的键盘操作、Esc 关闭、焦点恢复、减少动画设置。
+- 十关古庙探索：独立背景、探索热点、背包、手记、分层提示、可重试机关、关卡地图、通关结局与独立浏览器存档。
 
 ## 数据存放方式
 
@@ -38,7 +41,7 @@ npm run preview # 预览 dist，需要先停止占用 4173 的开发服务
 
 1. 将导出的 JSON 内容写入 `public/data/games.json`。
 2. 同步 `src/catalog.ts` 中的 `DEFAULT_GAMES` 离线回退数据；测试会检查两者一致。
-3. 运行测试与构建，提交到 GitHub。已有本地编辑的浏览器仍优先读取自己的目录，可通过“导入配置”主动更新。
+3. 运行测试与构建，提交到 GitHub，再单独发布相同源提交对应的 Sites 构建。已有本地编辑的浏览器仍优先读取自己的目录；本次会升级完全未修改的旧内置槽位，修改过的条目保留原样，可通过“导入配置”主动更新。
 
 收藏与目录分开存储，配置备份仅含游戏槽位，不含个人收藏。正常使用请定期导出配置；清除站点数据或更换浏览器会影响本地保存内容。
 
@@ -55,6 +58,8 @@ npm run preview # 预览 dist，需要先停止占用 4173 的开发服务
 - `src/App.tsx`：页面、交互和槽位编辑。
 - `src/catalog.ts`：校验、存储、导入导出、默认回退。
 - `src/styles.css`：响应式主题和样式。
+- `src/temple/`：古庙游戏界面、十关数据与防御性存档/动作引擎；游戏按需加载。
+- `public/images/covers/` 与 `public/images/temple/`：三张独立封面和十张关卡背景；精确提示词与元数据见 [外庭素材](docs/ARTWORK_OUTER.md) 和 [内殿素材](docs/ARTWORK_INNER.md)。
 - `public/images/noctis-portal.png`：内置 imagegen 生成的背景，提示词见 [素材记录](docs/ARTWORK.md)。
 - `.github/workflows/ci.yml`：提交和 PR 自动运行测试、类型检查与构建。
 - 私有源码仓库：https://github.com/triper3/noctis-game-platform
