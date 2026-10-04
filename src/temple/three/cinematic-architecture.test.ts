@@ -45,3 +45,18 @@ test('all-around bays and scenic rubble remain outside the playable footprint',(
     assert.equal(plan.filter(p=>p.name==='fern_cluster').length,room.levelId===1?4:0);
   }
 });
+
+test('oracle story tablet has physical clearance from the altar and a reachable front approach',()=>{
+  const room=TEMPLE_SPATIAL_LEVELS.find(room=>room.levelId===9)!;
+  const [x,,z]=room.hotspots.story;
+  // The exported altar is 2.34 x 1.50m at ground level. The 0.7-scaled
+  // rune tablet has a 0.735 x 0.455m foot; they must not be nested solids.
+  assert.ok(Math.abs(x-room.mechanism[0])>(2.34+0.735)/2||Math.abs(z-room.mechanism[2])>(1.50+0.455)/2);
+  assert.ok(room.collisions.some(box=>box.id==='hotspot-story'));
+  const nav={...room.size,obstacles:[...room.collisions,...getCinematicGateCollisions(room,false)]};
+  const approach={x,z:z+1.3};
+  assert.ok(canStand(nav,approach));
+  const path=findGroundPath(nav,{x:0,z:6.8},approach);
+  assert.ok(path.length>0);
+  assert.ok(Math.hypot(path.at(-1)!.x-x,path.at(-1)!.z-z)<2.2);
+});
