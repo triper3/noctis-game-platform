@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { CSSProperties, ReactNode } from "react";
 import {
   ArrowLeft,
@@ -69,7 +70,7 @@ function TempleDialog({
 }: {
   title: string;
   children: ReactNode;
-  onClose: () => void;
+  onClose: (resumeMouse?: boolean) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -87,7 +88,7 @@ function TempleDialog({
       className="temple-dialog"
       ref={ref}
       aria-label={title}
-      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onCancel={(event) => { event.preventDefault(); onClose(false); }}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -97,7 +98,7 @@ function TempleDialog({
           <span className="temple-eyebrow">ARCHIVE OF THE ANCIENTS</span>
           <h2>{title}</h2>
         </div>
-        <button className="temple-icon" aria-label="关闭" onClick={onClose}>
+        <button className="temple-icon" aria-label="关闭" onClick={() => onClose()}>
           <X size={20} />
         </button>
       </div>
@@ -137,6 +138,7 @@ export default function TempleGame() {
   const intentionalFullscreenExit = useRef(false);
   const [toastVisible, setToastVisible] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
+  const [sceneError, setSceneError] = useState('');
   const latestView = useRef({ started, overlay, transition, showEnding });
   latestView.current = { started, overlay, transition, showEnding };
   const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -171,7 +173,7 @@ export default function TempleGame() {
       if (!command) return;
       event.preventDefault(); event.stopPropagation();
       if (command.type === 'fullscreen') toggleFullscreen();
-      else if (command.type === 'close') closeOverlay();
+      else if (command.type === 'close') closeOverlay(event.key !== 'Escape');
       else openOverlay({ kind: command.kind });
     };
     window.addEventListener('keydown', key, true);
@@ -240,10 +242,12 @@ export default function TempleGame() {
     act({ type: "inspect", hotspotId: id });
     setOverlay({ kind: "object", id });
   }
-  function closeOverlay() {
+  function closeOverlay(resumeMouse = true) {
     if (overlay?.kind === "pause") void music.startMusic();
-    setOverlay(overlayBack.current);
+    const next = overlayBack.current;
     overlayBack.current = null;
+    flushSync(() => setOverlay(next));
+    if (!next && resumeMouse && started && !transition && !showEnding) scene3DRef.current?.requestPointerLook();
   }
   function openOverlay(next: Exclude<Overlay, null>, fromPause = false) {
     overlayBack.current = fromPause ? { kind: 'pause' } : null;
@@ -253,7 +257,8 @@ export default function TempleGame() {
   function walkTo(id: string) {
     approach.current = id;
     overlayBack.current = null;
-    setOverlay(null);
+    flushSync(() => setOverlay(null));
+    scene3DRef.current?.requestPointerLook();
     void music.startMusic();
   }
   function toggleFullscreen() {
@@ -288,13 +293,15 @@ export default function TempleGame() {
     );
   }
   function begin() {
+    if (!sceneReady) return;
+    const ending = complete && level.id === 10 && room.cleared;
+    flushSync(() => { setStarted(true); setShowEnding(ending); });
+    if (!ending) scene3DRef.current?.requestPointerLook();
     if (!document.fullscreenElement && appRef.current?.requestFullscreen) {
       void appRef.current.requestFullscreen().catch(() => setMessage('游戏已铺满窗口。可按 F 再尝试浏览器全屏。'));
     }
     void music.startMusic();
-    setStarted(true);
-    setShowEnding(complete && level.id === 10 && room.cleared);
-    setMessage('WASD 行走 · 拖动环顾 · E 探索。H 提示 · B 背包 · J 手记 · M 地图 · Esc 暂停。');
+    setMessage('WASD 行走 · 移动鼠标环顾 · E 探索。H 提示 · B 背包 · J 手记 · M 地图 · Esc 暂停。');
   }
   function openDoor() {
     const result = act({ type: "openDoor" });
@@ -337,7 +344,7 @@ export default function TempleGame() {
           </a>
         </div>
       </header>}
-      {!started ? (
+      {!started && (
         <main className="temple-title-screen">
           <img
             className="temple-title-art"
@@ -357,10 +364,11 @@ export default function TempleGame() {
               <br />
               寻找遗物，读懂机关，走向神庙最深处。
             </p>
-            <button className="temple-button temple-primary" onClick={begin}>
-              {completed || room.inspected.length ? "继续探索" : "踏入神庙"}
+            <button className="temple-button temple-primary" onClick={begin} disabled={!sceneReady}>
+              {!sceneReady ? '正在准备神庙…' : completed || room.inspected.length ? "继续探索" : "踏入神庙"}
               <ArrowRight size={19} />
             </button>
+            {sceneError && <p role="alert">场景加载失败：{sceneError}。请刷新重试，已有进度会保留。</p>}
             <span className="temple-title-progress">
               {completed
                 ? `已穿过 ${completed} / 10 道门 · 从第 ${save.currentLevel} 关继续`
@@ -383,10 +391,10 @@ export default function TempleGame() {
             <span className="temple-title-number">01 — 10</span>
           </div>
         </main>
-      ) : (
-        <main className="temple-play temple-game-stage">
+      )}
+        <main className={`temple-play temple-game-stage ${!started ? 'is-preloading' : ''}`} inert={!started} aria-hidden={!started}>
           <section className="temple-scene" ref={sceneRef} tabIndex={-1} aria-label={`第${level.id}关探索场景：${level.title}`}>
-            <TempleScene ref={scene3DRef} level={level} room={room} paused={menuPaused} inputEnabled={!overlay && !transition && !showEnding} quality={quality} reducedMotion={reducedMotion} markers={showMarkers} onReady={setSceneReady} onFeedback={setMessage} onPause={() => openOverlay({ kind: 'pause' })} onInteract={id => { if(id==='@exit')openDoor();else if(id==='@mechanism')openOverlay({kind:'mechanism'});else inspect(id); }} />
+            <TempleScene ref={scene3DRef} level={level} room={room} paused={!started || menuPaused} inputEnabled={started && !overlay && !transition && !showEnding} keepPointerLocked={started && !overlay && !showEnding} quality={quality} reducedMotion={reducedMotion} markers={showMarkers} onReady={setSceneReady} onError={setSceneError} onFeedback={setMessage} onPause={() => openOverlay({ kind: 'pause' })} onInteract={id => { if(id==='@exit')openDoor();else if(id==='@mechanism')openOverlay({kind:'mechanism'});else inspect(id); }} />
             <div className="temple-scene-vignette" />
           </section>
           <div className="temple-game-hud" aria-label="游戏状态">
@@ -405,7 +413,6 @@ export default function TempleGame() {
           <div className={`temple-game-toast ${toastVisible && !overlay && !showEnding ? 'is-visible' : ''}`} role="status" aria-live="polite"><Compass size={16}/><p>{message}</p></div>
           {transition && <div className="temple-game-transition" role="status"><span className="temple-loading-orbit"/><p>走向神庙深处…</p></div>}
         </main>
-      )}
       {saveError && (
         <div className="temple-save-warning" role="alert">
           {saveError}
@@ -703,12 +710,12 @@ export default function TempleGame() {
                 <button onClick={() => openOverlay({kind:'audio'},true)}><Music2 size={18}/>音乐设置</button>
                 <button aria-pressed={fullscreen} onClick={toggleFullscreen}>{fullscreen ? <Minimize size={18}/> : <Maximize size={18}/>}{fullscreen ? '退出浏览器全屏' : '浏览器全屏'}<kbd>F</kbd></button>
               </div>
-              <details className="temple-controls-help"><summary>操作说明</summary><dl><dt>WASD / 方向键</dt><dd>随视线方向行走</dd><dt>鼠标拖动 / 自由环顾</dt><dd>观察四周；锁定时 Esc 释放鼠标并暂停</dd><dt>E / 点击物件</dt><dd>探索准星附近的实物</dd><dt>H · B · J · M</dt><dd>提示、背包、手记、地图；同键收起面板</dd><dt>F · Esc</dt><dd>浏览器全屏、关闭面板或暂停</dd></dl><p>触屏：左手按方向按钮，右手滑动环顾。右上角菜单提供所有面板入口。探索指引内也可选择地点辅助步行。</p></details>
+              <details className="temple-controls-help"><summary>操作说明</summary><dl><dt>WASD / 方向键</dt><dd>随视线方向行走</dd><dt>移动鼠标</dt><dd>直接观察四周，光标隐藏；Esc 释放鼠标并暂停，点击继续恢复</dd><dt>E / 点击物件</dt><dd>探索准星附近的实物</dd><dt>H · B · J · M</dt><dd>提示、背包、手记、地图；同键收起面板</dd><dt>F · Esc</dt><dd>浏览器全屏、关闭面板或暂停</dd></dl><p>触屏：左手按方向按钮，右手滑动环顾。右上角菜单提供所有面板入口。探索指引内也可选择地点辅助步行。</p></details>
               <div className="temple-visual-settings"><label>场景与特效品质<select value={quality} aria-label="场景与特效品质" onChange={e=>setQuality(e.target.value as VfxQuality)}><option value="low">流畅</option><option value="medium">均衡</option><option value="high">华丽</option></select></label><label className="temple-motion-option"><input type="checkbox" checked={reducedMotion} onChange={e=>setReducedMotion(e.target.checked)}/>减弱动态效果</label></div>
               <p>你的旅程已走过 {completed} 道门。进度会保存在当前浏览器。</p>
               <button
                 className="temple-button temple-primary"
-                onClick={closeOverlay}
+                onClick={() => closeOverlay()}
               >
                 继续探索
                 <ArrowRight size={16} />

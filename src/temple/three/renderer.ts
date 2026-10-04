@@ -26,7 +26,7 @@ import { getCinematicConfig } from './cinematic-config';
 import { TempleOcclusionPass } from './temple-occlusion-pass';
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`;
-interface Options { paused: boolean; inputEnabled: boolean; quality: VfxQuality; reducedMotion: boolean; markers: boolean }
+interface Options { paused: boolean; inputEnabled: boolean; keepPointerLocked: boolean; quality: VfxQuality; reducedMotion: boolean; markers: boolean }
 interface Callbacks { onInteract(id: string): void; onFeedback(message: string): void; onNear(label: string): void; onProgress(message: string): void; onPointerLock(locked: boolean): void; onPointerUnlock(): void }
 interface Anchor { id: string; label: string; position: THREE.Vector3; focus: THREE.Vector3; group: THREE.Group; marker: THREE.Sprite; item?: string }
 const point = (p: readonly number[]) => new THREE.Vector3(p[0], p[1], p[2]);
@@ -40,6 +40,7 @@ export class TempleRenderer {
   private lastFocus = 0;
   private interactionBusy = false;
   private intentionalUnlock = false;
+  private pointerRequestPending = false;
   private interactionUntil = 0;
   private composer: EffectComposer;
   private bloom: UnrealBloomPass;
@@ -69,7 +70,7 @@ export class TempleRenderer {
   private near = '';
   private keys = new Set<string>();
   private stick = { x: 0, z: 0 };
-  private options: Options = { paused: false, inputEnabled: true, quality: 'medium', reducedMotion: false, markers: true };
+  private options: Options = { paused: true, inputEnabled: false, keepPointerLocked: false, quality: 'medium', reducedMotion: false, markers: true };
   private observer: ResizeObserver;
   private disposers: (() => void)[] = [];
   private disposed = false;
@@ -146,7 +147,7 @@ export class TempleRenderer {
     this.atmosphere?.setOptions(next.quality,next.reducedMotion);
     this.atmosphere?.setPaused(next.paused);
     this.occlusion.enabled = next.quality === 'high';
-    if (!next.inputEnabled || next.paused) { this.clearInput(); this.releasePointerLook(); this.setNear(''); }
+    if (!next.inputEnabled || next.paused) { this.clearInput(); if (!next.keepPointerLocked || next.paused) this.releasePointerLook(); this.setNear(''); }
     else this.interactionBusy = false;
     for (const a of this.anchors.values()) a.marker.visible = next.markers;
     if (qualityChanged) this.resize();
@@ -246,7 +247,7 @@ export class TempleRenderer {
     this.atmosphere.setOptions(this.options.quality,this.options.reducedMotion);this.atmosphere.setPaused(this.options.paused);
     this.roomRayMeshes=[];
     this.roomGroup.traverse(object=>{if(object instanceof THREE.Mesh)this.roomRayMeshes.push(object);});
-    this.resetPlayer(); this.updateState();
+    this.resetPlayer(true); this.updateState();
     this.callbacks.onFeedback(level.story);
   }
 
@@ -333,23 +334,25 @@ export class TempleRenderer {
     this.host.dataset.mechanism = state.mechanism.join(',');
   }
 
-  resetPlayer() {
+  resetPlayer(preservePointerLock = false) {
     if (!this.spatial) return;
-    this.releasePointerLook(); this.clearInput(); this.setNear(''); this.interactionBusy = false;
+    if (!preservePointerLock) this.releasePointerLook(); this.clearInput(); this.setNear(''); this.interactionBusy = false;
     this.avatar.position.copy(point(this.spatial.spawn)); this.avatar.rotation.y = Math.PI;
     this.look = { yaw: 0, pitch: 0 };
     this.updateFirstPersonCamera(); this.lastFocus = 0;
   }
   setStick(x:number,z:number) { if (this.options.inputEnabled && !this.options.paused && !this.interactionBusy) { this.stick={x,z}; this.path=[]; this.pending=''; } }
   async requestPointerLook() {
-    if (this.disposed || !this.options.inputEnabled || this.options.paused || this.interactionBusy) return;
+    if (this.disposed || !this.options.inputEnabled || this.options.paused || this.interactionBusy || this.pointerRequestPending || document.hidden) return;
     const canvas = this.renderer.domElement;
+    if (this.getPointerLocked()) return;
     this.host.focus({preventScroll:true});
     if (!canvas.requestPointerLock) { this.callbacks.onFeedback('当前浏览器不支持鼠标锁定；按住画面拖动也能环顾神庙。'); return; }
+    this.pointerRequestPending = true;
     try {
       await canvas.requestPointerLock();
       if (this.disposed || !this.options.inputEnabled || this.options.paused) this.releasePointerLook();
-    } catch { if(!this.disposed)this.callbacks.onFeedback('鼠标锁定未开启；按住画面拖动环顾，或再次点击“自由环顾”。'); }
+    } catch { this.pointerRequestPending = false; if(!this.disposed)this.callbacks.onFeedback('浏览器未允许鼠标控制。点击画面重试；也可暂时按住右键拖动环顾。'); }
   }
   releasePointerLook() { if(document.pointerLockElement===this.renderer.domElement) { this.intentionalUnlock = true; document.exitPointerLock(); } }
   getPointerLocked() { return document.pointerLockElement===this.renderer.domElement; }
@@ -357,7 +360,7 @@ export class TempleRenderer {
   private setNear(id: string) { if(id!==this.near){this.near=id;this.callbacks.onNear(this.anchors.get(id)?.label??'');} }
   private openInteraction(id: string) {
     if (!this.options.inputEnabled || this.options.paused || this.interactionBusy || document.hidden) return;
-    this.interactionBusy = true; this.interactionUntil=performance.now()+200; this.clearInput(); this.releasePointerLook(); this.setNear('');
+    this.interactionBusy = true; this.interactionUntil=performance.now()+200; this.clearInput(); if (id !== '@exit') this.releasePointerLook(); this.setNear('');
     this.callbacks.onInteract(id);
   }
   private updateFirstPersonCamera() {
@@ -374,7 +377,7 @@ export class TempleRenderer {
   goTo(id:string) {
     if (this.disposed || !this.options.inputEnabled || this.options.paused || this.interactionBusy) return;
     const anchor = this.anchors.get(id); if (!anchor) return;
-    this.releasePointerLook(); this.clearInput(); this.host.focus({preventScroll:true});
+    this.clearInput(); this.host.focus({preventScroll:true});
     this.updateFirstPersonCamera(); this.refreshFocus();
     this.roomGroup.updateMatrixWorld(true);
     const distance = Math.hypot(this.avatar.position.x-anchor.position.x,this.avatar.position.z-anchor.position.z);
@@ -520,8 +523,9 @@ export class TempleRenderer {
     listen(document,'visibilitychange',()=>{if(document.hidden){this.clearInput();this.releasePointerLook();}this.last=0;});
     let wasLocked = false;
     listen(document,'pointerlockchange',()=>{
+      this.pointerRequestPending = false;
       const locked=this.getPointerLocked();
-      if(locked&&!enabled()){this.releasePointerLook();return;}
+      if(locked&&(!this.options.keepPointerLocked||this.options.paused||document.hidden||document.querySelector('dialog[open]'))){this.releasePointerLook();return;}
       if(!locked){this.keys.clear();this.stick={x:0,z:0};this.drag=null;}
       this.callbacks.onPointerLock(locked);
       if (wasLocked && !locked && !this.intentionalUnlock && enabled()) this.callbacks.onPointerUnlock();
@@ -529,7 +533,7 @@ export class TempleRenderer {
       wasLocked = locked;
       if(locked)this.host.focus({preventScroll:true});
     });
-    listen(document,'pointerlockerror',()=>{if(!this.disposed)this.callbacks.onFeedback('可以按住画面拖动环顾；浏览器允许后可再次开启自由环顾。');});
+    listen(document,'pointerlockerror',()=>{this.pointerRequestPending=false;if(!this.disposed)this.callbacks.onFeedback('浏览器未允许鼠标控制。点击画面重试；也可暂时按住右键拖动环顾。');});
     listen(document,'mousemove',event=>{
       if(!enabled()||!this.getPointerLocked())return;
       const e=event as MouseEvent;this.look=applyFirstPersonLook(this.look,e.movementX,e.movementY);
@@ -540,6 +544,7 @@ export class TempleRenderer {
       const e=event as PointerEvent;if(!enabled()||e.button>2)return;
       this.host.focus({preventScroll:true});
       if(this.getPointerLocked()){if(e.button===0)this.interactNearby();return;}
+      if(e.pointerType==='mouse' && e.button===0 && typeof this.renderer.domElement.requestPointerLock==='function'){this.drag=null;void this.requestPointerLook();return;}
       this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};
       this.renderer.domElement.setPointerCapture(e.pointerId);
     });

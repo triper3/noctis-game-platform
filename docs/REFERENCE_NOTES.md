@@ -1,6 +1,6 @@
 # 古庙探索游戏参考记录
 
-首次研究：2026-10-03；第一人称及满窗口界面追加研究：2026-10-04。通过用户指定的 GitHub 插件阅读公开工程资料，借鉴点击探索的组织方式、存档边界及控制界面实践。当前「星渊回响 · 古庙之门」的关卡故事、机关配置、状态转换、界面和测试为本项目原创实现。
+首次研究：2026-10-03；第一人称、满窗口界面与鼠标捕获追加研究：2026-10-04。通过用户指定的 GitHub 插件阅读公开工程资料，借鉴点击探索的组织方式、存档边界及控制界面实践。当前「星渊回响 · 古庙之门」的关卡故事、机关配置、状态转换、界面和测试为本项目原创实现。
 
 ## 实际参考资料
 
@@ -52,3 +52,17 @@ Three.js研读固定提交为 `2bebd158c15d46deb3d772cd400cc6b64f3d908d`；迷�
 | [MDN Fullscreen API](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API)、[全屏指南](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API/Guide) | 用fullscreenchange和fullscreenElement跟踪真实浏览器状态，退出原生全屏不恢复旧页面卡片尺寸；浏览器主动退出原生全屏时，世界画面进入暂停；F或菜单主动切换不额外暂停。 |
 
 使用用户明确批准的已安装`game-ui-ux`技能检查HUD、安全区、键盘面板与移动入口；没有下载或安装新技能、软件及依赖。79项主自动检查通过；此前56项Blender回导是资产制作阶段的验证，本轮没有重建资产。0.6.0已验证桌面满窗口/原生全屏、快捷键、焦点、首关实际解谜过门与存档，以及390×844/844×390触屏模拟的行走、环顾和面板。候选构建与最后反馈计数调整后的构建分别记录；长触屏runner一次菜单等待超时与分段重测成功均保留，不推定产品原因。详情与实体手机、原生Esc工具边界见`TEMPLE_3D.md`。正式发布以实际部署结果记录，不从源码版本推定已经上线。
+
+## 2026-10-04 鼠标捕获与继续探索（0.6.1）
+
+针对开始后仍需按住鼠标才能环顾的问题，继续研读官方Pointer Lock资料，明确用户激活、全屏调用顺序与默认解锁手势。采用方式为本项目独立的输入与面板生命周期修正，没有复制官方示例源码。
+
+| 实际研读资料 | 核对内容与采用范围 |
+| --- | --- |
+| [Three.js pointerlock示例](https://github.com/mrdoob/three.js/blob/bae834d3558321fd3b38200735eebfb6acb5e149/examples/misc_controls_pointerlock.html) | 继续使用最近修改为2026-05-09的固定提交，参考用户点击进入控制及lock/unlock时菜单可见状态。Three.js为MIT，现有`public/licenses/THREE.txt`保留完整通知；仅研读，没有复制源码。 |
+| [MDN Pointer Lock API](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_Lock_API) | 锁定后隐藏光标，通过mousemove的movementX/movementY连续控制视线；浏览器默认解锁后再次请求需要新的用户操作。开始、关闭按钮、对应面板快捷键和继续探索提供申请入口，Esc关闭不会立即抢回鼠标；拒绝或不支持时保留右键拖动。 |
+| [MDN requestPointerLock安全要求](https://developer.mozilla.org/en-US/docs/Web/API/Element/requestPointerLock#security) | 同一用户手势内同时申请Pointer Lock和全屏时，先请求Pointer Lock，再请求全屏，避免全屏消耗瞬时用户激活。标题预加载同一场景，ready后同步启用输入，再按此顺序调用；不等待音乐或异步加载后才申请。 |
+
+面板主动打开释放鼠标，实际关闭按钮或对应工具快捷键返回世界时重新申请；从暂停进入的子面板先回到暂停，继续探索才申请。Esc关闭等待下一次点击。浏览器提供`requestPointerLock`时，未锁定canvas的mouse输入分支首次左键仅捕获，成功后的下一次左键才交互；API不支持时保留拖动与单击交互。穿门暂禁移动并保留既有锁定，粗指针触控不自动申请鼠标锁定；开始和面板关闭的自动申请按fine指针分类判断。
+
+沿用此前已获用户批准的`game-ui-ux`与免费制作流程，没有新增技能安装、软件、依赖或模型资产。79项主自动检查与生产构建通过，候选`Clz-Yc4_`有52项浏览器检查通过：桌面20项、首关真实通关与穿门20项、NotAllowedError锁定回退6项、触屏6项。追加诊断发现旧全屏CSS优先级令手机场景少98px；仅修正场景选择器优先级后的最终`index-BNztR7S0`/`TempleGame-BbRUByRM`/`TempleGame-CtN7U0mE`另通过22项桌面核心与手机竖横屏原生全屏、触摸复核。原始失败与诊断仍保留；浏览器最小化/调用中失焦的锁定解除及暂停须按实际控制边界判断，不直接归为产品缺陷。具体证据范围见`TEMPLE_3D.md`。0.6.0试玩和此前56项Blender回导各自保留原验证边界，两轮74项不表述为最终CSS构建全部关卡重测或已经发布。
