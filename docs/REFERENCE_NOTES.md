@@ -38,3 +38,5 @@
 Three.js研读固定提交为 `2bebd158c15d46deb3d772cd400cc6b64f3d908d`；迷宫 `game.js` blob为 `0ebcbe36f8bade048b81b6315f91e15252e02243`，README blob为 `1f37423205045057ba6654a9044a3cadc3372374`。天空/水景的官方参考另见 [环境氛围](CINEMATIC_ATMOSPHERE.md)。Three.js为MIT；正式资源 `public/licenses/THREE.txt` 保留完整版权及许可通知。
 
 原插画仅作为美术方向。雕花建筑、双门、藤蔓与蕨类由项目Blender脚本原创制作；天空、星云、流水和散射为独立实时视觉实现。没有下载未授权资产，也没有把平面室内图片包围玩家来代替真实环境。本轮复用现有免费软件与依赖，未下载或安装新skills。
+
+完整浏览器试玩发现细节合批后，原生Mesh.raycast会逐面扫描，每次近距视线和标签检测带来明显CPU成本。追加研读 [gkjohnson/three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) README、package.json与LICENSE；采用MIT包0.9.15，声明peer `three >=0.159.0`，与本项目0.186.1满足版本要求并通过实际构建。只给本关静态合批网格添加MeshBVH及局部acceleratedRaycast，使用firstHitOnly；没有覆写全局Mesh原型或修改动画网格。实体先筛选，准星保持10Hz更新，输入交互立即重新检查，切关释放加速树。正式资源 `public/licenses/THREE-MESH-BVH.txt` 保留Garrett Johnson版权及MIT全文。这是代码依赖，未安装skills。

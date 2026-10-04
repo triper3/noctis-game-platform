@@ -30,8 +30,8 @@ Write-Host "Blender: $Executable"
 if ($Mode -eq 'CinematicOpen') {
     $blend = Join-Path $projectRoot 'assets\blender\temple-cinematic\temple-cinematic.blend'
     if (-not (Test-Path -LiteralPath $blend)) { throw '先执行 CinematicBuild 生成第一人称神庙模型。' }
-    Start-Process -FilePath $Executable -ArgumentList ('"' + $blend + '"') -WindowStyle Hidden
-    return
+    # This Open entry is for the user's interactive editor, like WorldOpen.
+    & $Executable $blend
 } elseif ($Mode -eq 'CinematicBuild' -or $Mode -eq 'CinematicValidate') {
     $cinematicScript = if ($Mode -eq 'CinematicBuild') { 'build_temple_cinematic.py' } else { 'validate_temple_cinematic.py' }
     & $Executable --background --factory-startup --python-exit-code 1 --python (Join-Path $PSScriptRoot $cinematicScript)

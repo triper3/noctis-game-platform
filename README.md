@@ -6,7 +6,7 @@
 
 正式游戏入口：https://games.soldavia-demo.com/#/play/stellar-echo 。操作与关卡说明见 [古庙探索指南](docs/TEMPLE_GUIDE.md)，GitHub 工程借鉴记录见 [参考说明](docs/REFERENCE_NOTES.md)。
 
-**当前源码版本0.5.0。** 65项自动检查、新建筑56项Blender回导检查与生产构建通过。GitHub推送与网站发布分别执行，准确部署提交及浏览器验证结果保存在本地协作文件 `PROJECT_STATUS.md`。玩法、控制及资产预算见 [三维古庙说明](docs/TEMPLE_3D.md)，天空与水景见 [环境氛围](docs/CINEMATIC_ATMOSPHERE.md)。
+**当前源码版本0.5.0。** 69项自动检查、新建筑56项Blender回导检查与生产构建通过。GitHub推送与网站发布分别执行，准确部署提交及浏览器验证结果保存在本地协作文件 `PROJECT_STATUS.md`。玩法、控制及资产预算见 [三维古庙说明](docs/TEMPLE_3D.md)，天空与水景见 [环境氛围](docs/CINEMATIC_ATMOSPHERE.md)。
 
 ## 本地启动
 

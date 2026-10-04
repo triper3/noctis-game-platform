@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { MeshBVH, acceleratedRaycast, disposeBoundsTree } from 'three-mesh-bvh';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -45,6 +46,7 @@ export class TempleRenderer {
   private atmosphere?: CinematicEnvironment;
   private vfx: TempleVfx;
   private roomGroup = new THREE.Group();
+  private roomRayMeshes: THREE.Mesh[] = [];
   private staticGeometries: THREE.BufferGeometry[] = [];
   private labelMaterials: THREE.SpriteMaterial[] = [];
   private templates: GLTF[] = [];
@@ -89,6 +91,7 @@ export class TempleRenderer {
     this.renderer.info.autoReset = false;
     host.append(this.renderer.domElement);
     this.camera.rotation.order = 'YXZ';
+    this.raycaster.firstHitOnly = true;
     this.camera.position.set(0, FIRST_PERSON_EYE_HEIGHT, 6.8);
     this.avatar.visible = false;
     this.composer = new EffectComposer(this.renderer);
@@ -239,6 +242,8 @@ export class TempleRenderer {
     this.vfx.setAmbient({ color:p.accent,stage:level.id,door:{x:data.exit[0],y:2.3,z:data.exit[2]},torches });
     this.atmosphere=createCinematicEnvironment(this.scene,this.roomGroup,this.camera,level,data,this.assets);
     this.atmosphere.setOptions(this.options.quality,this.options.reducedMotion);this.atmosphere.setPaused(this.options.paused);
+    this.roomRayMeshes=[];
+    this.roomGroup.traverse(object=>{if(object instanceof THREE.Mesh)this.roomRayMeshes.push(object);});
     this.resetPlayer(); this.updateState();
     this.callbacks.onFeedback(level.story);
   }
@@ -271,7 +276,14 @@ export class TempleRenderer {
     });
     for (const [material,list] of buckets) {
       const combined = mergeGeometries(list,false); list.forEach(g=>g.dispose());
-      if (combined) { const mesh = new THREE.Mesh(combined,material); mesh.castShadow = castShadow; mesh.receiveShadow = castShadow; this.roomGroup.add(mesh); this.staticGeometries.push(combined); }
+      if (combined) {
+        combined.computeBoundingBox();
+        combined.boundsTree=new MeshBVH(combined,{targetLeafSize:16});
+        const mesh = new THREE.Mesh(combined,material);
+        mesh.raycast=acceleratedRaycast;
+        mesh.castShadow = castShadow; mesh.receiveShadow = castShadow;
+        this.roomGroup.add(mesh); this.staticGeometries.push(combined);
+      }
     }
   }
 
@@ -397,14 +409,14 @@ export class TempleRenderer {
   private hasLineOfSight(anchor: Anchor, from=this.camera.position) {
     const direction=anchor.focus.clone().sub(from),distance=direction.length();
     this.raycaster.set(from,direction.normalize());this.raycaster.near=0.05;this.raycaster.far=distance+0.1;
-    const hit=this.raycaster.intersectObject(this.roomGroup,true).find(h=>this.visibleMesh(h.object));
+    const hit=this.raycaster.intersectObjects(this.roomRayMeshes.filter(mesh=>this.visibleMesh(mesh)),false)[0];
     return !hit || hit.object.userData.interaction===anchor.id || hit.distance>=distance-0.12;
   }
   private refreshFocus() {
     if(!this.options.inputEnabled||this.options.paused||this.interactionBusy){this.setNear('');return;}
     this.roomGroup.updateMatrixWorld(true);
     this.raycaster.setFromCamera(this.centerPointer,this.camera);this.raycaster.near=0.05;this.raycaster.far=FIRST_PERSON_REACH+0.8;
-    const hit=this.raycaster.intersectObject(this.roomGroup,true).find(h=>this.visibleMesh(h.object));
+    const hit=this.raycaster.intersectObjects(this.roomRayMeshes.filter(mesh=>this.visibleMesh(mesh)),false)[0];
     const direct=hit?this.anchors.get(hit.object.userData.interaction):undefined;
     if(direct && Math.hypot(direct.position.x-this.avatar.position.x,direct.position.z-this.avatar.position.z)<=FIRST_PERSON_REACH){this.setNear(direct.id);return;}
     let near='',best=-Infinity;
@@ -427,7 +439,7 @@ export class TempleRenderer {
       const marker=anchor.marker,p=marker.position.clone().project(this.camera),distance=marker.position.distanceTo(this.camera.position);
       const x=(p.x+1)*this.host.clientWidth/2,y=(1-p.y)*this.host.clientHeight/2,w=marker.scale.x*focal/distance,h=marker.scale.y*focal/distance;
       const rect={left:x-w/2-5,right:x+w/2+5,top:y-h/2-4,bottom:y+h/2+4};
-      const visible=this.options.markers&&distance<4.8&&this.hasLineOfSight(anchor)&&p.z>-1&&p.z<1&&rect.right>0&&rect.left<this.host.clientWidth&&rect.bottom>0&&rect.top<this.host.clientHeight&&!occupied.some(r=>rect.left<r.right&&rect.right>r.left&&rect.top<r.bottom&&rect.bottom>r.top);
+      const visible=this.options.markers&&distance<4.8&&p.z>-1&&p.z<1&&rect.right>0&&rect.left<this.host.clientWidth&&rect.bottom>0&&rect.top<this.host.clientHeight&&!occupied.some(r=>rect.left<r.right&&rect.right>r.left&&rect.top<r.bottom&&rect.bottom>r.top)&&this.hasLineOfSight(anchor);
       marker.visible=visible;if(visible)occupied.push(rect);
     }
   }
@@ -495,7 +507,7 @@ export class TempleRenderer {
     listen(document,'pointerlockerror',()=>{if(!this.disposed)this.callbacks.onFeedback('可以按住画面拖动环顾；浏览器允许后可再次开启自由环顾。');});
     listen(document,'mousemove',event=>{
       if(!enabled()||!this.getPointerLocked())return;
-      const e=event as MouseEvent;this.look=applyFirstPersonLook(this.look,e.movementX,e.movementY);this.lastFocus=0;
+      const e=event as MouseEvent;this.look=applyFirstPersonLook(this.look,e.movementX,e.movementY);
     });
     listen(this.host,'contextmenu',e=>e.preventDefault());
     listen(this.renderer.domElement,'pointerdown',event=>{
@@ -510,7 +522,7 @@ export class TempleRenderer {
       const drag=this.drag,dx=e.clientX-drag.x,dy=e.clientY-drag.y;
       drag.moved ||= Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>6;
       drag.x=e.clientX;drag.y=e.clientY;
-      this.look=applyFirstPersonLook(this.look,dx,dy,e.pointerType==='touch'?0.004:0.003);this.path=[];this.pending='';this.lastFocus=0;
+      this.look=applyFirstPersonLook(this.look,dx,dy,e.pointerType==='touch'?0.004:0.003);this.path=[];this.pending='';
     });
     listen(this.renderer.domElement,'pointerup',event=>{
       const e=event as PointerEvent,drag=this.drag;
@@ -523,7 +535,7 @@ export class TempleRenderer {
     listen(this.renderer.domElement,'webglcontextlost',e=>{e.preventDefault();this.callbacks.onProgress('图形上下文已丢失。请刷新页面恢复三维场景，游戏进度已保存。');});
   }
   private resize(){this.needsRender=true;const w=Math.max(1,this.host.clientWidth),h=Math.max(1,this.host.clientHeight);const ratio=Math.min(window.devicePixelRatio,this.options.quality==='high'?1.65:this.options.quality==='medium'?1.25:1);this.renderer.setPixelRatio(ratio);this.renderer.setSize(w,h,false);this.composer.setPixelRatio(ratio);this.composer.setSize(w,h);this.vfx.setViewport(h,ratio);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();}
-  private clearRoom(){this.atmosphere?.dispose();this.atmosphere=undefined;this.vfx.clear();this.path=[];this.pending='';this.near='';this.callbacks.onNear('');this.anchors.clear();for(const geometry of this.staticGeometries)geometry.dispose();this.staticGeometries=[];for(const material of this.labelMaterials){material.map?.dispose();material.dispose();}this.labelMaterials=[];this.roomGroup.traverse(o=>{if(o instanceof THREE.Mesh&&o.userData.ownedMaterial)(o.material as THREE.Material).dispose();if(o instanceof THREE.DirectionalLight||o instanceof THREE.SpotLight||o instanceof THREE.PointLight)o.shadow.dispose();});this.roomGroup.clear();for(const material of this.roomMaterials.values())material.dispose();this.roomMaterials.clear();this.mechanismTokens=[];}
+  private clearRoom(){this.atmosphere?.dispose();this.atmosphere=undefined;this.vfx.clear();this.path=[];this.pending='';this.near='';this.callbacks.onNear('');this.anchors.clear();for(const geometry of this.staticGeometries){disposeBoundsTree.call(geometry);geometry.dispose();}this.staticGeometries=[];for(const material of this.labelMaterials){material.map?.dispose();material.dispose();}this.labelMaterials=[];this.roomGroup.traverse(o=>{if(o instanceof THREE.Mesh&&o.userData.ownedMaterial)(o.material as THREE.Material).dispose();if(o instanceof THREE.DirectionalLight||o instanceof THREE.SpotLight||o instanceof THREE.PointLight)o.shadow.dispose();});this.roomGroup.clear();this.roomRayMeshes=[];for(const material of this.roomMaterials.values())material.dispose();this.roomMaterials.clear();this.mechanismTokens=[];}
   private disposeAsset(root:THREE.Object3D){const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>(),textures=new Set<THREE.Texture>();root.traverse(o=>{if(o instanceof THREE.Mesh){geometries.add(o.geometry);for(const material of Array.isArray(o.material)?o.material:[o.material]){materials.add(material);for(const value of Object.values(material))if(value instanceof THREE.Texture)textures.add(value);}}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
   dispose(){if(this.disposed)return;this.releasePointerLook();this.clearInput();this.disposed=true;this.renderer.setAnimationLoop(null);this.disposers.forEach(fn=>fn());this.observer.disconnect();this.mixer?.stopAllAction();if(this.mixer)this.mixer.uncacheRoot(this.mixer.getRoot());const skeletons=new Set<THREE.Skeleton>();this.avatar.traverse(o=>{if(o instanceof THREE.SkinnedMesh)skeletons.add(o.skeleton);});skeletons.forEach(s=>s.dispose());this.clearRoom();this.vfx.dispose();for(const gltf of this.templates)this.disposeAsset(gltf.scene);this.environment.dispose();this.composer.passes.forEach(pass=>pass.dispose());this.composer.dispose();this.renderer.dispose();this.renderer.domElement.remove();}
 }

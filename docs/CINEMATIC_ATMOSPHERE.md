@@ -19,7 +19,7 @@
 - [Sky.js](https://github.com/mrdoob/three.js/blob/dev/examples/jsm/objects/Sky.js)：背面天空几何、相机远平面投影、线性色彩→tone mapping→输出色彩处理。这里的日夜天空、星群及银河为项目独立着色器，未引入完整Preetham散射实现。
 - [Water.js](https://github.com/mrdoob/three.js/blob/dev/examples/jsm/objects/Water.js)：多个不同速度波纹、Schlick Fresnel、视角对水面颜色的影响。本作以独立数学波纹和程序化高光复现，避免官方水面每帧需要额外镜像场景渲染的开销；没有把模拟高光说成真实倒影。
 - [SSAOPass.js](https://github.com/mrdoob/three.js/blob/dev/examples/jsm/postprocessing/SSAOPass.js)：核对多渲染目标与深度/法线处理成本。氛围模块本身不添加后期；主渲染器在华丽档使用独立TempleOcclusionPass的12样本半分辨率SSAO，排除visualOnly装饰，其他档关闭。
-- [Three.js LICENSE](https://github.com/mrdoob/three.js/blob/dev/LICENSE)：MIT，Copyright © 2010–2026 three.js authors；正式资源 `public/licenses/THREE.txt` 保留完整通知。没有第三方纹理、商业资产、额外项目依赖或订阅要求。
+- [Three.js LICENSE](https://github.com/mrdoob/three.js/blob/dev/LICENSE)：MIT，Copyright © 2010–2026 three.js authors；正式资源 `public/licenses/THREE.txt` 保留完整通知。氛围模块没有第三方纹理、商业资产或订阅要求；交互检测另采用免费MIT的BVH库，见 [参考说明](REFERENCE_NOTES.md)。
 
 配置与生命周期测试：`node --experimental-strip-types --test src/temple/three/cinematic-config.test.ts`。实际shader编译、第一人称转身、各关视觉接缝、画质差异与性能由完整游戏浏览器验证。
 
