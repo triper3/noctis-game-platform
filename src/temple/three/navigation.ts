@@ -22,6 +22,19 @@ export function moveOnGround(room: NavigationRoom, from: GroundPoint, dx: number
   return result;
 }
 
+/** Move the final few centimetres too: a nearby point can still be on the
+ * occluded side of a prop. Never finish a route before its endpoint is reached. */
+export function advanceGroundWaypoint(room: NavigationRoom, from: GroundPoint, waypoint: GroundPoint, maxStep: number): { position: GroundPoint; reached: boolean; blocked: boolean } {
+  const distance = Math.hypot(waypoint.x - from.x, waypoint.z - from.z);
+  const step = Math.min(distance, Math.max(0, maxStep));
+  const position = distance > 1e-8 && step > 0
+    ? moveOnGround(room, from, (waypoint.x - from.x) / distance * step, (waypoint.z - from.z) / distance * step)
+    : { x: from.x, z: from.z };
+  const reached = Math.hypot(waypoint.x - position.x, waypoint.z - position.z) < 1e-6;
+  const blocked = !reached && step > 1e-6 && Math.hypot(position.x - from.x, position.z - from.z) < 1e-8;
+  return { position, reached, blocked };
+}
+
 export function findGroundPath(room: NavigationRoom, start: GroundPoint, requested: GroundPoint): GroundPoint[] {
   const cell = 0.45;
   const cols = Math.floor(room.width / cell), rows = Math.floor(room.depth / cell);

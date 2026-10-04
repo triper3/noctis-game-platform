@@ -13,7 +13,7 @@ import type { TempleLevel } from '../levels';
 import type { TempleRoomState } from '../model';
 import { getTempleSpatialLevel } from '../spatial-levels';
 import type { TempleSpatialLevel } from '../spatial-levels';
-import { canStand, findGroundPath, moveOnGround } from './navigation';
+import { advanceGroundWaypoint, canStand, findGroundPath, moveOnGround } from './navigation';
 import type { GroundPoint, NavigationRoom } from './navigation';
 import { TempleVfx } from './vfx';
 import type { TempleEffectKind, VfxQuality } from './vfx';
@@ -64,6 +64,7 @@ export class TempleRenderer {
   private nav: NavigationRoom = { width: 16, depth: 18, obstacles: [] };
   private path: GroundPoint[] = [];
   private pending = '';
+  private triedApproaches = new Set<string>();
   private near = '';
   private keys = new Set<string>();
   private stick = { x: 0, z: 0 };
@@ -351,7 +352,7 @@ export class TempleRenderer {
   }
   releasePointerLook() { if(document.pointerLockElement===this.renderer.domElement) document.exitPointerLock(); }
   getPointerLocked() { return document.pointerLockElement===this.renderer.domElement; }
-  private clearInput() { this.keys.clear(); this.stick={x:0,z:0}; this.path=[]; this.pending=''; this.drag=null; }
+  private clearInput() { this.keys.clear(); this.stick={x:0,z:0}; this.path=[]; this.pending=''; this.triedApproaches.clear(); this.drag=null; }
   private setNear(id: string) { if(id!==this.near){this.near=id;this.callbacks.onNear(this.anchors.get(id)?.label??'');} }
   private openInteraction(id: string) {
     if (!this.options.inputEnabled || this.options.paused || this.interactionBusy || document.hidden) return;
@@ -373,10 +374,15 @@ export class TempleRenderer {
     if (this.disposed || !this.options.inputEnabled || this.options.paused || this.interactionBusy) return;
     const anchor = this.anchors.get(id); if (!anchor) return;
     this.releasePointerLook(); this.clearInput(); this.host.focus({preventScroll:true});
-    this.faceAnchor(anchor);
+    this.updateFirstPersonCamera(); this.refreshFocus();
     this.roomGroup.updateMatrixWorld(true);
     const distance = Math.hypot(this.avatar.position.x-anchor.position.x,this.avatar.position.z-anchor.position.z);
-    if (distance < 2.2 && this.hasLineOfSight(anchor)) { this.openInteraction(id); return; }
+    if (distance < 2.2 && (this.near===id || this.hasLineOfSight(anchor))) { this.openInteraction(id); return; }
+    this.faceAnchor(anchor);
+    const queued=this.queueApproach(anchor);
+    this.callbacks.onFeedback(queued?`正在靠近${anchor.label}…`:'这条路被石柱挡住了，换一个方向靠近。');
+  }
+  private queueApproach(anchor: Anchor) {
     let best:GroundPoint[]=[];let cost=Infinity;
     // Select an actual walkable endpoint with a clear view of the prop. A single
     // front approach can be hidden behind a pillar, especially at eye height.
@@ -384,12 +390,13 @@ export class TempleRenderer {
       const target={x:anchor.position.x+Math.sin(angle)*radius,z:anchor.position.z+Math.cos(angle)*radius};
       if(!canStand(this.nav,target))continue;
       const route=findGroundPath(this.nav,this.avatar.position,target),end=route.at(-1);
-      if(!end||Math.hypot(end.x-anchor.position.x,end.z-anchor.position.z)>2.12||!this.hasLineOfSight(anchor,new THREE.Vector3(end.x,FIRST_PERSON_EYE_HEIGHT,end.z)))continue;
+      if(!end||this.triedApproaches.has(`${end.x.toFixed(4)},${end.z.toFixed(4)}`)||Math.hypot(end.x-anchor.position.x,end.z-anchor.position.z)>2.12||!this.hasLineOfSight(anchor,new THREE.Vector3(end.x,FIRST_PERSON_EYE_HEIGHT,end.z)))continue;
       const score=route.length+(radius>1.3?7:0);
       if(score<cost){best=route;cost=score;}
     }
-    this.path=best; this.pending = this.path.length?id:'';
-    this.callbacks.onFeedback(this.path.length?`正在靠近${anchor.label}…`:'这条路被石柱挡住了，换一个方向靠近。');
+    this.path=best; this.pending = this.path.length?anchor.id:'';
+    const end=this.path.at(-1);if(end)this.triedApproaches.add(`${end.x.toFixed(4)},${end.z.toFixed(4)}`);
+    return this.path.length>0;
   }
   emit(kind:TempleEffectKind,id='@mechanism') {
     const origin = this.anchors.get(id)?.position.clone().add(new THREE.Vector3(0,0.9,0)) ?? this.avatar.position.clone().add(new THREE.Vector3(0,1,0));
@@ -461,10 +468,23 @@ export class TempleRenderer {
           const movement=cameraRelativeMovement(dx,dz,this.look.yaw);
           const next=moveOnGround(this.nav,this.avatar.position,movement.x*dt*3.2,movement.z*dt*3.2);this.avatar.position.set(next.x,0,next.z);
         } else if(this.path.length) {
-          const waypoint=this.path[0]; const distance=Math.hypot(waypoint.x-beforeX,waypoint.z-beforeZ);
-          if(distance<0.08)this.path.shift();else { const step=Math.min(distance,dt*4.4); const next=moveOnGround(this.nav,this.avatar.position,(waypoint.x-beforeX)/distance*step,(waypoint.z-beforeZ)/distance*step); this.avatar.position.set(next.x,0,next.z); }
+          const movement=advanceGroundWaypoint(this.nav,this.avatar.position,this.path[0],dt*4.4);
+          this.avatar.position.set(movement.position.x,0,movement.position.z);
+          if(movement.reached)this.path.shift();
           this.updateFirstPersonCamera();
-          if(this.pending) { const a=this.anchors.get(this.pending)!;this.faceAnchor(a,dt); const distanceToObject=Math.hypot(this.avatar.position.x-a.position.x,this.avatar.position.z-a.position.z);if(!this.path.length) { const id=this.pending;this.pending='';if(distanceToObject<2.2&&this.hasLineOfSight(a)){this.faceAnchor(a);this.openInteraction(id);}else this.callbacks.onFeedback('还未到达物件附近，请绕过装置继续靠近。'); } }
+          if(this.pending) {
+            const a=this.anchors.get(this.pending)!;this.faceAnchor(a,dt);
+            if(!this.path.length || movement.blocked) {
+              const id=this.pending,distanceToObject=Math.hypot(this.avatar.position.x-a.position.x,this.avatar.position.z-a.position.z);
+              // Reuse the same nearest visible mesh/cone check as E. The centre
+              // of a large mechanism can be behind its empty item pedestal even
+              // while its actual controls are visible beneath the reticle.
+              this.refreshFocus();
+              if(distanceToObject<2.2&&(this.near===id||this.hasLineOfSight(a)))this.openInteraction(id);
+              else if(this.queueApproach(a))this.callbacks.onFeedback(`正在换一个角度靠近${a.label}…`);
+              else this.callbacks.onFeedback('还未到达物件附近，请绕过装置继续靠近。');
+            }
+          }
         }
       }
       const speed=Math.hypot(this.avatar.position.x-beforeX,this.avatar.position.z-beforeZ);
