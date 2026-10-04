@@ -1,0 +1,3332 @@
+{
+  "generator": "tools/blender/build_temple_mechanics.py",
+  "blender_version": "4.5.12 LTS",
+  "license": "Original NOCTIS Blender geometry. Existing original cinematic limestone maps reused read-only; no downloaded or paid meshes.",
+  "units": "metres; glTF Y-up, +Z front; static closed rig, runtime metadata, no baked animation clip",
+  "source": {
+    "path": "assets/blender/temple-mechanics/mechanics.blend",
+    "bytes": 3717333,
+    "sha256": "b4ab68e3f470c33420656e9789fde5c51978822ae19ed45bc84273d1580dbf54"
+  },
+  "glb": {
+    "path": "public/models/temple-mechanics/mechanics-kit.glb",
+    "bytes": 8667656,
+    "sha256": "ff5207b5b4fb23afefaca51ec20030fd812b9300937e977a0dcac8dbc893a48d",
+    "triangles": 243658,
+    "materials": 14,
+    "embedded_images": 3,
+    "animations": 0
+  },
+  "roots": [
+    {
+      "name": "base_01",
+      "kind": "pickup-base",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.3199999928474426
+        ],
+        "max": [
+          0.3199999928474426,
+          0.7949999570846558,
+          0.3199999928474426
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.6399999856948853,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": [
+        {
+          "name": "b01_sand",
+          "motion_kind": "translation",
+          "motion_axis": "z",
+          "motion_amount": 0.45,
+          "motion_start": 0,
+          "motion_end": 1
+        }
+      ]
+    },
+    {
+      "name": "base_02",
+      "kind": "pickup-base",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.3199999928474426
+        ],
+        "max": [
+          0.3199999928474426,
+          0.6925166845321655,
+          0.3199999928474426
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.6399999856948853,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "base_03",
+      "kind": "pickup-base",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.3199999928474426
+        ],
+        "max": [
+          0.3199999928474426,
+          0.6899999976158142,
+          0.3199999928474426
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.6399999856948853,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "base_04",
+      "kind": "pickup-base",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.3199999928474426
+        ],
+        "max": [
+          0.3199999928474426,
+          0.6949999928474426,
+          0.3199999928474426
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.6399999856948853,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "base_05",
+      "kind": "pickup-base",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.3199999928474426
+        ],
+        "max": [
+          0.3199999928474426,
+          0.7074999809265137,
+          0.3199999928474426
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.6399999856948853,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "base_06",
+      "kind": "pickup-base",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.3199999928474426
+        ],
+        "max": [
+          0.3199999928474426,
+          0.6890525817871094,
+          0.3199999928474426
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.6399999856948853,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "base_07",
+      "kind": "pickup-base",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.3199999928474426
+        ],
+        "max": [
+          0.3199999928474426,
+          0.7444956302642822,
+          0.3199999928474426
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.6399999856948853,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "base_08",
+      "kind": "pickup-base",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.3199999928474426
+        ],
+        "max": [
+          0.3199999928474426,
+          0.7240773439407349,
+          0.3199999928474426
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.6399999856948853,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "base_09",
+      "kind": "pickup-base",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.3199999928474426
+        ],
+        "max": [
+          0.3199999928474426,
+          0.7700000405311584,
+          0.3199999928474426
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.6399999856948853,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "base_10",
+      "kind": "pickup-base",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.3199999928474426
+        ],
+        "max": [
+          0.3199999928474426,
+          0.6924999952316284,
+          0.3199999928474426
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.6399999856948853,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "device_01",
+      "kind": "device",
+      "gltf_bounds": {
+        "min": [
+          -0.699999988079071,
+          0.0,
+          -0.5249999761581421
+        ],
+        "max": [
+          0.699999988079071,
+          1.415000081062317,
+          0.5249999761581421
+        ]
+      },
+      "footprint_width": 1.399999976158142,
+      "footprint_depth": 1.0499999523162842,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": [
+        {
+          "name": "d01_bolt",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 0.18,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d01_cam",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 1.5707963267948966,
+          "motion_start": 0,
+          "motion_end": 1
+        }
+      ]
+    },
+    {
+      "name": "device_02",
+      "kind": "device",
+      "gltf_bounds": {
+        "min": [
+          -0.6439999938011169,
+          0.0,
+          -0.6439999938011169
+        ],
+        "max": [
+          0.6439999938011169,
+          1.9309178590774536,
+          0.6439999938011169
+        ]
+      },
+      "footprint_width": 1.2879999876022339,
+      "footprint_depth": 1.2879999876022339,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": [
+        {
+          "name": "d02_ring_0",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 1.0471975511965976,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d02_ring_1",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": -2.0943951023931953,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d02_ring_2",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 3.141592653589793,
+          "motion_start": 0,
+          "motion_end": 1
+        }
+      ]
+    },
+    {
+      "name": "device_03",
+      "kind": "device",
+      "gltf_bounds": {
+        "min": [
+          -1.2400000095367432,
+          0.0,
+          -0.550000011920929
+        ],
+        "max": [
+          1.2400000095367432,
+          1.9119999408721924,
+          0.550000011920929
+        ]
+      },
+      "footprint_width": 2.4800000190734863,
+      "footprint_depth": 1.100000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": [
+        {
+          "name": "d03_compass_pin",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 1.5707963267948966,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d03_mirror_1",
+          "motion_kind": "rotation",
+          "motion_axis": "y",
+          "motion_amount": 6.283185307179586,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d03_mirror_2",
+          "motion_kind": "rotation",
+          "motion_axis": "y",
+          "motion_amount": 6.283185307179586,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d03_mirror_3",
+          "motion_kind": "rotation",
+          "motion_axis": "y",
+          "motion_amount": 6.283185307179586,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d03_shutter",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 0.42,
+          "motion_start": 0,
+          "motion_end": 1
+        }
+      ]
+    },
+    {
+      "name": "device_04",
+      "kind": "device",
+      "gltf_bounds": {
+        "min": [
+          -1.2400000095367432,
+          0.0,
+          -0.550000011920929
+        ],
+        "max": [
+          1.2400000095367432,
+          1.7271000146865845,
+          0.550000011920929
+        ]
+      },
+      "footprint_width": 2.4800000190734863,
+      "footprint_depth": 1.100000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": [
+        {
+          "name": "d04_beam",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.25,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d04_latch",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": -0.18,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d04_transport",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 0.25,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d04_zero_marker",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 0.11,
+          "motion_start": 0,
+          "motion_end": 1
+        }
+      ]
+    },
+    {
+      "name": "device_05",
+      "kind": "device",
+      "gltf_bounds": {
+        "min": [
+          -5.010000228881836,
+          0.0,
+          -5.010000228881836
+        ],
+        "max": [
+          5.230000019073486,
+          3.31000018119812,
+          6.110000133514404
+        ]
+      },
+      "footprint_width": 2.7200000286102295,
+      "footprint_depth": 1.574999988079071,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.007500022649765015,
+      "motions": [
+        {
+          "name": "d05_float",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 0.22,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d05_flush_sand",
+          "motion_kind": "translation",
+          "motion_axis": "z",
+          "motion_amount": 0.3,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d05_outlet_sand",
+          "motion_kind": "translation",
+          "motion_axis": "z",
+          "motion_amount": 0.3,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d05_valve",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 1.5707963267948966,
+          "motion_start": 0,
+          "motion_end": 1
+        }
+      ]
+    },
+    {
+      "name": "device_06",
+      "kind": "device",
+      "gltf_bounds": {
+        "min": [
+          -0.6439999938011169,
+          0.0,
+          -0.6439999938011169
+        ],
+        "max": [
+          0.6439999938011169,
+          1.209999918937683,
+          0.6439999938011169
+        ]
+      },
+      "footprint_width": 1.2879999876022339,
+      "footprint_depth": 1.2879999876022339,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": [
+        {
+          "name": "d06_memory_pulse",
+          "motion_kind": "translation",
+          "motion_axis": "z",
+          "motion_amount": -0.06,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d06_memory_seal",
+          "motion_kind": "translation",
+          "motion_axis": "z",
+          "motion_amount": -0.06,
+          "motion_start": 0,
+          "motion_end": 1
+        }
+      ]
+    },
+    {
+      "name": "device_07",
+      "kind": "device",
+      "gltf_bounds": {
+        "min": [
+          -0.6729999780654907,
+          0.0,
+          -0.6729999780654907
+        ],
+        "max": [
+          0.6729999780654907,
+          1.1150000095367432,
+          0.6729999780654907
+        ]
+      },
+      "footprint_width": 1.3459999561309814,
+      "footprint_depth": 1.3459999561309814,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": [
+        {
+          "name": "d07_axis_lock",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 0.2,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d07_orbit_lock",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 0.18,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d07_ring_inner",
+          "motion_kind": "rotation",
+          "motion_axis": "y",
+          "motion_amount": 6.283185307179586,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d07_ring_middle",
+          "motion_kind": "rotation",
+          "motion_axis": "y",
+          "motion_amount": 6.283185307179586,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d07_ring_outer",
+          "motion_kind": "rotation",
+          "motion_axis": "y",
+          "motion_amount": 6.283185307179586,
+          "motion_start": 0,
+          "motion_end": 1
+        }
+      ]
+    },
+    {
+      "name": "device_08",
+      "kind": "device",
+      "gltf_bounds": {
+        "min": [
+          -0.699999988079071,
+          0.0,
+          -0.5494112372398376
+        ],
+        "max": [
+          0.699999988079071,
+          1.1856794357299805,
+          0.5773112773895264
+        ]
+      },
+      "footprint_width": 1.399999976158142,
+      "footprint_depth": 1.126722514629364,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.01395002007484436,
+      "motions": [
+        {
+          "name": "d08_petal_0",
+          "motion_kind": "rotation",
+          "motion_axis": "x",
+          "motion_amount": -0.6,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d08_petal_1",
+          "motion_kind": "rotation",
+          "motion_axis": "x",
+          "motion_amount": -0.6,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d08_petal_3",
+          "motion_kind": "rotation",
+          "motion_axis": "x",
+          "motion_amount": -0.6,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d08_petal_2",
+          "motion_kind": "rotation",
+          "motion_axis": "x",
+          "motion_amount": -0.6,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d08_ember_blessing_l",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": -1.5707963267948966,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d08_ember_blessing_r",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 1.5707963267948966,
+          "motion_start": 0,
+          "motion_end": 1
+        }
+      ]
+    },
+    {
+      "name": "device_09",
+      "kind": "device",
+      "gltf_bounds": {
+        "min": [
+          -1.2400000095367432,
+          0.0,
+          -0.550000011920929
+        ],
+        "max": [
+          1.2400000095367432,
+          1.7600001096725464,
+          0.550000011920929
+        ]
+      },
+      "footprint_width": 2.4800000190734863,
+      "footprint_depth": 1.100000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": [
+        {
+          "name": "d09_brace_l",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": -0.2,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d09_brace_r",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 0.2,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d09_foundation_l",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 0.16,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d09_foundation_r",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": -0.16,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d09_press",
+          "motion_kind": "translation",
+          "motion_axis": "z",
+          "motion_amount": -0.1,
+          "motion_start": 0,
+          "motion_end": 1
+        }
+      ]
+    },
+    {
+      "name": "device_10",
+      "kind": "device",
+      "gltf_bounds": {
+        "min": [
+          -0.6439999938011169,
+          0.0,
+          -0.6439999938011169
+        ],
+        "max": [
+          0.6439999938011169,
+          1.4000000953674316,
+          0.6439999938011169
+        ]
+      },
+      "footprint_width": 1.2879999876022339,
+      "footprint_depth": 1.2879999876022339,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": [
+        {
+          "name": "d10_memory_ring_0",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.4,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d10_memory_ring_1",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.4,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d10_memory_ring_4",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.4,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d10_memory_ring_3",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.4,
+          "motion_start": 0,
+          "motion_end": 1
+        },
+        {
+          "name": "d10_memory_ring_2",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.4,
+          "motion_start": 0,
+          "motion_end": 1
+        }
+      ]
+    },
+    {
+      "name": "echo-seal",
+      "kind": "relic",
+      "gltf_bounds": {
+        "min": [
+          -0.21000000834465027,
+          0.0005000010132789612,
+          -0.20999999344348907
+        ],
+        "max": [
+          0.20999999344348907,
+          0.10392718017101288,
+          0.20999999344348907
+        ]
+      },
+      "footprint_width": 0.42000000178813934,
+      "footprint_depth": 0.41999998688697815,
+      "footprint_center_x": -7.450580596923828e-09,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "focus-crystal",
+      "kind": "relic",
+      "gltf_bounds": {
+        "min": [
+          -0.15244367718696594,
+          0.03500000014901161,
+          -0.1459999978542328
+        ],
+        "max": [
+          0.15244364738464355,
+          0.44999998807907104,
+          0.1459999978542328
+        ]
+      },
+      "footprint_width": 0.3048873245716095,
+      "footprint_depth": 0.2919999957084656,
+      "footprint_center_x": -1.4901161193847656e-08,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "gate-key",
+      "kind": "relic",
+      "gltf_bounds": {
+        "min": [
+          -0.15399999916553497,
+          0.03999999165534973,
+          -0.03750000521540642
+        ],
+        "max": [
+          0.15399999916553497,
+          0.5640000104904175,
+          0.07840000092983246
+        ]
+      },
+      "footprint_width": 0.30799999833106995,
+      "footprint_depth": 0.11590000614523888,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.02044999785721302,
+      "motions": []
+    },
+    {
+      "name": "gate_01",
+      "kind": "gate",
+      "gltf_bounds": {
+        "min": [
+          -1.6099998950958252,
+          0.0,
+          -0.2150000035762787
+        ],
+        "max": [
+          1.6099998950958252,
+          4.5,
+          0.5115630030632019
+        ]
+      },
+      "footprint_width": 3.2199997901916504,
+      "footprint_depth": 0.6915630102157593,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.16578149795532227,
+      "motions": [
+        {
+          "name": "g01_latch",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 3.2,
+          "motion_start": 0,
+          "motion_end": 0.25
+        },
+        {
+          "name": "g01_cam",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 1.5707963267948966,
+          "motion_start": 0.12,
+          "motion_end": 0.4
+        },
+        {
+          "name": "g01_leaf_l",
+          "motion_kind": "rotation",
+          "motion_axis": "y",
+          "motion_amount": 1.5707963267948966,
+          "motion_start": 0.42,
+          "motion_end": 1
+        },
+        {
+          "name": "g01_leaf_r",
+          "motion_kind": "rotation",
+          "motion_axis": "y",
+          "motion_amount": -1.5707963267948966,
+          "motion_start": 0.42,
+          "motion_end": 1
+        }
+      ]
+    },
+    {
+      "name": "gate_02",
+      "kind": "gate",
+      "gltf_bounds": {
+        "min": [
+          -1.6099998950958252,
+          -0.012990355491638184,
+          -0.2150000035762787
+        ],
+        "max": [
+          1.6099998950958252,
+          4.5,
+          0.5199999809265137
+        ]
+      },
+      "footprint_width": 3.2199997901916504,
+      "footprint_depth": 0.6299999952316284,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.13499999046325684,
+      "motions": [
+        {
+          "name": "g02_disc_0",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 4.3,
+          "motion_start": 0.35,
+          "motion_end": 0.76
+        },
+        {
+          "name": "g02_ring_0",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.68,
+          "motion_start": 0.0,
+          "motion_end": 0.34
+        },
+        {
+          "name": "g02_disc_1",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": -3.1,
+          "motion_start": 0.49,
+          "motion_end": 0.88
+        },
+        {
+          "name": "g02_ring_1",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": -0.68,
+          "motion_start": 0.045,
+          "motion_end": 0.34
+        },
+        {
+          "name": "g02_disc_2",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 3.1,
+          "motion_start": 0.63,
+          "motion_end": 1.0
+        },
+        {
+          "name": "g02_ring_2",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.68,
+          "motion_start": 0.09,
+          "motion_end": 0.34
+        }
+      ]
+    },
+    {
+      "name": "gate_03",
+      "kind": "gate",
+      "gltf_bounds": {
+        "min": [
+          -1.6099998950958252,
+          -0.01299047190696001,
+          -0.2150000035762787
+        ],
+        "max": [
+          1.6099998950958252,
+          4.5,
+          0.42000001668930054
+        ]
+      },
+      "footprint_width": 3.2199997901916504,
+      "footprint_depth": 0.6000000238418579,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.12000000476837158,
+      "motions": [
+        {
+          "name": "g03_iris_x_0",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 2.1499999999999995,
+          "motion_start": 0.3,
+          "motion_end": 1
+        },
+        {
+          "name": "g03_iris_y_0",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 3.7239092362730863,
+          "motion_start": 0.3,
+          "motion_end": 1
+        },
+        {
+          "name": "g03_lock_iris_0",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.32,
+          "motion_start": 0,
+          "motion_end": 0.34
+        },
+        {
+          "name": "g03_iris_x_1",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 4.3,
+          "motion_start": 0.325,
+          "motion_end": 1
+        },
+        {
+          "name": "g03_iris_y_1",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 2.632990618166809e-16,
+          "motion_start": 0.325,
+          "motion_end": 1
+        },
+        {
+          "name": "g03_lock_iris_1",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.32,
+          "motion_start": 0,
+          "motion_end": 0.34
+        },
+        {
+          "name": "g03_iris_x_2",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 2.1499999999999995,
+          "motion_start": 0.35,
+          "motion_end": 1
+        },
+        {
+          "name": "g03_iris_y_2",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": -3.7239092362730863,
+          "motion_start": 0.35,
+          "motion_end": 1
+        },
+        {
+          "name": "g03_lock_iris_2",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.32,
+          "motion_start": 0,
+          "motion_end": 0.34
+        },
+        {
+          "name": "g03_iris_x_3",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": -2.1499999999999986,
+          "motion_start": 0.375,
+          "motion_end": 1
+        },
+        {
+          "name": "g03_iris_y_3",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": -3.723909236273087,
+          "motion_start": 0.375,
+          "motion_end": 1
+        },
+        {
+          "name": "g03_lock_iris_3",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.32,
+          "motion_start": 0,
+          "motion_end": 0.34
+        },
+        {
+          "name": "g03_iris_x_4",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": -4.3,
+          "motion_start": 0.4,
+          "motion_end": 1
+        },
+        {
+          "name": "g03_iris_y_4",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": -7.898971854500428e-16,
+          "motion_start": 0.4,
+          "motion_end": 1
+        },
+        {
+          "name": "g03_lock_iris_4",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.32,
+          "motion_start": 0,
+          "motion_end": 0.34
+        },
+        {
+          "name": "g03_iris_x_5",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": -2.1500000000000017,
+          "motion_start": 0.425,
+          "motion_end": 1
+        },
+        {
+          "name": "g03_iris_y_5",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 3.723909236273085,
+          "motion_start": 0.425,
+          "motion_end": 1
+        },
+        {
+          "name": "g03_lock_iris_5",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.32,
+          "motion_start": 0,
+          "motion_end": 0.34
+        }
+      ]
+    },
+    {
+      "name": "gate_04",
+      "kind": "gate",
+      "gltf_bounds": {
+        "min": [
+          -1.6100000143051147,
+          0.0,
+          -0.2150000035762787
+        ],
+        "max": [
+          2.0899999141693115,
+          4.5,
+          0.375
+        ]
+      },
+      "footprint_width": 3.505475401878357,
+      "footprint_depth": 0.39000001549720764,
+      "footprint_center_x": 0.14273768663406372,
+      "footprint_center_z": 0.015000000596046448,
+      "motions": [
+        {
+          "name": "g04_chainwheel",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 5.026548245743669,
+          "motion_start": 0.2,
+          "motion_end": 0.88
+        },
+        {
+          "name": "g04_counterweight",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": -2.8,
+          "motion_start": 0.2,
+          "motion_end": 0.8
+        },
+        {
+          "name": "g04_latch",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 0.45,
+          "motion_start": 0,
+          "motion_end": 0.23
+        },
+        {
+          "name": "g04_portcullis",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 4.4,
+          "motion_start": 0.39,
+          "motion_end": 1
+        }
+      ]
+    },
+    {
+      "name": "gate_05",
+      "kind": "gate",
+      "gltf_bounds": {
+        "min": [
+          -2.0929903984069824,
+          0.0,
+          -0.2150000035762787
+        ],
+        "max": [
+          2.0929903984069824,
+          4.5,
+          0.4000000059604645
+        ]
+      },
+      "footprint_width": 4.135525226593018,
+      "footprint_depth": 0.5540000200271606,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.09700000286102295,
+      "motions": [
+        {
+          "name": "g05_float",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 1.9,
+          "motion_start": 0.23,
+          "motion_end": 0.62
+        },
+        {
+          "name": "g05_piston",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 0.4,
+          "motion_start": 0.4,
+          "motion_end": 0.68
+        },
+        {
+          "name": "g05_slab",
+          "motion_kind": "rotation",
+          "motion_axis": "y",
+          "motion_amount": 1.5707963267948966,
+          "motion_start": 0.61,
+          "motion_end": 1
+        },
+        {
+          "name": "g05_valve",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 4.71238898038469,
+          "motion_start": 0,
+          "motion_end": 0.3
+        }
+      ]
+    },
+    {
+      "name": "gate_06",
+      "kind": "gate",
+      "gltf_bounds": {
+        "min": [
+          -1.6099998950958252,
+          0.0,
+          -0.2150000035762787
+        ],
+        "max": [
+          1.6099998950958252,
+          4.5,
+          0.30250000953674316
+        ]
+      },
+      "footprint_width": 3.2199997901916504,
+      "footprint_depth": 0.48250001668930054,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.061250001192092896,
+      "motions": [
+        {
+          "name": "g06_relay_0",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 0.15,
+          "motion_start": 0.0,
+          "motion_end": 0.22
+        },
+        {
+          "name": "g06_relay_1",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 0.15,
+          "motion_start": 0.04,
+          "motion_end": 0.26
+        },
+        {
+          "name": "g06_relay_2",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 0.15,
+          "motion_start": 0.08,
+          "motion_end": 0.3
+        },
+        {
+          "name": "g06_relay_3",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 0.15,
+          "motion_start": 0.12,
+          "motion_end": 0.33999999999999997
+        },
+        {
+          "name": "g06_shutter_slide_0",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": -1.65,
+          "motion_start": 0.62,
+          "motion_end": 1
+        },
+        {
+          "name": "g06_shutter_0",
+          "motion_kind": "rotation",
+          "motion_axis": "y",
+          "motion_amount": -0.48,
+          "motion_start": 0.29,
+          "motion_end": 0.65
+        },
+        {
+          "name": "g06_shutter_slide_1",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": -1.65,
+          "motion_start": 0.62,
+          "motion_end": 1
+        },
+        {
+          "name": "g06_shutter_1",
+          "motion_kind": "rotation",
+          "motion_axis": "y",
+          "motion_amount": -0.48,
+          "motion_start": 0.29,
+          "motion_end": 0.65
+        },
+        {
+          "name": "g06_shutter_slide_2",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 1.65,
+          "motion_start": 0.62,
+          "motion_end": 1
+        },
+        {
+          "name": "g06_shutter_2",
+          "motion_kind": "rotation",
+          "motion_axis": "y",
+          "motion_amount": 0.48,
+          "motion_start": 0.29,
+          "motion_end": 0.65
+        },
+        {
+          "name": "g06_shutter_slide_3",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 1.65,
+          "motion_start": 0.62,
+          "motion_end": 1
+        },
+        {
+          "name": "g06_shutter_3",
+          "motion_kind": "rotation",
+          "motion_axis": "y",
+          "motion_amount": 0.48,
+          "motion_start": 0.29,
+          "motion_end": 0.65
+        }
+      ]
+    },
+    {
+      "name": "gate_07",
+      "kind": "gate",
+      "gltf_bounds": {
+        "min": [
+          -2.0929903984069824,
+          -0.03000020980834961,
+          -0.2150000035762787
+        ],
+        "max": [
+          5.800000190734863,
+          4.5,
+          0.4399999976158142
+        ]
+      },
+      "footprint_width": 7.869751691818237,
+      "footprint_depth": 0.5259807407855988,
+      "footprint_center_x": 1.8651243448257446,
+      "footprint_center_z": 0.082990363240242,
+      "motions": [
+        {
+          "name": "g07_disc_slide",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 3.7,
+          "motion_start": 0.48,
+          "motion_end": 1
+        },
+        {
+          "name": "g07_disc_roll",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": -1.778846153846154,
+          "motion_start": 0.48,
+          "motion_end": 1
+        },
+        {
+          "name": "g07_orbit_lift_0",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 3.12,
+          "motion_start": 0.32,
+          "motion_end": 0.6
+        },
+        {
+          "name": "g07_orbit_0",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 1.8849555921538759,
+          "motion_start": 0.0,
+          "motion_end": 0.36
+        },
+        {
+          "name": "g07_orbit_lift_1",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 3.12,
+          "motion_start": 0.32,
+          "motion_end": 0.6
+        },
+        {
+          "name": "g07_orbit_1",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 3.7699111843077517,
+          "motion_start": 0.06,
+          "motion_end": 0.36
+        },
+        {
+          "name": "g07_orbit_lift_2",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 3.12,
+          "motion_start": 0.32,
+          "motion_end": 0.6
+        },
+        {
+          "name": "g07_orbit_2",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 5.654866776461628,
+          "motion_start": 0.12,
+          "motion_end": 0.36
+        }
+      ]
+    },
+    {
+      "name": "gate_08",
+      "kind": "gate",
+      "gltf_bounds": {
+        "min": [
+          -1.6099998950958252,
+          0.0,
+          -0.2150000035762787
+        ],
+        "max": [
+          1.6099998950958252,
+          4.630000114440918,
+          0.44874298572540283
+        ]
+      },
+      "footprint_width": 3.2199997901916504,
+      "footprint_depth": 0.49212437868118286,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.06606218218803406,
+      "motions": [
+        {
+          "name": "g08_petals_0",
+          "motion_kind": "rotation",
+          "motion_axis": "x",
+          "motion_amount": -0.9,
+          "motion_start": 0,
+          "motion_end": 0.44
+        },
+        {
+          "name": "g08_petals_1",
+          "motion_kind": "rotation",
+          "motion_axis": "x",
+          "motion_amount": -0.9,
+          "motion_start": 0,
+          "motion_end": 0.44
+        },
+        {
+          "name": "g08_petals_2",
+          "motion_kind": "rotation",
+          "motion_axis": "x",
+          "motion_amount": -0.9,
+          "motion_start": 0,
+          "motion_end": 0.44
+        },
+        {
+          "name": "g08_petals_3",
+          "motion_kind": "rotation",
+          "motion_axis": "x",
+          "motion_amount": -0.9,
+          "motion_start": 0,
+          "motion_end": 0.44
+        },
+        {
+          "name": "g08_seal",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 3.2,
+          "motion_start": 0.27,
+          "motion_end": 0.56
+        },
+        {
+          "name": "g08_wing_0",
+          "motion_kind": "rotation",
+          "motion_axis": "x",
+          "motion_amount": 1.5707963267948966,
+          "motion_start": 0.49,
+          "motion_end": 1
+        },
+        {
+          "name": "g08_wing_1",
+          "motion_kind": "rotation",
+          "motion_axis": "x",
+          "motion_amount": 1.5707963267948966,
+          "motion_start": 0.545,
+          "motion_end": 1
+        },
+        {
+          "name": "g08_wing_2",
+          "motion_kind": "rotation",
+          "motion_axis": "x",
+          "motion_amount": 1.5707963267948966,
+          "motion_start": 0.6,
+          "motion_end": 1
+        },
+        {
+          "name": "g08_wing_3",
+          "motion_kind": "rotation",
+          "motion_axis": "x",
+          "motion_amount": 1.5707963267948966,
+          "motion_start": 0.655,
+          "motion_end": 1
+        }
+      ]
+    },
+    {
+      "name": "gate_09",
+      "kind": "gate",
+      "gltf_bounds": {
+        "min": [
+          -1.6099998950958252,
+          0.0,
+          -0.2150000035762787
+        ],
+        "max": [
+          1.6099998950958252,
+          4.5,
+          0.40049999952316284
+        ]
+      },
+      "footprint_width": 3.2199997901916504,
+      "footprint_depth": 0.5099999904632568,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.07499998807907104,
+      "motions": [
+        {
+          "name": "g09_lock_0",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 0.2,
+          "motion_start": 0.0,
+          "motion_end": 0.25
+        },
+        {
+          "name": "g09_lock_1",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 0.2,
+          "motion_start": 0.04,
+          "motion_end": 0.29
+        },
+        {
+          "name": "g09_lock_2",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 0.2,
+          "motion_start": 0.08,
+          "motion_end": 0.33
+        },
+        {
+          "name": "g09_lock_3",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 0.2,
+          "motion_start": 0.12,
+          "motion_end": 0.37
+        },
+        {
+          "name": "g09_panel_0",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": -4.25,
+          "motion_start": 0.4,
+          "motion_end": 1
+        },
+        {
+          "name": "g09_panel_1",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": -4.25,
+          "motion_start": 0.47500000000000003,
+          "motion_end": 1
+        },
+        {
+          "name": "g09_panel_2",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 4.25,
+          "motion_start": 0.55,
+          "motion_end": 1
+        },
+        {
+          "name": "g09_panel_3",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 4.25,
+          "motion_start": 0.625,
+          "motion_end": 1
+        }
+      ]
+    },
+    {
+      "name": "gate_10",
+      "kind": "gate",
+      "gltf_bounds": {
+        "min": [
+          -1.6099998950958252,
+          -0.012990474700927734,
+          -0.2150000035762787
+        ],
+        "max": [
+          1.6099998950958252,
+          4.5,
+          0.42560267448425293
+        ]
+      },
+      "footprint_width": 3.2199997901916504,
+      "footprint_depth": 0.5696506202220917,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.10482530295848846,
+      "motions": [
+        {
+          "name": "g10_ring_lift_0",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 3.3,
+          "motion_start": 0.36,
+          "motion_end": 0.7
+        },
+        {
+          "name": "g10_ring_0",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 2.356194490192345,
+          "motion_start": 0.0,
+          "motion_end": 0.41
+        },
+        {
+          "name": "g10_ring_lift_1",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 3.3,
+          "motion_start": 0.395,
+          "motion_end": 0.728
+        },
+        {
+          "name": "g10_ring_1",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": -2.356194490192345,
+          "motion_start": 0.035,
+          "motion_end": 0.41
+        },
+        {
+          "name": "g10_ring_lift_2",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 3.3,
+          "motion_start": 0.43,
+          "motion_end": 0.756
+        },
+        {
+          "name": "g10_ring_2",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 2.356194490192345,
+          "motion_start": 0.07,
+          "motion_end": 0.41
+        },
+        {
+          "name": "g10_ring_lift_3",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 3.3,
+          "motion_start": 0.46499999999999997,
+          "motion_end": 0.7839999999999999
+        },
+        {
+          "name": "g10_ring_3",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": -2.356194490192345,
+          "motion_start": 0.10500000000000001,
+          "motion_end": 0.41
+        },
+        {
+          "name": "g10_ring_lift_4",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 3.3,
+          "motion_start": 0.5,
+          "motion_end": 0.8119999999999999
+        },
+        {
+          "name": "g10_ring_4",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 2.356194490192345,
+          "motion_start": 0.14,
+          "motion_end": 0.41
+        },
+        {
+          "name": "g10_spiral_x_0",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 1.6838071024063952,
+          "motion_start": 0.51,
+          "motion_end": 1
+        },
+        {
+          "name": "g10_spiral_y_0",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 4.065069943049662,
+          "motion_start": 0.51,
+          "motion_end": 1
+        },
+        {
+          "name": "g10_segment_0",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.58,
+          "motion_start": 0.37,
+          "motion_end": 0.95
+        },
+        {
+          "name": "g10_spiral_x_1",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 4.065069943049662,
+          "motion_start": 0.535,
+          "motion_end": 1
+        },
+        {
+          "name": "g10_spiral_y_1",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 1.6838071024063954,
+          "motion_start": 0.535,
+          "motion_end": 1
+        },
+        {
+          "name": "g10_segment_1",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.58,
+          "motion_start": 0.37,
+          "motion_end": 0.95
+        },
+        {
+          "name": "g10_spiral_x_2",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 4.065069943049662,
+          "motion_start": 0.56,
+          "motion_end": 1
+        },
+        {
+          "name": "g10_spiral_y_2",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": -1.683807102406395,
+          "motion_start": 0.56,
+          "motion_end": 1
+        },
+        {
+          "name": "g10_segment_2",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.58,
+          "motion_start": 0.37,
+          "motion_end": 0.95
+        },
+        {
+          "name": "g10_spiral_x_3",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": 1.6838071024063956,
+          "motion_start": 0.585,
+          "motion_end": 1
+        },
+        {
+          "name": "g10_spiral_y_3",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": -4.065069943049662,
+          "motion_start": 0.585,
+          "motion_end": 1
+        },
+        {
+          "name": "g10_segment_3",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.58,
+          "motion_start": 0.37,
+          "motion_end": 0.95
+        },
+        {
+          "name": "g10_spiral_x_4",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": -1.6838071024063948,
+          "motion_start": 0.61,
+          "motion_end": 1
+        },
+        {
+          "name": "g10_spiral_y_4",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": -4.065069943049663,
+          "motion_start": 0.61,
+          "motion_end": 1
+        },
+        {
+          "name": "g10_segment_4",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.58,
+          "motion_start": 0.37,
+          "motion_end": 0.95
+        },
+        {
+          "name": "g10_spiral_x_5",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": -4.065069943049661,
+          "motion_start": 0.635,
+          "motion_end": 1
+        },
+        {
+          "name": "g10_spiral_y_5",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": -1.6838071024063976,
+          "motion_start": 0.635,
+          "motion_end": 1
+        },
+        {
+          "name": "g10_segment_5",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.58,
+          "motion_start": 0.37,
+          "motion_end": 0.95
+        },
+        {
+          "name": "g10_spiral_x_6",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": -4.065069943049662,
+          "motion_start": 0.66,
+          "motion_end": 1
+        },
+        {
+          "name": "g10_spiral_y_6",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 1.683807102406396,
+          "motion_start": 0.66,
+          "motion_end": 1
+        },
+        {
+          "name": "g10_segment_6",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.58,
+          "motion_start": 0.37,
+          "motion_end": 0.95
+        },
+        {
+          "name": "g10_spiral_x_7",
+          "motion_kind": "translation",
+          "motion_axis": "x",
+          "motion_amount": -1.6838071024063979,
+          "motion_start": 0.685,
+          "motion_end": 1
+        },
+        {
+          "name": "g10_spiral_y_7",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": 4.065069943049661,
+          "motion_start": 0.685,
+          "motion_end": 1
+        },
+        {
+          "name": "g10_segment_7",
+          "motion_kind": "rotation",
+          "motion_axis": "z",
+          "motion_amount": 0.58,
+          "motion_start": 0.37,
+          "motion_end": 0.95
+        }
+      ]
+    },
+    {
+      "name": "light-core",
+      "kind": "relic",
+      "gltf_bounds": {
+        "min": [
+          -0.16100001335144043,
+          0.01400001347064972,
+          -0.16100001335144043
+        ],
+        "max": [
+          0.16100001335144043,
+          0.3259999752044678,
+          0.16100001335144043
+        ]
+      },
+      "footprint_width": 0.32200002670288086,
+      "footprint_depth": 0.32200002670288086,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_01_diary",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.35770267248153687,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.35770267248153687,
+          1.0978012084960938,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.7154053449630737,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_01_guardian",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          -8.259598871518392e-08,
+          -0.3200000822544098
+        ],
+        "max": [
+          0.3199999928474426,
+          1.7300000190734863,
+          0.3199999928474426
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.6400000751018524,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": -4.470348358154297e-08,
+      "motions": [
+        {
+          "name": "p01_hand",
+          "motion_kind": "rotation",
+          "motion_axis": "x",
+          "motion_amount": -0.7,
+          "motion_start": 0,
+          "motion_end": 1
+        }
+      ]
+    },
+    {
+      "name": "prop_01_lock",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.3199999928474426,
+          1.3899999856948853,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_02_inscription",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.3199999928474426,
+          1.3899999856948853,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_02_mural",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.5799999833106995,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.5799999833106995,
+          1.5199999809265137,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 1.159999966621399,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": [
+        {
+          "name": "p02_moss",
+          "motion_kind": "translation",
+          "motion_axis": "y",
+          "motion_amount": -0.45,
+          "motion_start": 0,
+          "motion_end": 1
+        }
+      ]
+    },
+    {
+      "name": "prop_02_socket",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.3199999928474426,
+          1.3899999856948853,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_03_floor",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.4099999964237213,
+          -0.008999999612569809,
+          -0.4099999964237213
+        ],
+        "max": [
+          0.4099999964237213,
+          0.019124358892440796,
+          0.4099999964237213
+        ]
+      },
+      "footprint_width": 0.8199999928474426,
+      "footprint_depth": 0.8199999928474426,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_03_frame",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.3199999928474426,
+          1.3899999856948853,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_03_poem",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.35499998927116394,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.35500001907348633,
+          1.0699999332427979,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.7100000083446503,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 1.4901161193847656e-08,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_04_scale",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.35770267248153687,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.35770267248153687,
+          1.0978012084960938,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.7154053449630737,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_05_channels",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.3199999928474426,
+          1.3899999856948853,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_05_map",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.3199999928474426,
+          1.3899999856948853,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_05_outlet",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.3050000071525574,
+          0.0,
+          -0.2750000059604645
+        ],
+        "max": [
+          0.3050000071525574,
+          1.119999885559082,
+          0.2750000059604645
+        ]
+      },
+      "footprint_width": 0.6100000143051147,
+      "footprint_depth": 0.550000011920929,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_06_reset",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.3199999928474426,
+          1.3899999856948853,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_06_rule",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.3199999928474426,
+          1.3899999856948853,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_06_target",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.3199999928474426,
+          1.3899999856948853,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_07_axis",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.3199999928474426,
+          1.3899999856948853,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_07_north",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.3199999928474426,
+          1.3899999856948853,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_07_scribe",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.35499998927116394,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.35500001907348633,
+          1.0699999332427979,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.7100000083446503,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 1.4901161193847656e-08,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_08_basins",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.3199999928474426,
+          1.3899999856948853,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_08_margin",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.35499998927116394,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.35500001907348633,
+          1.0699999332427979,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.7100000083446503,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 1.4901161193847656e-08,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_08_poem",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.35499998927116394,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.35500001907348633,
+          1.0699999332427979,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.7100000083446503,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 1.4901161193847656e-08,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_09_story",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.3199999928474426,
+          1.3899999856948853,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_10_echo",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.3199999928474426,
+          1.3899999856948853,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_10_return",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.35770267248153687,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.35770267248153687,
+          1.0978012084960938,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.7154053449630737,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "prop_10_ring",
+      "kind": "hotspot-prop",
+      "gltf_bounds": {
+        "min": [
+          -0.3199999928474426,
+          0.0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.3199999928474426,
+          1.3899999856948853,
+          0.2800000011920929
+        ]
+      },
+      "footprint_width": 0.6399999856948853,
+      "footprint_depth": 0.5600000023841858,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "resonance-stone",
+      "kind": "relic",
+      "gltf_bounds": {
+        "min": [
+          -0.20491892099380493,
+          -0.015000000596046448,
+          -0.0949999988079071
+        ],
+        "max": [
+          0.20491890609264374,
+          0.35500001907348633,
+          0.12331600487232208
+        ]
+      },
+      "footprint_width": 0.40983782708644867,
+      "footprint_depth": 0.2183160036802292,
+      "footprint_center_x": -7.450580596923828e-09,
+      "footprint_center_z": 0.014158003032207489,
+      "motions": []
+    },
+    {
+      "name": "ritual-flint",
+      "kind": "relic",
+      "gltf_bounds": {
+        "min": [
+          -0.13099999725818634,
+          0.0,
+          -0.13099999725818634
+        ],
+        "max": [
+          0.13099999725818634,
+          0.27000001072883606,
+          0.13099999725818634
+        ]
+      },
+      "footprint_width": 0.2619999945163727,
+      "footprint_depth": 0.2619999945163727,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "shard-gate",
+      "kind": "relic",
+      "gltf_bounds": {
+        "min": [
+          -0.1599999964237213,
+          0.0,
+          -0.18000000715255737
+        ],
+        "max": [
+          0.18000000715255737,
+          0.08982783555984497,
+          0.14000000059604645
+        ]
+      },
+      "footprint_width": 0.3400000035762787,
+      "footprint_depth": 0.3200000077486038,
+      "footprint_center_x": 0.01000000536441803,
+      "footprint_center_z": -0.020000003278255463,
+      "motions": []
+    },
+    {
+      "name": "shard-rain",
+      "kind": "relic",
+      "gltf_bounds": {
+        "min": [
+          -0.12999999523162842,
+          0.0,
+          -0.17000000178813934
+        ],
+        "max": [
+          0.17000000178813934,
+          0.09078479558229446,
+          0.18000000715255737
+        ]
+      },
+      "footprint_width": 0.29999999701976776,
+      "footprint_depth": 0.3500000089406967,
+      "footprint_center_x": 0.020000003278255463,
+      "footprint_center_z": 0.005000002682209015,
+      "motions": []
+    },
+    {
+      "name": "shard-star",
+      "kind": "relic",
+      "gltf_bounds": {
+        "min": [
+          -0.17000000178813934,
+          0.0,
+          -0.15000000596046448
+        ],
+        "max": [
+          0.17000000178813934,
+          0.08982783555984497,
+          0.15000000596046448
+        ]
+      },
+      "footprint_width": 0.3400000035762787,
+      "footprint_depth": 0.30000001192092896,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "shard-tree",
+      "kind": "relic",
+      "gltf_bounds": {
+        "min": [
+          -0.17000000178813934,
+          0.0,
+          -0.17000000178813934
+        ],
+        "max": [
+          0.1599999964237213,
+          0.09041672945022583,
+          0.15000000596046448
+        ]
+      },
+      "footprint_width": 0.32999999821186066,
+      "footprint_depth": 0.3200000077486038,
+      "footprint_center_x": -0.005000002682209015,
+      "footprint_center_z": -0.009999997913837433,
+      "motions": []
+    },
+    {
+      "name": "star-chart",
+      "kind": "relic",
+      "gltf_bounds": {
+        "min": [
+          -0.20500001311302185,
+          0.019999995827674866,
+          -0.14499999582767487
+        ],
+        "max": [
+          0.20500001311302185,
+          0.07000000774860382,
+          0.14499999582767487
+        ]
+      },
+      "footprint_width": 0.4100000262260437,
+      "footprint_depth": 0.28999999165534973,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "water-wheel",
+      "kind": "relic",
+      "gltf_bounds": {
+        "min": [
+          -0.2175000011920929,
+          -0.011000007390975952,
+          -0.07999999821186066
+        ],
+        "max": [
+          0.2175000011920929,
+          0.41100001335144043,
+          0.07999999821186066
+        ]
+      },
+      "footprint_width": 0.4350000023841858,
+      "footprint_depth": 0.1599999964237213,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "weight-five",
+      "kind": "relic",
+      "gltf_bounds": {
+        "min": [
+          -0.1642904430627823,
+          0.0,
+          -0.1891065239906311
+        ],
+        "max": [
+          0.19859398901462555,
+          0.25390610098838806,
+          0.1891065239906311
+        ]
+      },
+      "footprint_width": 0.36288443207740784,
+      "footprint_depth": 0.3782130479812622,
+      "footprint_center_x": 0.01715177297592163,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "weight-one",
+      "kind": "relic",
+      "gltf_bounds": {
+        "min": [
+          -0.10999999940395355,
+          0.0,
+          -0.10999999940395355
+        ],
+        "max": [
+          0.10999999940395355,
+          0.2824999988079071,
+          0.10999999940395355
+        ]
+      },
+      "footprint_width": 0.2199999988079071,
+      "footprint_depth": 0.2199999988079071,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "weight-three",
+      "kind": "relic",
+      "gltf_bounds": {
+        "min": [
+          -0.125,
+          0.0,
+          -0.18356406688690186
+        ],
+        "max": [
+          0.20499999821186066,
+          0.25390610098838806,
+          0.18356406688690186
+        ]
+      },
+      "footprint_width": 0.32999999821186066,
+      "footprint_depth": 0.3671281337738037,
+      "footprint_center_x": 0.03999999910593033,
+      "footprint_center_z": 0.0,
+      "motions": []
+    },
+    {
+      "name": "weight-two",
+      "kind": "relic",
+      "gltf_bounds": {
+        "min": [
+          -0.17249999940395355,
+          0.0,
+          -0.08500000089406967
+        ],
+        "max": [
+          0.17249999940395355,
+          0.25390610098838806,
+          0.08500000089406967
+        ]
+      },
+      "footprint_width": 0.3449999988079071,
+      "footprint_depth": 0.17000000178813934,
+      "footprint_center_x": 0.0,
+      "footprint_center_z": 0.0,
+      "motions": []
+    }
+  ],
+  "water_network_paths": {
+    "forward_supply": [
+      [
+        -4.9,
+        0.35,
+        6
+      ],
+      [
+        -4.9,
+        3.2,
+        6
+      ],
+      [
+        -4.9,
+        3.2,
+        -0.72
+      ],
+      [
+        -0.8,
+        3.2,
+        -0.72
+      ],
+      [
+        -0.8,
+        0.84,
+        -0.72
+      ]
+    ],
+    "forward_delivery": [
+      [
+        0.8,
+        0.8,
+        0.72
+      ],
+      [
+        0.8,
+        3.2,
+        0.72
+      ],
+      [
+        4.68,
+        3.2,
+        0.72
+      ],
+      [
+        4.68,
+        3.2,
+        -1
+      ],
+      [
+        4.68,
+        0.9,
+        -1
+      ],
+      [
+        4.9,
+        0.9,
+        -1
+      ],
+      [
+        5.12,
+        0.9,
+        -1
+      ],
+      [
+        5.12,
+        3.05,
+        -1
+      ],
+      [
+        1.78,
+        3.05,
+        -4.9
+      ],
+      [
+        1.78,
+        1.05,
+        -4.9
+      ]
+    ],
+    "reverse_supply": [
+      [
+        -4.9,
+        0.35,
+        6
+      ],
+      [
+        -4.9,
+        3.2,
+        6
+      ],
+      [
+        -4.9,
+        3.2,
+        -0.72
+      ],
+      [
+        4.68,
+        3.2,
+        -0.72
+      ],
+      [
+        4.68,
+        3.2,
+        -1
+      ],
+      [
+        4.68,
+        0.9,
+        -1
+      ],
+      [
+        4.9,
+        0.9,
+        -1
+      ],
+      [
+        5.12,
+        0.9,
+        -1
+      ],
+      [
+        5.12,
+        3.05,
+        -1
+      ],
+      [
+        0.8,
+        3.05,
+        -0.72
+      ],
+      [
+        0.8,
+        0.84,
+        -0.72
+      ]
+    ],
+    "reverse_return": [
+      [
+        -0.8,
+        0.8,
+        0.72
+      ],
+      [
+        -0.8,
+        3.05,
+        0.72
+      ],
+      [
+        -4.68,
+        3.05,
+        0.72
+      ],
+      [
+        -4.68,
+        3.05,
+        6
+      ],
+      [
+        -4.68,
+        0.35,
+        6
+      ],
+      [
+        -4.9,
+        0.35,
+        6
+      ]
+    ]
+  },
+  "relic_ids": [
+    "gate-key",
+    "resonance-stone",
+    "focus-crystal",
+    "weight-one",
+    "weight-two",
+    "weight-three",
+    "weight-five",
+    "water-wheel",
+    "light-core",
+    "star-chart",
+    "ritual-flint",
+    "shard-star",
+    "shard-rain",
+    "shard-tree",
+    "shard-gate",
+    "echo-seal"
+  ],
+  "icons": "public/images/temple-mechanics/items/<stable-item-id>.png",
+  "rendered_icons": [
+    {
+      "id": "gate-key",
+      "path": "public/images/temple-mechanics/items/gate-key.png",
+      "bytes": 40609,
+      "sha256": "4b58a3d0d75c2466be61ceaf81ed542b7c1f0d85627ec304a6e11172e1ffc331",
+      "size": [
+        256,
+        256
+      ],
+      "transparent_pixels": 57472,
+      "visible_pixels": 8064
+    },
+    {
+      "id": "resonance-stone",
+      "path": "public/images/temple-mechanics/items/resonance-stone.png",
+      "bytes": 40460,
+      "sha256": "f4a8bdf449f55049c0a1f3d2e1354e935b4012a9e8a24d9955625cf23624cffa",
+      "size": [
+        256,
+        256
+      ],
+      "transparent_pixels": 52764,
+      "visible_pixels": 12772
+    },
+    {
+      "id": "focus-crystal",
+      "path": "public/images/temple-mechanics/items/focus-crystal.png",
+      "bytes": 35965,
+      "sha256": "e64f5207dd4cc1a161dde48df0b737da3cc212dea4057eb56fc443867bf356a0",
+      "size": [
+        256,
+        256
+      ],
+      "transparent_pixels": 56693,
+      "visible_pixels": 8843
+    },
+    {
+      "id": "weight-one",
+      "path": "public/images/temple-mechanics/items/weight-one.png",
+      "bytes": 49342,
+      "sha256": "e3e51e4fd7ccffb1a594d35c6caffdd90bf974adda94b1816feaffda990824ba",
+      "size": [
+        256,
+        256
+      ],
+      "transparent_pixels": 45990,
+      "visible_pixels": 19546
+    },
+    {
+      "id": "weight-two",
+      "path": "public/images/temple-mechanics/items/weight-two.png",
+      "bytes": 48402,
+      "sha256": "1240c8ea9f60e006eaeaa996910fbe907c672ed6d8c94b76f104cc4cd05388f2",
+      "size": [
+        256,
+        256
+      ],
+      "transparent_pixels": 46993,
+      "visible_pixels": 18543
+    },
+    {
+      "id": "weight-three",
+      "path": "public/images/temple-mechanics/items/weight-three.png",
+      "bytes": 47552,
+      "sha256": "abf8de110306c52926c28f31cfb6d6060380a2660eb54fe90c516a06d89dac26",
+      "size": [
+        256,
+        256
+      ],
+      "transparent_pixels": 48268,
+      "visible_pixels": 17268
+    },
+    {
+      "id": "weight-five",
+      "path": "public/images/temple-mechanics/items/weight-five.png",
+      "bytes": 52251,
+      "sha256": "1fb11dd8fc5bc1d5a19a92a0241e7dba10287ba51b8179c3e0945d8afb6afa11",
+      "size": [
+        256,
+        256
+      ],
+      "transparent_pixels": 47611,
+      "visible_pixels": 17925
+    },
+    {
+      "id": "water-wheel",
+      "path": "public/images/temple-mechanics/items/water-wheel.png",
+      "bytes": 52479,
+      "sha256": "959fe170579f0b9427f36d6901e6d7bd89c4ba5fd217c89fc138b95479448285",
+      "size": [
+        256,
+        256
+      ],
+      "transparent_pixels": 51345,
+      "visible_pixels": 14191
+    },
+    {
+      "id": "light-core",
+      "path": "public/images/temple-mechanics/items/light-core.png",
+      "bytes": 58902,
+      "sha256": "3b891978cba405c4fd07e86b2dc2ad73679c8511d4c944159311b3157bd7b7b4",
+      "size": [
+        256,
+        256
+      ],
+      "transparent_pixels": 50321,
+      "visible_pixels": 15215
+    },
+    {
+      "id": "star-chart",
+      "path": "public/images/temple-mechanics/items/star-chart.png",
+      "bytes": 40507,
+      "sha256": "407124e75ec93815eddfe00e81c056021ddca707b1b4c238b1340dcebfba3164",
+      "size": [
+        256,
+        256
+      ],
+      "transparent_pixels": 53275,
+      "visible_pixels": 12261
+    },
+    {
+      "id": "ritual-flint",
+      "path": "public/images/temple-mechanics/items/ritual-flint.png",
+      "bytes": 49897,
+      "sha256": "4400ee10ba16db23e95413a96e8285b8968ced88576828d5819ea4dd03c8eb44",
+      "size": [
+        256,
+        256
+      ],
+      "transparent_pixels": 47413,
+      "visible_pixels": 18123
+    },
+    {
+      "id": "shard-star",
+      "path": "public/images/temple-mechanics/items/shard-star.png",
+      "bytes": 46157,
+      "sha256": "86f04c2a083153bf54a1f45b110283002d8c29798d4b433216bdb92b07b52211",
+      "size": [
+        256,
+        256
+      ],
+      "transparent_pixels": 50877,
+      "visible_pixels": 14659
+    },
+    {
+      "id": "shard-rain",
+      "path": "public/images/temple-mechanics/items/shard-rain.png",
+      "bytes": 46291,
+      "sha256": "e7665aea85f6ae645a85f4ab24fde3a215c64f41547ecaa740a735bbecbec832",
+      "size": [
+        256,
+        256
+      ],
+      "transparent_pixels": 51286,
+      "visible_pixels": 14250
+    },
+    {
+      "id": "shard-tree",
+      "path": "public/images/temple-mechanics/items/shard-tree.png",
+      "bytes": 48990,
+      "sha256": "d2b2e520564a41a0667f2c5c535a9ace7fb31b24180277b0eb9fcc43a561dd19",
+      "size": [
+        256,
+        256
+      ],
+      "transparent_pixels": 48588,
+      "visible_pixels": 16948
+    },
+    {
+      "id": "shard-gate",
+      "path": "public/images/temple-mechanics/items/shard-gate.png",
+      "bytes": 48750,
+      "sha256": "4ed680694d6f01d9b56c5032b8166b364322e6371e18f958bbd5c5081a00b3ac",
+      "size": [
+        256,
+        256
+      ],
+      "transparent_pixels": 49048,
+      "visible_pixels": 16488
+    },
+    {
+      "id": "echo-seal",
+      "path": "public/images/temple-mechanics/items/echo-seal.png",
+      "bytes": 45307,
+      "sha256": "731443a133bcb1afb46ee7f2946ba763a63c59beb7fe3733aff79270287a1b46",
+      "size": [
+        256,
+        256
+      ],
+      "transparent_pixels": 54009,
+      "visible_pixels": 11527
+    }
+  ],
+  "render_model_sha256": "e94b5634f846de15f61732e313ff8bcca8b9916631ff61271476d20bc34b93e4",
+  "render_source_sha256": "08c506b68d9e05980cc260755640beead90a25c43b62f2b0639abe2b86481a98",
+  "proofs": [
+    {
+      "path": "output/blender/temple-mechanics/gate-device-1.png",
+      "bytes": 1334934,
+      "sha256": "b2ba3ace81885a6ebb9f31d6e94d2b17021a48b759ba6887f42732ba00af3334"
+    },
+    {
+      "path": "output/blender/temple-mechanics/gate-device-2.png",
+      "bytes": 1372062,
+      "sha256": "22581f9af9045639f6ac3d5df8b52c6b2130d3ab57f7f845538e5eed18b1bfe4"
+    },
+    {
+      "path": "output/blender/temple-mechanics/gates-open-1.png",
+      "bytes": 1226741,
+      "sha256": "ad17cd5023365358dd55777190fa24e0e6adf74b42fa8ed40958522913fd0ab4"
+    },
+    {
+      "path": "output/blender/temple-mechanics/gates-open-2.png",
+      "bytes": 1258059,
+      "sha256": "75d67b443ae8b6024181ab5670a2ab60a4dfbe11c205aa22fceacbc2f06b3820"
+    },
+    {
+      "path": "output/blender/temple-mechanics/water-network-player-eye.png",
+      "bytes": 1504097,
+      "sha256": "23957b1bd37804666f895a6ff5fcd7c020c1306e6f17bf92d129c469d33bf9ab"
+    }
+  ],
+  "icon_reuse": {
+    "reason": "Only device_05 tabletop/cap and L-channel inner corners changed; all 16 relic templates retain exact actual GLB geometry, transforms and material bytes.",
+    "original_render_model_sha256": "e94b5634f846de15f61732e313ff8bcca8b9916631ff61271476d20bc34b93e4",
+    "original_render_source_sha256": "08c506b68d9e05980cc260755640beead90a25c43b62f2b0639abe2b86481a98",
+    "verified_model_sha256": "ff5207b5b4fb23afefaca51ec20030fd812b9300937e977a0dcac8dbc893a48d",
+    "verified_source_sha256": "b4ab68e3f470c33420656e9789fde5c51978822ae19ed45bc84273d1580dbf54",
+    "relic_geometry_signatures": {
+      "gate-key": "cef016ec427dbc2fee422a469e7b1d6366c8dc6cdefc8e72fcffacda389502aa",
+      "resonance-stone": "c3b1adad5d4c7be4cab41f4ff1dd37fd85e416088b30a4019c38292fdd260b4f",
+      "focus-crystal": "f6e76ba63db193e8b17a76238ded6bd1ebf7194f0a8c325a59583831b4cd001f",
+      "weight-one": "556afde4d4b6d3f8a684345dd826b47a3177f2442f5d863365991efa70801375",
+      "weight-two": "6abe5b60e7bf81c342043d5de7ae1a43f89228e85ff6eda1837b88e836ffa15c",
+      "weight-three": "c04736ac3c6c7b655f757e1781528b17aa7a5e04349f61a9cdcb7089ff577c2a",
+      "weight-five": "571bb35d07d130387e4b7b9c1da0d791e1409edcc16d3c96c7860169e60878d8",
+      "water-wheel": "fd92a66a5b00f149039657f23dac1dfd507643738390df427589d2d20d212af5",
+      "light-core": "f837e87d4b3c09f42ecc21e3b45ffe8be03a245b40d749d00f4995583a934dcd",
+      "star-chart": "1092c925388d0d32033684d496157a19437f68b61876d93b4d24c9b2207a7509",
+      "ritual-flint": "991d7cf236af1cb1b662b9c0bdeda7192d133670578d8401e8da8463ad79ed3c",
+      "shard-star": "03318c143d9364a7eaeed2579343c9d374691acc6526e6eaf02f8919fcbbadf4",
+      "shard-rain": "d8a1c7b9d9975964bf003d7266891f2c7d0a78dbb6cc62c22db13ea4f6fd316e",
+      "shard-tree": "415d952291fed6cf1a48414bac98c87a03b0b030852014b11c9aa99fae496c75",
+      "shard-gate": "ff1213700e25baf1e999550e9cbc63cc200eebe11827905d3e4f161e3b7e225b",
+      "echo-seal": "db80e1d244d063c82b21f3d185026325e6a4bcf1bb72dbe4a68807836b4408cf"
+    }
+  },
+  "water_surface_fix": {
+    "changed_templates": [
+      "device_05"
+    ],
+    "parts": [
+      {
+        "part": "channel deck",
+        "vertices": 56,
+        "old_top": 0.9149999618530273,
+        "new_top": 0.815,
+        "shift": -0.0999999618530274
+      },
+      {
+        "part": "pedestal cap",
+        "vertices": 56,
+        "old_top": 0.8549999594688416,
+        "new_top": 0.805,
+        "shift": -0.049999959468841504
+      }
+    ],
+    "unchanged_template_count": 71,
+    "previous_glb_sha256": "e94b5634f846de15f61732e313ff8bcca8b9916631ff61271476d20bc34b93e4",
+    "previous_source_sha256": "08c506b68d9e05980cc260755640beead90a25c43b62f2b0639abe2b86481a98"
+  },
+  "water_corner_fix": {
+    "changed_templates": [
+      "device_05"
+    ],
+    "parts": [
+      {
+        "node": "d05_channel_1_shape_left",
+        "segment": 0,
+        "vertices": 56,
+        "start_trim": 0,
+        "end_trim": 0.125,
+        "already_correct": true
+      },
+      {
+        "node": "d05_channel_1_shape_left",
+        "segment": 1,
+        "vertices": 56,
+        "start_trim": 0.125,
+        "end_trim": 0,
+        "already_correct": true
+      },
+      {
+        "node": "d05_channel_1_shape_right",
+        "segment": 0,
+        "vertices": 56,
+        "start_trim": 0,
+        "end_trim": 0.125,
+        "already_correct": true
+      },
+      {
+        "node": "d05_channel_1_shape_right",
+        "segment": 1,
+        "vertices": 56,
+        "start_trim": 0.125,
+        "end_trim": 0,
+        "already_correct": true
+      },
+      {
+        "node": "d05_channel_2_shape_left",
+        "segment": 0,
+        "vertices": 56,
+        "start_trim": 0,
+        "end_trim": 0.125,
+        "already_correct": true
+      },
+      {
+        "node": "d05_channel_2_shape_left",
+        "segment": 1,
+        "vertices": 56,
+        "start_trim": 0.125,
+        "end_trim": 0,
+        "already_correct": true
+      },
+      {
+        "node": "d05_channel_2_shape_right",
+        "segment": 0,
+        "vertices": 56,
+        "start_trim": 0,
+        "end_trim": 0.125,
+        "already_correct": true
+      },
+      {
+        "node": "d05_channel_2_shape_right",
+        "segment": 1,
+        "vertices": 56,
+        "start_trim": 0.125,
+        "end_trim": 0,
+        "already_correct": true
+      },
+      {
+        "node": "d05_channel_3_shape_left",
+        "segment": 0,
+        "vertices": 56,
+        "start_trim": 0,
+        "end_trim": 0.125,
+        "already_correct": true
+      },
+      {
+        "node": "d05_channel_3_shape_left",
+        "segment": 1,
+        "vertices": 56,
+        "start_trim": 0.125,
+        "end_trim": 0,
+        "already_correct": true
+      },
+      {
+        "node": "d05_channel_3_shape_right",
+        "segment": 0,
+        "vertices": 56,
+        "start_trim": 0,
+        "end_trim": 0.125,
+        "already_correct": true
+      },
+      {
+        "node": "d05_channel_3_shape_right",
+        "segment": 1,
+        "vertices": 56,
+        "start_trim": 0.125,
+        "end_trim": 0,
+        "already_correct": true
+      }
+    ],
+    "unchanged_template_count": 71,
+    "previous_glb_sha256": "897ac5c79af415ac07bda279d9d1c79898f259cd7c6cfaade8d082059b4eaa02",
+    "previous_source_sha256": "654c37f647d74dcde8156316d7c79ffc61f1e553554253ae588941a6bef05066"
+  }
+}

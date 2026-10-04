@@ -1,5 +1,5 @@
 ﻿param(
-    [ValidateSet('Build', 'Validate', 'Open', 'WorldBuild', 'WorldValidate', 'WorldOpen', 'CinematicBuild', 'CinematicValidate', 'CinematicOpen')][string]$Mode = 'Build',
+    [ValidateSet('Build', 'Validate', 'Open', 'WorldBuild', 'WorldValidate', 'WorldOpen', 'CinematicBuild', 'CinematicValidate', 'CinematicOpen', 'MechanicsBuild', 'MechanicsValidate', 'MechanicsOpen')][string]$Mode = 'Build',
     [string]$Executable = $env:BLENDER_EXE
 )
 $ErrorActionPreference = 'Stop'
@@ -27,7 +27,14 @@ if (-not $Executable -or -not (Test-Path -LiteralPath $Executable -PathType Leaf
 }
 $Executable = (Resolve-Path -LiteralPath $Executable).Path
 Write-Host "Blender: $Executable"
-if ($Mode -eq 'CinematicOpen') {
+if ($Mode -eq 'MechanicsOpen') {
+    $blend = Join-Path $projectRoot 'assets\blender\temple-mechanics\mechanics.blend'
+    if (-not (Test-Path -LiteralPath $blend)) { throw '先执行 MechanicsBuild 生成机关模型。' }
+    & $Executable $blend
+} elseif ($Mode -eq 'MechanicsBuild' -or $Mode -eq 'MechanicsValidate') {
+    $mechanicsScript = if ($Mode -eq 'MechanicsBuild') { 'build_temple_mechanics.py' } else { 'validate_temple_mechanics.py' }
+    & $Executable --background --factory-startup --python-exit-code 1 --python (Join-Path $PSScriptRoot $mechanicsScript)
+} elseif ($Mode -eq 'CinematicOpen') {
     $blend = Join-Path $projectRoot 'assets\blender\temple-cinematic\temple-cinematic.blend'
     if (-not (Test-Path -LiteralPath $blend)) { throw '先执行 CinematicBuild 生成第一人称神庙模型。' }
     # This Open entry is for the user's interactive editor, like WorldOpen.

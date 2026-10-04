@@ -76,6 +76,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/blender/run-blender.ps
 
 全部网格、骨骼和动画原创；石墙颜色/法线/粗糙度来自现有Material Maker MIT图的真实导出，已复制到正式public路径并保留 `public/textures/temple3d/ATTRIBUTION.txt`。模型不引用忽略的本地output路径。来源、契约和哈希另见 `assets/blender/temple3d/README.md` 与manifest。
 
+## 0.7.0独立机械包
+
+```powershell
+npm run blender:mechanics:build
+npm run blender:mechanics:validate
+```
+
+双击根目录 `打开机关模型.cmd` 打开 `assets/blender/temple-mechanics/mechanics.blend`。生成器为 `tools/blender/build_temple_mechanics.py`，回导检查为 `validate_temple_mechanics.py`，游戏模型为 `public/models/temple-mechanics/mechanics-kit.glb`。保留原人物、建筑和遗物源，新增文件在本项目独立目录。
+
+机械包按 `gate_01…10 / device_01…10 / base_01…10 / prop_<关号>_<热点ID>` 提供模板。活动轴携带 Three.js Y-up 的旋转/平移轴、幅度、时间段及步骤/控件绑定。GLB 导出关闭姿态；浏览器对这些实际 Blender 枢轴插值，**不是烘焙动画片段**。供排水管路提供作者定义的中心线，运行时水面与固定数量液体粒子沿连通路绘制，不使用流体物理解算。实际制作数据、回导与试玩结论见 [实体机关设计](MECHANICAL_DESIGN.md) 和项目交接记录。
+
 ## 保留的0.3.0首个资产：门廊石钥
 
 这枚钥匙用于第一关的 `gate-key` 遗物。设计为灰色石质门环、不对称锁齿、金色门形嵌纹和细小磨损缝；模型、雕饰、灯光和相机全部由 Blender 创建，不借用外部模型或纹理。

@@ -19,11 +19,14 @@ import { TempleVfx } from './vfx';
 import type { TempleEffectKind, VfxQuality } from './vfx';
 import { applyFirstPersonLook, cameraRelativeMovement, FIRST_PERSON_EYE_HEIGHT, FIRST_PERSON_FOV, FIRST_PERSON_REACH, firstPersonFocusScore, lookAtFirstPerson } from './first-person';
 import type { FirstPersonLook } from './first-person';
-import { getCinematicArchitecture, getCinematicGateCollisions } from './cinematic-architecture';
+import { getCinematicArchitecture, getCinematicGateCollisions, getFoldedShutterCollisions } from './cinematic-architecture';
 import { createCinematicEnvironment } from './cinematic-environment';
 import type { CinematicEnvironment } from './cinematic-environment';
 import { getCinematicConfig } from './cinematic-config';
 import { TempleOcclusionPass } from './temple-occlusion-pass';
+import { createMechanicalStage } from './mechanical-stage';
+import type { MechanicalStage } from './mechanical-stage';
+import { getMechanicalConfig } from './mechanics-state';
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`;
 interface Options { paused: boolean; inputEnabled: boolean; keepPointerLocked: boolean; quality: VfxQuality; reducedMotion: boolean; markers: boolean }
@@ -54,7 +57,9 @@ export class TempleRenderer {
   private templates: GLTF[] = [];
   private assets = new Map<string, THREE.Object3D>();
   private roomMaterials = new Map<string,THREE.MeshStandardMaterial>();
-  private mechanismTokens: THREE.Group[] = [];
+  private mechanics?: MechanicalStage;
+  private mechanicalGate?: THREE.Group;
+  private physicalCollisions: TempleSpatialLevel['collisions'] = [];
   private avatar = new THREE.Group();
   private mixer?: THREE.AnimationMixer;
   private actions = new Map<string, THREE.AnimationAction>();
@@ -76,7 +81,6 @@ export class TempleRenderer {
   private disposed = false;
   private last = 0;
   private time = 0;
-  private doorLeaves: THREE.Object3D[] = [];
   private environment: THREE.WebGLRenderTarget;
   private raycaster = new THREE.Raycaster();
   private centerPointer = new THREE.Vector2(0, 0);
@@ -121,8 +125,8 @@ export class TempleRenderer {
 
   async initialize() {
     const loader = new GLTFLoader();
-    for (const [i, file] of ['temple3d/environment-kit.glb', 'temple3d/relic-kit.glb', 'temple3d/traveler.glb', 'temple-cinematic/environment-kit.glb'].entries()) {
-      this.callbacks.onProgress(`构筑神庙、遗物与星空 · ${i + 1} / 4`);
+    for (const [i, file] of ['temple3d/environment-kit.glb', 'temple3d/relic-kit.glb', 'temple3d/traveler.glb', 'temple-cinematic/environment-kit.glb', 'temple-mechanics/mechanics-kit.glb'].entries()) {
+      this.callbacks.onProgress(`构筑神庙、遗物与机关 · ${i + 1} / 5`);
       const gltf = await loader.loadAsync(asset(`models/${file}`));
       if (this.disposed) { this.disposeAsset(gltf.scene); return; }
       this.templates.push(gltf);
@@ -136,6 +140,10 @@ export class TempleRenderer {
         this.actions.get('idle')?.play();
       }
     }
+    for (let id = 1; id <= 10; id++) for (const kind of ['gate', 'device', 'base']) {
+      const name = `${kind}_${String(id).padStart(2, '0')}`;
+      if (!this.assets.has(name)) throw new Error(`机关模型缺少 ${name}`);
+    }
   }
 
   setOptions(next: Options) {
@@ -145,11 +153,15 @@ export class TempleRenderer {
     this.vfx.setOptions({ quality: next.quality, reducedMotion: next.reducedMotion });
     this.vfx.setPaused(next.paused);
     this.atmosphere?.setOptions(next.quality,next.reducedMotion);
+    const gateWasPassable = this.canPassGate();
+    this.mechanics?.setOptions(next.quality, next.reducedMotion);
+    this.mechanics?.pause(next.paused);
+    if (this.spatial && gateWasPassable !== this.canPassGate()) this.updateNavigation();
     this.atmosphere?.setPaused(next.paused);
     this.occlusion.enabled = next.quality === 'high';
     if (!next.inputEnabled || next.paused) { this.clearInput(); if (!next.keepPointerLocked || next.paused) this.releasePointerLook(); this.setNear(''); }
     else this.interactionBusy = false;
-    for (const a of this.anchors.values()) a.marker.visible = next.markers;
+    for (const a of this.anchors.values()) a.marker.visible = false;
     if (qualityChanged) this.resize();
     this.renderer.shadowMap.enabled = next.quality !== 'low';
     this.bloom.strength = next.reducedMotion ? 0.28 : next.quality === 'high' ? 0.55 : 0.38;
@@ -193,7 +205,6 @@ export class TempleRenderer {
       add(names[d.kind],d.position,d.scale,d.rotation);
     }
     if (data.theme === 'moss') for(const x of [-7.6,7.6]) add('ivy_cluster',[x,2.0,1],[1.2,1.5,0.8],x<0?Math.PI/2:-Math.PI/2);
-    if (data.theme === 'mural') for (const x of [-5,5]) add('rune_stone',[x,0,-7],[1.3,2.6,0.6]);
     if (data.theme === 'observatory' || data.theme === 'heart') add('cinematic_astrolabe',[0,7.8,-2],[1.1,1.1,1.1]);
     if (data.theme === 'ritual') for (const x of [-4,4]) add('statue',[x,0,-6],[1,1.4,1]);
     this.bakeStatic(staticGroup);
@@ -208,41 +219,59 @@ export class TempleRenderer {
         far('cinematic_arch',[side*15,1.9,-0.5],[1.625,0.9,1],side*Math.PI/2);
         if(level.id===1)for(const z of [-7,6])far('ivy_cluster',[side*15,3.2,z],[0.8,0.9,0.8],side*Math.PI/2);
       }
-      if(level.id===9)far('statue',[0,0,-22],[6,6,6]);
+      if(level.id===9){
+        // The giant stands on an actual stone terrace and rock foundation.
+        // Both are existing Blender meshes, wholly outside the walk bounds.
+        far('cinematic_floor',[0,0,-22],[6,1,6]);
+        far('cinematic_rubble',[0,-6,-22],[8,15,12]);
+        far('statue',[0,0,-22],[6,6,6]);
+      }
       this.bakeStatic(ruins,false);
     }
-    const door = new THREE.Group(); door.position.copy(point(data.exit)); this.roomGroup.add(door);
-    this.doorLeaves = [];
-    for(const side of ['left','right']){const leaf=this.template(`cinematic_door_${side}`);leaf.name=`door_${side}`;leaf.userData.closedX=0;door.add(leaf);this.doorLeaves.push(leaf);}
-    this.anchor('@exit', '封印之门', point(data.exit), door);
-    const deviceNames = { key:'altar', sequence:'rune_stone', dials: level.id === 3 ? 'mirror' : level.id === 5 ? 'water_basin' : 'star_dial', selection:'balance', toggle:'lantern', arrangement:'altar' };
-    const device = this.template(deviceNames[level.mechanism.kind]); device.position.copy(point(data.mechanism)); this.roomGroup.add(device);
+    const number = String(level.id).padStart(2, '0');
+    const door = this.template(`gate_${number}`); door.position.copy(point(data.exit)); this.roomGroup.add(door);
+    this.mechanicalGate=door;
+    this.anchor('@exit', getMechanicalConfig(level.id).gateName, point(data.exit), door);
+    const device = this.template(`device_${number}`); device.position.copy(point(data.mechanism)); this.roomGroup.add(device);
     this.anchor('@mechanism', level.mechanism.title, point(data.mechanism), device);
-    this.mechanismTokens=[];
-    for(let i=0;i<level.mechanism.controls.length;i++){
-      const token=this.template(level.id===3?'mirror':'rune_stone');token.scale.setScalar(level.id===3?0.42:0.2);const angle=i/level.mechanism.controls.length*Math.PI*2;token.position.set(data.mechanism[0]+Math.sin(angle)*1.05,level.id===3?0.85:0.65,data.mechanism[2]+Math.cos(angle)*1.05);
-      token.traverse(o=>{o.userData.interaction='@mechanism';if(o instanceof THREE.Mesh){const m=(o.material as THREE.MeshStandardMaterial).clone();o.material=m;o.userData.ownedMaterial=true;}});this.roomGroup.add(token);this.mechanismTokens.push(token);
-    }
+    const hotspotRoots = new Map<string, THREE.Group>();
+    this.physicalCollisions = this.spatial.collisions.filter(c => c.id !== 'mechanism-body' && !c.id.startsWith('hotspot-'));
+    const halfOpening = (Number(door.userData.opening_width)||2.8)/2;
+    if (halfOpening < 1.73) for (const side of [-1,1]) this.physicalCollisions.push({
+      id: `mechanical-gate-${side<0?'left':'right'}-jamb`,
+      minX: data.exit[0]+(side<0?-1.73:halfOpening), maxX: data.exit[0]+(side<0?-halfOpening:1.73),
+      minZ: data.exit[2]-.49, maxZ: data.exit[2]+.5,
+    });
+    const footprint = (id: string, group: THREE.Group, pos: THREE.Vector3, fallbackWidth: number, fallbackDepth: number) => {
+      const width = Number(group.userData.footprint_width) || fallbackWidth, depth = Number(group.userData.footprint_depth) || fallbackDepth;
+      const x = pos.x+(Number(group.userData.footprint_center_x)||0), z = pos.z+(Number(group.userData.footprint_center_z)||0);
+      this.physicalCollisions.push({ id, minX: x-width/2, maxX: x+width/2, minZ: z-depth/2, maxZ: z+depth/2 });
+    };
+    footprint('mechanism-body', device, point(data.mechanism), 1.3, 1.0);
     for (const h of level.hotspots) {
       const pos = point(data.hotspots[h.id]);
       const group = new THREE.Group(); group.position.copy(pos);
       if (h.item) {
-        const pedestal = this.template('altar'); pedestal.scale.setScalar(0.38); group.add(pedestal);
+        const pedestal = this.template(`base_${number}`); group.add(pedestal); group.userData = { ...pedestal.userData };
         const item = this.template(h.item.id); item.position.y = 0.69; item.scale.setScalar(1.7); item.userData.relic = true; group.add(item);
       } else {
-        const name = /守|像|祭司/.test(h.label) ? 'statue' : /镜/.test(h.label) ? 'mirror' : /水|盆/.test(h.label) ? 'water_basin' : /灯/.test(h.label) ? 'lantern' : 'rune_stone';
-        const prop = this.template(name); prop.scale.setScalar(name === 'statue' ? 0.85 : 0.7); group.add(prop);
+        const prop = this.template(`prop_${number}_${h.id.replaceAll('-', '_')}`); group.add(prop); group.userData = { ...prop.userData };
       }
-      this.roomGroup.add(group); this.anchor(h.id,h.label,pos,group,h.item?.id);
-      this.vfx.setAura(`hotspot-${h.id}`,{x:pos.x,y:0.08,z:pos.z},{color:p.accent,radius:0.64,active:true});
+      this.roomGroup.add(group); hotspotRoots.set(h.id, group); this.anchor(h.id,h.label,pos,group,h.item?.id);
+      if (Math.abs(pos.x) >= 1 || Math.abs(pos.z-data.mechanism[2]) >= 1) footprint(`hotspot-${h.id}`, group, pos, 0.68, 0.68);
+      if (h.item) this.vfx.setAura(`hotspot-${h.id}`,{x:pos.x,y:0.08,z:pos.z},{color:p.accent,radius:0.5,active:true});
     }
+    this.mechanics = createMechanicalStage({ level, spatial: data, gateRoot: door, deviceRoot: device, hotspotRoots, assets: this.assets, vfx: this.vfx });
+    this.mechanics.setOptions(this.options.quality, this.options.reducedMotion);
+    this.mechanics.pause(this.options.paused);
+    this.mechanics.syncState(state, false);
     const torches: THREE.Vector3[] = [];
     for (const source of data.emitters) {
       const emitter = this.template(source.type === 'star' ? 'crystal' : source.type); emitter.scale.setScalar(0.55); emitter.position.copy(point(source.position));
       emitter.traverse(o => { if (o instanceof THREE.Mesh) { const m = (o.material as THREE.MeshStandardMaterial).clone(); m.emissive?.set(source.color); m.emissiveIntensity = 1.8; o.material = m; o.userData.ownedMaterial = true; } });
       const light = new THREE.PointLight(source.color,source.intensity,source.range,2); emitter.add(light); this.roomGroup.add(emitter); torches.push(point(source.position));
     }
-    this.vfx.setAmbient({ color:p.accent,stage:level.id,door:{x:data.exit[0],y:2.3,z:data.exit[2]},torches });
+    this.vfx.setAmbient({ color:p.accent,stage:level.id,torches });
     this.atmosphere=createCinematicEnvironment(this.scene,this.roomGroup,this.camera,level,data,this.assets);
     this.atmosphere.setOptions(this.options.quality,this.options.reducedMotion);this.atmosphere.setPaused(this.options.paused);
     this.roomRayMeshes=[];
@@ -253,8 +282,10 @@ export class TempleRenderer {
 
   private template(name: string): THREE.Group {
     const root = new THREE.Group();
+    const mechanical = /^(gate|device|base|prop)_\d\d(?:_|$)/.test(name);
+    if (mechanical && !this.assets.has(name)) throw new Error(`机关素材缺少 ${name}，请检查资产包。`);
     const source = this.assets.get(name) ?? this.assets.get(name === 'bookshelf' ? 'chest' : 'rune_stone');
-    if (source) { const clone = source.clone(true); clone.position.set(0,0,0); root.add(clone); }
+    if (source) { const clone = source.clone(true); clone.position.set(0,0,0); root.userData = { ...source.userData }; root.name = name; root.add(clone); }
     root.traverse(o => { if (o instanceof THREE.Mesh) {
       o.castShadow = true; o.receiveShadow = true;
       if(this.spatial && !Array.isArray(o.material) && o.material instanceof THREE.MeshStandardMaterial && ['MIT Material Maker weathered temple wall','Stone','DarkStone'].includes(o.material.name)){
@@ -291,24 +322,38 @@ export class TempleRenderer {
   }
 
   private anchor(id: string,label: string,position: THREE.Vector3,group: THREE.Group,item?: string) {
-    group.traverse(o=>{ o.userData.interaction = id; });
+    group.traverse(o=>{
+      let owner: THREE.Object3D | null = o, hint = '';
+      while (owner && owner !== group.parent) {
+        if (typeof owner.userData.interaction_hotspot === 'string') { hint = owner.userData.interaction_hotspot; break; }
+        owner = owner.parent;
+      }
+      o.userData.interaction = this.level?.hotspots.some(hotspot=>hotspot.id===hint) ? hint : id;
+    });
     const canvas = document.createElement('canvas'); canvas.width = 384; canvas.height = 96;
     const ctx = canvas.getContext('2d')!;
     ctx.fillStyle = 'rgba(8,17,24,.88)'; ctx.beginPath(); ctx.roundRect(8,12,368,72,20); ctx.fill();
     ctx.strokeStyle = '#d3dfad'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#f4f2d7'; ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label,192,48);
     const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
     group.updateWorldMatrix(true, true);
-    const focus = new THREE.Box3().setFromObject(group).getCenter(new THREE.Vector3());
+    const focus = id === '@mechanism' ? position.clone().add(new THREE.Vector3(0, 1, 0))
+      : id === '@exit' ? position.clone().add(new THREE.Vector3(0, 1.65, 0))
+      : new THREE.Box3().setFromObject(group).getCenter(new THREE.Vector3());
     focus.y = THREE.MathUtils.clamp(focus.y, 0.55, 2.05);
-    const material = new THREE.SpriteMaterial({map:texture,depthTest:true,depthWrite:false,transparent:true}); this.labelMaterials.push(material);
-    const marker = new THREE.Sprite(material); marker.position.copy(focus).add(new THREE.Vector3(0,0.5,0)); marker.scale.set(1.4,0.35,1); marker.renderOrder = 20; marker.visible = false;
+    // Labels are HUD annotations; actual entity line of sight still controls visibility.
+    const material = new THREE.SpriteMaterial({map:texture,depthTest:false,depthWrite:false,transparent:true}); this.labelMaterials.push(material);
+    const bounds = new THREE.Box3().setFromObject(group);
+    const labelY = id === '@exit' ? position.y + 2.7
+      : id === '@mechanism' ? Math.min(bounds.max.y, position.y + 2.55) + 0.18 : bounds.max.y + 0.15;
+    const marker = new THREE.Sprite(material); marker.position.copy(focus); marker.position.y = labelY; marker.scale.set(1.4,0.35,1); marker.renderOrder = 20; marker.visible = false;
     this.roomGroup.add(marker); this.anchors.set(id,{id,label,position,focus,group,marker,item});
   }
 
   private updateState() {
     if (!this.state || !this.level || !this.spatial) return;
     const state = this.state, p = this.spatial.palette;
-    this.nav.obstacles=[...this.spatial.collisions,...getCinematicGateCollisions(this.spatial,state.cleared)];
+    this.mechanics?.syncState(state);
+    this.updateNavigation();
     for (const a of this.anchors.values()) {
       if (a.item) {
         const collected = state.collected.includes(a.item);
@@ -317,21 +362,19 @@ export class TempleRenderer {
         this.vfx.setAura(`hotspot-${a.id}`,{x:a.position.x,y:0.08,z:a.position.z},{color:collected?p.secondary:p.accent,radius:collected?0.28:0.65,active:!collected});
       }
     }
-    const device = this.anchors.get('@mechanism')!;
-    this.vfx.setAura('mechanism',{x:device.position.x,y:0.12,z:device.position.z},{color:state.solved?'#ffe2a5':p.accent,radius:1.5,active:true});
-    this.vfx.setBeam('seal',device.position.clone().add(new THREE.Vector3(0,1.25,0)),point(this.spatial.exit).add(new THREE.Vector3(0,2.3,0)),state.solved?'#ffe2b3':p.secondary,state.solved);
-    if(state.cleared)this.vfx.removeAura('__temple-door');
     const activated = state.sceneSteps?.length ?? 0;
-    for(const step of this.level.sceneInteractions){const a=this.anchors.get(step.hotspotId);if(a)this.vfx.setBeam(`step-${step.id}`,a.position.clone().add(new THREE.Vector3(0,0.9,0)),device.position.clone().add(new THREE.Vector3(0,1,0)),p.accent,state.sceneSteps.includes(step.id));}
-    this.mechanismTokens.forEach((token,i)=>{
-      const control=this.level!.mechanism.controls[i];const options=control.options??this.level!.mechanism.options;
-      const value=this.level!.mechanism.kind==='sequence'?state.mechanism[i]:this.level!.mechanism.kind==='selection'||this.level!.mechanism.kind==='toggle'?(state.mechanism.includes(control.id)?control.id:'empty'):state.mechanism[i];
-      const active=value!==undefined&&value!=='empty';token.userData.turn=(Math.max(0,options.findIndex(o=>o.value===value))/Math.max(1,options.length))*Math.PI*2;
-      token.traverse(o=>{if(o instanceof THREE.Mesh&&o.userData.ownedMaterial){const m=o.material as THREE.MeshStandardMaterial;m.emissive.set(state.solved?'#ffdb92':p.accent);m.emissiveIntensity=active?0.6:0.04;}});
-    });
     this.host.dataset.sceneSteps = String(activated);
     this.host.dataset.solved = String(state.solved);
     this.host.dataset.mechanism = state.mechanism.join(',');
+  }
+
+  canPassGate() { return this.mechanics?.gatePassable ?? false; }
+
+  private updateNavigation() {
+    if(!this.spatial)return;
+    const open=this.canPassGate();
+    this.nav.obstacles=[...this.physicalCollisions,...getCinematicGateCollisions(this.spatial,open),
+      ...(open && this.level?.id===6 && this.mechanicalGate ? getFoldedShutterCollisions(this.mechanicalGate) : [])];
   }
 
   resetPlayer(preservePointerLock = false) {
@@ -360,6 +403,7 @@ export class TempleRenderer {
   private setNear(id: string) { if(id!==this.near){this.near=id;this.callbacks.onNear(this.anchors.get(id)?.label??'');} }
   private openInteraction(id: string) {
     if (!this.options.inputEnabled || this.options.paused || this.interactionBusy || document.hidden) return;
+    if (id === '@exit' && this.state?.solved && !this.canPassGate()) { this.callbacks.onFeedback('门机正在解闩、传动并打开通路，请等待实体门完全让开。'); return; }
     this.interactionBusy = true; this.interactionUntil=performance.now()+200; this.clearInput(); if (id !== '@exit') this.releasePointerLook(); this.setNear('');
     this.callbacks.onInteract(id);
   }
@@ -403,6 +447,7 @@ export class TempleRenderer {
     return this.path.length>0;
   }
   emit(kind:TempleEffectKind,id='@mechanism') {
+    if (kind === 'door' || kind === 'transition') return;
     const origin = this.anchors.get(id)?.position.clone().add(new THREE.Vector3(0,0.9,0)) ?? this.avatar.position.clone().add(new THREE.Vector3(0,1,0));
     this.vfx.emit(kind,origin,this.avatar.position.clone().add(new THREE.Vector3(0,1.2,0)));
   }
@@ -448,9 +493,12 @@ export class TempleRenderer {
     const focal=this.host.clientHeight/(2*Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2)));
     for(const anchor of anchors){
       const marker=anchor.marker,p=marker.position.clone().project(this.camera),distance=marker.position.distanceTo(this.camera.position);
-      const x=(p.x+1)*this.host.clientWidth/2,y=(1-p.y)*this.host.clientHeight/2,w=marker.scale.x*focal/distance,h=marker.scale.y*focal/distance;
+      const depth=-marker.position.clone().applyMatrix4(this.camera.matrixWorldInverse).z;
+      const w=188,h=47;
+      marker.scale.set(w*Math.max(depth,0.01)/focal,h*Math.max(depth,0.01)/focal,1);
+      const x=(p.x+1)*this.host.clientWidth/2,y=(1-p.y)*this.host.clientHeight/2;
       const rect={left:x-w/2-5,right:x+w/2+5,top:y-h/2-4,bottom:y+h/2+4};
-      const visible=this.options.markers&&distance<4.8&&p.z>-1&&p.z<1&&rect.right>0&&rect.left<this.host.clientWidth&&rect.bottom>0&&rect.top<this.host.clientHeight&&!occupied.some(r=>rect.left<r.right&&rect.right>r.left&&rect.top<r.bottom&&rect.bottom>r.top)&&this.hasLineOfSight(anchor);
+      const visible=this.options.markers&&depth>0&&distance<4.8&&p.z>-1&&p.z<1&&rect.right>0&&rect.left<this.host.clientWidth&&rect.bottom>0&&rect.top<this.host.clientHeight&&!occupied.some(r=>rect.left<r.right&&rect.right>r.left&&rect.top<r.bottom&&rect.bottom>r.top)&&this.hasLineOfSight(anchor);
       marker.visible=visible;if(visible)occupied.push(rect);
     }
   }
@@ -496,9 +544,8 @@ export class TempleRenderer {
       const walking=speed>0.0001;
       if(walking!==this.walking) { const next=this.actions.get(walking?'walk':'idle'),old=this.actions.get(this.walking?'walk':'idle');next?.reset().play(); if(next&&old)old.crossFadeTo(next,0.2,false);this.walking=walking; }
       this.mixer?.update(dt); this.vfx.update(dt,this.time); this.atmosphere?.update(dt);
-      for(const token of this.mechanismTokens)token.rotation.y=THREE.MathUtils.damp(token.rotation.y,Number(token.userData.turn)||0,5,dt);
-      const doorProgress=this.state?.cleared?1:0;
-      for(const leaf of this.doorLeaves)leaf.position.x=THREE.MathUtils.damp(leaf.position.x,Number(leaf.userData.closedX)+(leaf.name==='door_left'?-1.8:1.8)*doorProgress,4,dt);
+      const passable = this.canPassGate(); this.mechanics?.update(dt);
+      if (passable !== this.canPassGate() && this.spatial) this.updateNavigation();
     }
     if(!this.options.paused){
       this.updateFirstPersonCamera();
@@ -511,7 +558,9 @@ export class TempleRenderer {
     this.host.dataset.playerX=this.avatar.position.x.toFixed(2);this.host.dataset.playerZ=this.avatar.position.z.toFixed(2);
     this.host.dataset.cameraY=this.camera.position.y.toFixed(2);this.host.dataset.cameraYaw=this.look.yaw.toFixed(3);this.host.dataset.cameraPitch=this.look.pitch.toFixed(3);this.host.dataset.view='first-person';this.host.dataset.focused=this.near;this.host.dataset.pointerLocked=String(this.getPointerLocked());
     if(realDt)this.frameSamples.push(realDt*1000);
-    if(now-this.statsTime>1500){this.statsTime=now;this.host.dataset.drawCalls=String(this.renderer.info.render.calls);this.host.dataset.triangles=String(this.renderer.info.render.triangles);this.host.dataset.frameMs=(this.frameSamples.reduce((a,b)=>a+b,0)/Math.max(1,this.frameSamples.length)).toFixed(1);this.frameSamples=[];}
+    this.host.dataset.gatePassable=String(this.canPassGate()); this.host.dataset.gateProgress=String(this.mechanics?.gateProgress ?? 0);
+    this.host.dataset.gateBlocked=String(this.nav.obstacles.some(obstacle=>'id' in obstacle&&obstacle.id==='closed-entrance-door'));
+    if(now-this.statsTime>1500){this.statsTime=now;this.host.dataset.drawCalls=String(this.renderer.info.render.calls);this.host.dataset.triangles=String(this.renderer.info.render.triangles);this.host.dataset.frameMs=(this.frameSamples.reduce((a,b)=>a+b,0)/Math.max(1,this.frameSamples.length)).toFixed(1);this.frameSamples=[];if(this.mechanics)for(const [key,value] of Object.entries(this.mechanics.diagnostics()))this.host.dataset[key]=String(value);}
   }
 
   private bindInput() {
@@ -566,7 +615,7 @@ export class TempleRenderer {
     listen(this.renderer.domElement,'webglcontextlost',e=>{e.preventDefault();this.callbacks.onProgress('图形上下文已丢失。请刷新页面恢复三维场景，游戏进度已保存。');});
   }
   private resize(){this.needsRender=true;const w=Math.max(1,this.host.clientWidth),h=Math.max(1,this.host.clientHeight);const ratio=Math.min(window.devicePixelRatio,this.options.quality==='high'?1.65:this.options.quality==='medium'?1.25:1);this.renderer.setPixelRatio(ratio);this.renderer.setSize(w,h,false);this.composer.setPixelRatio(ratio);this.composer.setSize(w,h);this.vfx.setViewport(h,ratio);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();}
-  private clearRoom(){this.atmosphere?.dispose();this.atmosphere=undefined;this.vfx.clear();this.path=[];this.pending='';this.near='';this.callbacks.onNear('');this.anchors.clear();for(const geometry of this.staticGeometries){disposeBoundsTree.call(geometry);geometry.dispose();}this.staticGeometries=[];for(const material of this.labelMaterials){material.map?.dispose();material.dispose();}this.labelMaterials=[];this.roomGroup.traverse(o=>{if(o instanceof THREE.Mesh&&o.userData.ownedMaterial)(o.material as THREE.Material).dispose();if(o instanceof THREE.DirectionalLight||o instanceof THREE.SpotLight||o instanceof THREE.PointLight)o.shadow.dispose();});this.roomGroup.clear();this.roomRayMeshes=[];for(const material of this.roomMaterials.values())material.dispose();this.roomMaterials.clear();this.mechanismTokens=[];}
+  private clearRoom(){this.mechanics?.dispose();this.mechanics=undefined;this.mechanicalGate=undefined;this.physicalCollisions=[];this.atmosphere?.dispose();this.atmosphere=undefined;this.vfx.clear();this.path=[];this.pending='';this.near='';this.callbacks.onNear('');this.anchors.clear();for(const geometry of this.staticGeometries){disposeBoundsTree.call(geometry);geometry.dispose();}this.staticGeometries=[];for(const material of this.labelMaterials){material.map?.dispose();material.dispose();}this.labelMaterials=[];this.roomGroup.traverse(o=>{if(o instanceof THREE.Mesh&&o.userData.ownedMaterial)(o.material as THREE.Material).dispose();if(o instanceof THREE.DirectionalLight||o instanceof THREE.SpotLight||o instanceof THREE.PointLight)o.shadow.dispose();});this.roomGroup.clear();this.roomRayMeshes=[];for(const material of this.roomMaterials.values())material.dispose();this.roomMaterials.clear();}
   private disposeAsset(root:THREE.Object3D){const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>(),textures=new Set<THREE.Texture>();root.traverse(o=>{if(o instanceof THREE.Mesh){geometries.add(o.geometry);for(const material of Array.isArray(o.material)?o.material:[o.material]){materials.add(material);for(const value of Object.values(material))if(value instanceof THREE.Texture)textures.add(value);}}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
   dispose(){if(this.disposed)return;this.releasePointerLook();this.clearInput();this.disposed=true;this.renderer.setAnimationLoop(null);this.disposers.forEach(fn=>fn());this.observer.disconnect();this.mixer?.stopAllAction();if(this.mixer)this.mixer.uncacheRoot(this.mixer.getRoot());const skeletons=new Set<THREE.Skeleton>();this.avatar.traverse(o=>{if(o instanceof THREE.SkinnedMesh)skeletons.add(o.skeleton);});skeletons.forEach(s=>s.dispose());this.clearRoom();this.vfx.dispose();for(const gltf of this.templates)this.disposeAsset(gltf.scene);this.environment.dispose();this.composer.passes.forEach(pass=>pass.dispose());this.composer.dispose();this.renderer.dispose();this.renderer.domElement.remove();}
 }

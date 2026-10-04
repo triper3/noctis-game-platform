@@ -259,9 +259,9 @@ const SCENE_PUZZLES: { objective: string; interactions: TempleSceneInteraction[]
   {
     objective: "转动守像、扫开封砂，将石钥嵌入门锁。",
     interactions: [
-      scene("turn-guardian", "guardian", "转动守像手掌", "手掌的凹纹与底座箭头对齐后，脚下的封砂会松动。", { inspected: ["guardian"] }, "守像手掌落下，金色脉络流向脚边残砂。"),
-      scene("sweep-sand", "sand", "扫开封砂", "残砂被守像的封印锁住，先转动手掌，再将砂层扫开。", { steps: ["turn-guardian"], inspected: ["sand"] }, "砂层化作流光，门廊石钥显露。现在可以拾取。"),
-      scene("insert-key", "lock", "嵌入门廊石钥", "把背包中的石钥安到门形石锁中；收取和安装是两个动作。", { items: ["gate-key"], inspected: ["lock"], steps: ["sweep-sand"] }, "石钥嵌入锁面，环形锁纹开始发光。可以启动机关。"),
+      scene("turn-guardian", "guardian", "转动守像手掌", "手掌的凹纹与底座箭头对齐后，脚下的封砂会松动。", { inspected: ["guardian"] }, "守像手掌绕腕轴落下，封砂的锁扣已经释放。"),
+      scene("sweep-sand", "sand", "扫开封砂", "残砂被守像的封印锁住，先转动手掌，再将砂层扫开。", { steps: ["turn-guardian"], inspected: ["sand"] }, "砂盖退到支架一侧，露出门廊石钥。重新探索残砂即可拾取。"),
+      scene("insert-key", "lock", "嵌入门廊石钥", "把背包中的石钥安到门形石锁中；收取和安装是两个动作。", { items: ["gate-key"], inspected: ["lock"], steps: ["sweep-sand"] }, "石钥进入锁孔，凸轮转动，锁舌退出。可以启动机关。"),
     ],
     pickups: { sand: ["sweep-sand"] },
     hints: ["守像和封砂组成一个联动装置，直接拿钥匙还不行。", "观察并转动守像手掌，在残砂处扫开封砂，再拾取石钥。", "到门旁刻痕观察锁面，把石钥嵌入后启动机关并开门。"],
@@ -269,7 +269,7 @@ const SCENE_PUZZLES: { objective: string; interactions: TempleSceneInteraction[]
   {
     objective: "安装共鸣石，拓出壁画节律，再让三环响应。",
     interactions: [
-      scene("mount-resonance", "socket", "安装共鸣石", "圆形石座需要共鸣石才能连接三环。", { items: ["resonance-stone"], inspected: ["socket"] }, "共鸣石悬在座心，三环亮起细密刻纹。"),
+      scene("mount-resonance", "socket", "安装共鸣石", "圆形石座需要共鸣石才能连接三环。", { items: ["resonance-stone"], inspected: ["socket"] }, "共鸣石装入座心，三重铜环与四枚音键接通。"),
       scene("trace-mural", "mural", "触摸壁画，拓出节律", "沿着壁画的日光方向滑过浮雕；共鸣石会揭示被苔痕遮住的第四个回声。", { steps: ["mount-resonance"], inspected: ["mural"] }, "壁画显出完整节律：晨光、羽翼、星辰、羽翼。星落之后，羽翼把回声带回。"),
       scene("attune-rings", "socket", "校验三环共鸣", "输入完整节律后，在石座检查每道环是否同步。", { steps: ["trace-mural"], mechanism: ["dawn", "feather", "star", "feather"] }, "四段回声在三环间同步，石门获得稳定的共鸣。"),
     ],
@@ -279,8 +279,8 @@ const SCENE_PUZZLES: { objective: string; interactions: TempleSceneInteraction[]
     objective: "嵌晶、校准方位、打开光闸，让三镜光束贯通。",
     interactions: [
       scene("seat-crystal", "frame", "嵌入聚光晶", "三镜的框架中央有一个晶核座。", { items: ["focus-crystal"], inspected: ["frame"] }, "聚光晶悬入框架，散光汇为一道白金光束。"),
-      scene("calibrate-compass", "floor", "校准镜阵方位", "按地刻校准所有镜面的方向基准。", { steps: ["seat-crystal"], inspected: ["floor", "poem"] }, "地刻与镜阵对齐，北向纹亮起。镜二转动时会带动镜三一格。"),
-      scene("trace-beam", "frame", "打开光闸，校验光路", "镜面方位正确后开启遮光闸，让光束真正触碰门锁。", { steps: ["calibrate-compass"], mechanism: ["east", "south", "west"] }, "光束连续穿过三镜，门面虹纹汇聚为完整封印。"),
+      scene("calibrate-compass", "floor", "校准镜阵方位", "按地刻校准所有镜面的方向基准。", { steps: ["seat-crystal"], inspected: ["floor", "poem"] }, "北向基准销就位，镜座与地刻对齐。镜二转动时会带动镜三一格。"),
+      scene("trace-beam", "frame", "打开光闸，校验光路", "镜面方位正确后开启遮光闸，让光束真正触碰门锁。", { steps: ["calibrate-compass"], mechanism: ["east", "south", "west"] }, "遮光闸升起，晶核与三镜之间的专属光路贯通，棱镜门锁解除。"),
     ],
     hints: ["先把晶核安到镜阵，再用地刻与铭文一起校准。", "一号东、二号南、三号西；二号镜会带动三号镜，所以先调二号再修正三号。", "镜阵方向东→南→西后，在框架打开光闸校验，随后启动机关。"],
   },
@@ -289,7 +289,7 @@ const SCENE_PUZZLES: { objective: string; interactions: TempleSceneInteraction[]
     interactions: [
       scene("release-scale", "scale", "释放封住的秤臂", "秤臂的运输锁需要先解除。律文背面写着：先以双石六重校零，再以双石七重应门。", { inspected: ["scale"] }, "秤臂抬起。先放一重石与五重石，完成六重校零。"),
       scene("zero-scale", "scale", "六重校零", "秤面要恰好两枚石且合计六重；校零后可以取换石头。", { steps: ["release-scale"], items: ["weight-one", "weight-five"], mechanism: ["weight-one", "weight-five"] }, "六重让秤臂回到基准。现在取回一重石，换上二重石。"),
-      scene("latch-scale", "scale", "七重锁定秤销", "校零完成后，以两枚石合计七重，把秤销压进门锁。", { steps: ["zero-scale"], items: ["weight-two", "weight-five"], mechanism: ["weight-two", "weight-five"] }, "七重秤销归位，琥珀光从秤盘流入石门。"),
+      scene("latch-scale", "scale", "七重锁定秤销", "校零完成后，以两枚石合计七重，把秤销压进门锁。", { steps: ["zero-scale"], items: ["weight-two", "weight-five"], mechanism: ["weight-two", "weight-five"] }, "七重秤销压入锁座，配重升闸的运输锁解除。"),
     ],
     hints: ["衡盘有校零和应门两步，分别要求六重、七重，而且都恰好两石。", "释放秤臂，先用一重+五重校零；物品不会消耗，可以随时取回。", "六重校零后，取回一重、换上二重，保持五重，再锁定秤销并启动机关。"],
   },
@@ -298,7 +298,7 @@ const SCENE_PUZZLES: { objective: string; interactions: TempleSceneInteraction[]
     interactions: [
       scene("fit-wheel", "channels", "装回阀轮", "把石渠阀轮安装到三渠中央的空轴。", { items: ["water-wheel"], inspected: ["channels"] }, "阀轮归位。先把三渠设为左弯、横渠、右弯，开启反向排淤。"),
       scene("flush-outlet", "outlet", "反向排淤", "门前出水口积满星砂。先让水倒流，将三渠设为左弯、横渠、右弯。", { steps: ["fit-wheel"], inspected: ["outlet", "map"], mechanism: ["left", "straight", "right"] }, "逆流卷走星砂。出水口通了，接下来按浮雕把水引向门锁。"),
-      scene("release-water", "channels", "旋开主阀，放行月水", "排淤后按入口右转、中央横渠、出口左转连通正向水路。", { steps: ["flush-outlet"], mechanism: ["right", "straight", "left"] }, "悬浮月水沿三渠奔流，出水口将月光送入门锁。"),
+      scene("release-water", "channels", "旋开主阀，放行月水", "排淤后按入口右转、中央横渠、出口左转连通正向水路。", { steps: ["flush-outlet"], mechanism: ["right", "straight", "left"] }, "阀轮旋开，月水沿三渠与铜管送入压力槽，浮筒逐渐抬起。"),
     ],
     hints: ["正向水路通之前，必须先把出水口的星砂反向冲走。", "安装阀轮后，渠形左弯→横渠→右弯，在出水口反向排淤。", "排淤后改为右弯→横渠→左弯，在三渠旋开主阀，再启动机关。"],
   },
@@ -307,7 +307,7 @@ const SCENE_PUZZLES: { objective: string; interactions: TempleSceneInteraction[]
     interactions: [
       scene("socket-core", "prism", "将棱光核装进光座", "棱光核必须固定在光座里，才能保存灯阵的脉冲。", { items: ["light-core"], inspected: ["rule"] }, "光座闭合。第一段脉冲要日、河亮，月、山暗。"),
       scene("record-pulse", "target", "采集日河脉冲", "先留下日、河两盏亮灯，采集起始脉冲，再重置灯阵进入守门状态。", { steps: ["socket-core"], inspected: ["target"], mechanism: ["sun", "river"] }, "日河脉冲被棱光核记住。可以清空灯阵，改成仅日、月亮。"),
-      scene("seal-light", "prism", "封存日月守门图", "采集起始脉冲后，终图要求日、月亮，河、山暗。", { steps: ["record-pulse"], mechanism: ["sun", "moon"] }, "棱光核封入起始脉冲与守门终图，萤光构成通向门面的光桥。"),
+      scene("seal-light", "prism", "封存日月守门图", "采集起始脉冲后，终图要求日、月亮，河、山暗。", { steps: ["record-pulse"], mechanism: ["sun", "moon"] }, "日月终图进入第二枚记忆窗，四符折栅的锁扣获得启动信号。"),
     ],
     hints: ["灯阵要保存两种状态；清空机关不会清掉已采集的脉冲。", "装入棱光核，全暗时按日得到日河，在碑石采集；再清空。", "全暗依次按日、河得到日月，在棱光核封存，最后启动机关。"],
   },
@@ -316,7 +316,7 @@ const SCENE_PUZZLES: { objective: string; interactions: TempleSceneInteraction[]
     interactions: [
       scene("mount-chart", "axis", "把星图夹入轴心", "星图页要夹入观测仪轴心的纸页槽。", { items: ["star-chart"], inspected: ["axis"] }, "星图投射出三重航向：内北、中东、外南。"),
       scene("release-axis", "north", "对齐北标，释放观测轴", "以北向石标释放运输锁；内盘带中盘，中盘带外盘，外盘可独立转动。", { steps: ["mount-chart"], inspected: ["north", "scribe"] }, "三重观测轴开始运转。由内向外调整，可保住已经校准的内圈。"),
-      scene("lock-orbit", "axis", "锁定三重航向", "三重盘到位后，在轴心扣住航向锁。", { steps: ["release-axis"], mechanism: ["north", "east", "south"] }, "倒悬星海汇成稳定星轨，观测仪锁住三重航向。"),
+      scene("lock-orbit", "axis", "锁定三重航向", "三重盘到位后，在轴心扣住航向锁。", { steps: ["release-axis"], mechanism: ["north", "east", "south"] }, "航向锁扣住三重观测环，滚盘门的驱动轴已经就位。"),
     ],
     hints: ["星盘有机械联动，先把星图夹到轴心并释放观测轴。", "内盘转动带中盘，中盘带外盘；先定内北，再中东，最后外南。", "内北、中东、外南到位后在轴心锁定航向，再启动机关。"],
   },
@@ -324,8 +324,8 @@ const SCENE_PUZZLES: { objective: string; interactions: TempleSceneInteraction[]
     objective: "安放引火石，先祝祷月种双焰，再续燃日星封印。",
     interactions: [
       scene("place-flint", "basins", "把引火石安在祭台", "四象祭盆共享祭台中央的引火座。", { items: ["ritual-flint"], inspected: ["basins", "poem"] }, "祭火与引火石连通。先点月潮与种子，然后到旁注处完成祝祷。"),
-      scene("bless-embers", "margin", "祝祷月种双焰", "祭诗分成两节：月潮与种子点燃后，先让双焰通过祝祷，再续燃白昼与群星。", { steps: ["place-flint"], inspected: ["margin"], mechanism: ["moon", "seed"] }, "月种双焰化为银色花纹，可以继续点白昼与群星。"),
-      scene("bind-fire", "basins", "合拢四象祭火", "祝祷完成并按诗序点完四焰后，合拢祭盆的门印。", { steps: ["bless-embers"], mechanism: ["moon", "seed", "sun", "star"] }, "四道圣火在空中编织门印，祭台回应无声的祈愿。"),
+      scene("bless-embers", "margin", "祝祷月种双焰", "祭诗分成两节：月潮与种子点燃后，先让双焰通过祝祷，再续燃白昼与群星。", { steps: ["place-flint"], inspected: ["margin"], mechanism: ["moon", "seed"] }, "双焰记忆环旋入祝祷位，月、种两盆仍燃着。可以继续点白昼与群星。"),
+      scene("bind-fire", "basins", "合拢四象祭火", "祝祷完成并按诗序点完四焰后，合拢祭盆的门印。", { steps: ["bless-embers"], mechanism: ["moon", "seed", "sun", "star"] }, "四座祭盆的金属瓣片归位，祭翼门的锁链解除。"),
     ],
     hints: ["祭诗分为两节，点完月、种后要停下来完成祝祷。", "安放引火石，点月潮→种子，在祭台旁注祝祷，然后续点白昼→群星。", "四焰顺序月→种→日→星后，在祭盆合拢祭火，再启动机关。"],
   },
@@ -333,8 +333,8 @@ const SCENE_PUZZLES: { objective: string; interactions: TempleSceneInteraction[]
     objective: "先修复星雨根基，再续上树门两幕，压合整幅神谕。",
     interactions: [
       scene("brace-mural", "story", "展开壁画支架", "旧壁画的四槽处于松散状态，先展开支架固定左侧两幕。", { inspected: ["story"] }, "支架展开。先将星、雨放入前两槽，后两槽留空，再封住根基。"),
-      scene("fix-foundation", "story", "封住星雨根基", "星坠成雨，是壁画的第一半因果。前两槽星、雨，后两槽保持空槽。", { steps: ["brace-mural"], items: ["shard-star", "shard-rain"], mechanism: ["shard-star", "shard-rain", "empty", "empty"] }, "星雨根基封住。继续装入树、门，随后压合整幅记忆。"),
-      scene("press-memory", "story", "压合四幕记忆", "根基修复后，复原星、雨、树、门四幕，再压合神谕。", { steps: ["fix-foundation"], items: ["shard-star", "shard-rain", "shard-tree", "shard-gate"], mechanism: ["shard-star", "shard-rain", "shard-tree", "shard-gate"] }, "碎片缝隙化为金线，星雨树门的故事终于连成一体。"),
+      scene("fix-foundation", "story", "封住星雨根基", "星坠成雨，是壁画的第一半因果。前两槽星、雨，后两槽保持空槽。", { steps: ["brace-mural"], items: ["shard-star", "shard-rain"], mechanism: ["shard-star", "shard-rain", "empty", "empty"] }, "根基夹条压住星、雨两槽。继续装入树、门，随后压合整幅记忆。"),
+      scene("press-memory", "story", "压合四幕记忆", "根基修复后，复原星、雨、树、门四幕，再压合神谕。", { steps: ["fix-foundation"], items: ["shard-star", "shard-rain", "shard-tree", "shard-gate"], mechanism: ["shard-star", "shard-rain", "shard-tree", "shard-gate"] }, "上压条下降，四种断口碎片锁入对应槽位，神谕拼片门已经解锁。"),
     ],
     hints: ["壁画必须先稳住前两幕，再补后两幕；收齐物品不代表直接完成。", "展开支架，前两槽星、雨，后两槽留空，在叙文处封住根基。", "再把后两槽设为树、门，四槽星→雨→树→门，压合记忆并启动机关。"],
   },

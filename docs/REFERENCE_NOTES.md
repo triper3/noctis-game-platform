@@ -1,6 +1,13 @@
 # 古庙探索游戏参考记录
 
-首次研究：2026-10-03；第一人称、满窗口界面与鼠标捕获追加研究：2026-10-04。通过用户指定的 GitHub 插件阅读公开工程资料，借鉴点击探索的组织方式、存档边界及控制界面实践。当前「星渊回响 · 古庙之门」的关卡故事、机关配置、状态转换、界面和测试为本项目原创实现。
+首次研究：2026-10-03；第一人称、满窗口界面、鼠标捕获与实体机关追加研究：2026-10-04。通过用户指定的 GitHub 插件阅读公开工程资料，借鉴点击探索的组织方式、存档边界及控制界面实践。当前「星渊回响 · 古庙之门」的关卡故事、机关配置、状态转换、界面和测试为本项目原创实现。
+
+## 2026-10-04 实体机关、水路与十种机械门（0.7.0）
+
+- [Three.js 官方关键帧示例](https://github.com/mrdoob/three.js/blob/2bebd158c15d46deb3d772cd400cc6b64f3d908d/examples/webgl_animation_keyframes.html) 与 [Water2](https://github.com/mrdoob/three.js/blob/2bebd158c15d46deb3d772cd400cc6b64f3d908d/examples/jsm/objects/Water2.js)，固定提交 `2bebd158c15d46deb3d772cd400cc6b64f3d908d`，MIT。借鉴时间推进、流动相位和表面视觉分层；本轮通过 Blender 枢轴参数控制实体门，没有复制示例代码、外部场景或水贴图。
+- [the-dim-room 门叶](https://github.com/emanuelghdev/the-dim-room/blob/7da441f515c59608d5cfd1a459c39d08ef25e03b/objects/MyPuerta.js) 与 [保险柜门机构](https://github.com/emanuelghdev/the-dim-room/blob/7da441f515c59608d5cfd1a459c39d08ef25e03b/objects/MyCajaFuertePuerta.js)，固定提交 `7da441f515c59608d5cfd1a459c39d08ef25e03b`，MIT。借鉴门框、门叶、铰链与锁栓分离，以及按实际模型维护边界。该项目使用旧 OBJ/MTL 与内置 Three.js，未引入其旧依赖、源代码或模型，也未克隆整仓库。
+
+用户批准使用已安装免费的 `author-game-levels` 与 `create-game-vfx`；继续复用现有 Blender 和满窗口输入工作流，未下载软件或技能。新模型、管路、装置、门与物品由本项目 Blender 脚本制作。镜庭专属光路按真实部件端点显示，不宣称真实镜面光学求解；水路按实体端口、连续前缀和管线绘制，不宣称流体物理模拟。检查点与当前输入分开，避免排淤之后重新调整时把历史完成状态误当成当前连通状态。制作源、回导与实际试玩见 [实体机关设计](MECHANICAL_DESIGN.md)。
 
 ## 实际参考资料
 

@@ -1,0 +1,15 @@
+NOCTIS — original Blender temple mechanical art kit
+
+Original geometry, physical pictograms, mechanical rigs and item portraits
+authored for this project in Blender 4.5.12 LTS. No downloaded meshes, paid
+asset packs or copied third-party mechanical implementations are included.
+
+Embedded limestone albedo, normal and roughness maps are the existing
+original procedural Blender maps from this project's temple-cinematic kit.
+Source files and reproducible scripts are under assets/blender/temple-mechanics
+and tools/blender/build_temple_mechanics.py. Existing project licensing and
+third-party notices remain applicable to the rest of the application.
+
+The GLB contains a static closed rig and explicit motion metadata. Opening
+and puzzle states are animated by the web runtime; no baked animation clips
+or physical fluid simulation are claimed.

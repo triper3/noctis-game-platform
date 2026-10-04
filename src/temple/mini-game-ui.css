@@ -66,3 +66,8 @@
 @media(max-height:500px){.temple-game-shell .temple-game-hud{padding-top:calc(10px + env(safe-area-inset-top))}.temple-hud-chapter small{display:none}.temple-hud-actions button{min-height:44px}.temple-hud-actions kbd{display:none}.temple-game-toast{bottom:calc(155px + env(safe-area-inset-bottom))}.temple-game-shell .temple-title-copy{padding-top:40px}.temple-game-shell .temple-title-bottom{display:none}.temple-game-shell .temple-title-copy h1{font-size:46px}.temple-game-shell .temple-title-copy p{margin-bottom:20px}}
 @media(prefers-reduced-motion:reduce){.temple-game-toast,.temple-hud-actions button{transition:none}}
 .temple-game-shell.is-reduced-motion .temple-game-toast{transition:none}
+.temple-game-shell.is-transitioning .temple-scene:after{display:none}
+.temple-game-shell .temple-dialog.temple-scene-action{width:min(430px,calc(100% - 40px));margin:auto 20px 28px auto;max-height:calc(100dvh - 100px);padding:24px;background:linear-gradient(135deg,#142a32ec,#08131def)}
+.temple-game-shell .temple-dialog.temple-scene-action::backdrop{background:#030a141c;backdrop-filter:none}
+.temple-scene-action .temple-object-emblem{height:90px}.temple-scene-action .temple-key-art{max-height:88px}.temple-scene-action .temple-dialog-heading h2{font-size:21px}.temple-scene-action .temple-physical-interactions{margin-top:14px}.temple-device-status{padding:12px 14px;border:1px solid #b4cbce33;border-radius:7px;color:#e4d1a3;font-size:13px}.temple-device-status small{display:block;margin-top:8px;line-height:1.7;color:#b9cec7;font-size:11px}
+@media(max-width:760px){.temple-game-shell .temple-dialog.temple-scene-action{width:calc(100% - 24px);margin:auto auto 12px;max-height:66dvh;padding:18px}}

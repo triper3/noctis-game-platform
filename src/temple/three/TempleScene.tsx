@@ -10,6 +10,7 @@ export interface TempleSceneHandle {
   reset(): void;
   focus(): void;
   requestPointerLook(): void;
+  canPassGate(): boolean;
 }
 interface Props {
   level: TempleLevel;
@@ -42,6 +43,7 @@ export const TempleScene = forwardRef<TempleSceneHandle, Props>(function TempleS
     reset() { engine.current?.resetPlayer(); },
     focus() { host.current?.focus({ preventScroll: true }); },
     requestPointerLook() { if (window.matchMedia('(pointer: fine)').matches) void engine.current?.requestPointerLook(); },
+    canPassGate() { return engine.current?.canPassGate() ?? false; },
   }), []);
   useEffect(() => {
     let cancelled = false;

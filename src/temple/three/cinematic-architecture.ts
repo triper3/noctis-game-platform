@@ -1,4 +1,5 @@
 import type { TempleCollisionBox, TempleSpatialLevel } from '../spatial-levels';
+import { Box3, type Object3D } from 'three';
 
 export interface ArchitecturalPlacement {
   name: string;
@@ -7,15 +8,30 @@ export interface ArchitecturalPlacement {
   rotation: number;
 }
 
-/** The carved frame stays solid after its two leaves slide open. These boxes
- * match the actual Blender jamb bounds and are inflated by navigation itself. */
+export const gateFrameOffset = (room: TempleSpatialLevel) => room.levelId === 6 ? -0.9 : 0;
+
+/** The carved stone frame sits behind the folding shutters in room six.
+ * Closed-door collision still follows the mechanical door's actual plane. */
 export function getCinematicGateCollisions(room: TempleSpatialLevel, open: boolean): TempleCollisionBox[] {
-  const z=room.exit[2];
+  const z=room.exit[2], frameZ=z+gateFrameOffset(room);
   return [
-    {id:'gate-left-jamb',minX:-2.84,maxX:-1.73,minZ:z-0.49,maxZ:z+0.50},
-    {id:'gate-right-jamb',minX:1.73,maxX:2.84,minZ:z-0.49,maxZ:z+0.50},
+    {id:'gate-left-jamb',minX:-2.84,maxX:-1.73,minZ:frameZ-0.49,maxZ:frameZ+0.50},
+    {id:'gate-right-jamb',minX:1.73,maxX:2.84,minZ:frameZ-0.49,maxZ:frameZ+0.50},
     ...(open?[]:[{id:'closed-entrance-door',minX:-1.73,maxX:1.73,minZ:z-0.15,maxZ:z+0.35}]),
   ];
+}
+
+/** Called only once when the four human-height leaves reach their parked pose.
+ * Bounds come from their real Blender meshes, excluding the overhead relays. */
+export function getFoldedShutterCollisions(gate: Object3D): TempleCollisionBox[] {
+  gate.updateWorldMatrix(true,true);
+  return Array.from({length:4},(_,index) => {
+    const leaf=gate.getObjectByName(`g06_shutter_${index}`);
+    if(!leaf)throw new Error(`Folding gate is missing shutter ${index}`);
+    const bounds=new Box3().setFromObject(leaf);
+    if(bounds.isEmpty() || bounds.min.y>1.8 || bounds.max.y<0)throw new Error('Folding shutter has no human-height geometry');
+    return {id:`parked-folding-shutter-${index}`,minX:bounds.min.x,maxX:bounds.max.x,minZ:bounds.min.z,maxZ:bounds.max.z};
+  });
 }
 
 /** Visual architecture shares the four existing pillar footprints. Wall bays,
@@ -74,7 +90,7 @@ export function getCinematicArchitecture(room: TempleSpatialLevel): Architectura
     if(room.levelId!==1) add('cinematic_wall',side*5.4,7.6,-depth/2-0.2,[1.35,0.56,1]);
     if(room.levelId<=2) add('ivy_cluster',side*2.7,3.9,room.exit[2]+0.2,[1.2,0.9,1]);
   }
-  add('cinematic_gate',...room.exit);
+  add('cinematic_gate',room.exit[0],room.exit[1],room.exit[2]+gateFrameOffset(room));
   if(room.levelId!==1) add('cinematic_wall',0,7.6,-depth/2-0.2,[1.35,0.56,1]);
   if(room.levelId===7 || room.levelId===10) add('cinematic_astrolabe',0,7.5,room.exit[2]-0.7,[1.5,1.5,1.5]);
   return result;

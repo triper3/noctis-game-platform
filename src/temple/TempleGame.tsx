@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -45,6 +45,7 @@ import { TempleScene } from "./three/TempleScene";
 import type { TempleSceneHandle } from "./three/TempleScene";
 import type { VfxQuality } from "./three/vfx";
 import { resolveGameShortcut } from "./game-shortcuts";
+import { getMechanicalConfig } from './three/mechanics-state';
 import "./temple.css";
 import "./temple3d.css";
 import "./first-person-ui.css";
@@ -67,10 +68,12 @@ function TempleDialog({
   title,
   children,
   onClose,
+  sceneAction = false,
 }: {
   title: string;
   children: ReactNode;
   onClose: (resumeMouse?: boolean) => void;
+  sceneAction?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -85,7 +88,7 @@ function TempleDialog({
   }, []);
   return (
     <dialog
-      className="temple-dialog"
+      className={`temple-dialog ${sceneAction ? 'temple-scene-action' : ''}`}
       ref={ref}
       aria-label={title}
       onCancel={(event) => { event.preventDefault(); onClose(false); }}
@@ -226,7 +229,8 @@ export default function TempleGame() {
     const result = dispatchTempleAction(saveRef.current, action);
     const target = action.type === 'collect' || action.type === 'inspect' ? action.hotspotId : action.type === 'interact' ? level.sceneInteractions.find(s=>s.id===action.interactionId)?.hotspotId : action.type === 'openDoor' ? '@exit' : '@mechanism';
     if (['collect','inspect','operate','interact','solve','openDoor'].includes(action.type)) scene3DRef.current?.emit(!result.ok ? 'failure' : action.type==='collect' ? 'pickup' : action.type==='solve' ? 'success' : action.type==='openDoor' ? 'door' : action.type==='inspect' ? 'inspect' : 'activate',target);
-    setMessage(result.message);
+    setMessage(action.type === 'solve' && result.ok && result.changed
+      ? `${getMechanicalConfig(level.id).gateName}正在启动。转身观察入口，待门完全开启后通过。` : result.message);
     if (result.changed) {
       saveRef.current = result.save;
       setSave(result.save);
@@ -289,7 +293,7 @@ export default function TempleGame() {
         act({ type: "enterLevel", levelId: id });
         setTransition(false);
       },
-      reducedMotion ? 0 : 1400,
+      reducedMotion ? 0 : 450,
     );
   }
   function begin() {
@@ -304,6 +308,11 @@ export default function TempleGame() {
     setMessage('WASD 行走 · 移动鼠标环顾 · E 探索。H 提示 · B 背包 · J 手记 · M 地图 · Esc 暂停。');
   }
   function openDoor() {
+    if (room.solved && !scene3DRef.current?.canPassGate()) {
+      setMessage(`${getMechanicalConfig(level.id).gateName}正在启动，请等门闩与门叶完全让开。`);
+      closeOverlay();
+      return;
+    }
     const result = act({ type: "openDoor" });
     if (result.ok && level.id < 10) enter(level.id + 1);
     if (result.ok && level.id === 10) setShowEnding(true);
@@ -400,7 +409,7 @@ export default function TempleGame() {
           <div className="temple-game-hud" aria-label="游戏状态">
             <div className="temple-hud-chapter">
               <span>{String(level.id).padStart(2, '0')} <i>/ 10</i></span>
-              <div><h1>{level.title}</h1><small>{room.solved ? '通路已开启' : level.subtitle}</small></div>
+              <div><h1>{level.title}</h1><small>{room.solved ? '门机已启动 · 观察入口' : level.subtitle}</small></div>
             </div>
             <nav className="temple-hud-actions" aria-label="游戏面板">
               <button aria-label="探索指引（H）" title="探索指引 H" onClick={() => openOverlay({kind:'hint'})}><HelpCircle size={18}/><kbd>H</kbd></button>
@@ -420,6 +429,7 @@ export default function TempleGame() {
       )}
       {overlay && (
         <TempleDialog
+          sceneAction={overlay.kind === 'object' || overlay.kind === 'mechanism'}
           key={overlay.kind}
           title={
             overlay.kind === "object"
@@ -460,7 +470,7 @@ export default function TempleGame() {
             <div className="temple-object-detail">
               <div className="temple-object-emblem">
                 {selectedObject.item ? (
-                  <img className="temple-key-art" src={asset(`images/temple/items/${selectedObject.item.id}.png`)} alt={selectedObject.item.name} />
+                  <img className="temple-key-art" src={asset(`images/temple-mechanics/items/${selectedObject.item.id}.png`)} alt={selectedObject.item.name} />
                 ) : (
                   <BookOpen size={40} strokeWidth={1} />
                 )}
@@ -470,9 +480,7 @@ export default function TempleGame() {
                 <button
                   className="temple-button temple-primary"
                   disabled={room.collected.includes(selectedObject.item.id)}
-                  onClick={() =>
-                    act({ type: "collect", hotspotId: selectedObject.id })
-                  }
+                  onClick={() => { const result = act({ type: "collect", hotspotId: selectedObject.id }); if (result.ok && result.changed) closeOverlay(); }}
                 >
                   {room.collected.includes(selectedObject.item.id) ? (
                     <>
@@ -489,7 +497,7 @@ export default function TempleGame() {
               )}
               <div className="temple-physical-interactions">{level.sceneInteractions.filter(step=>step.hotspotId===selectedObject.id).map(step=>{
                 const status=getSceneInteractionStatus(save,step.id);
-                return <article key={step.id} className={status.completed?'completed':''}><span className="temple-eyebrow">场景装置</span><h3>{step.label}</h3><p>{step.description}</p><button className="temple-button temple-primary" disabled={status.completed} onClick={()=>act({type:'interact',interactionId:step.id})}>{status.completed?<Check size={16}/>:<Sparkles size={16}/>} {status.completed?'装置已响应':step.label}</button><small>{status.message}</small></article>;
+                return <article key={step.id} className={status.completed?'completed':''}><span className="temple-eyebrow">场景装置</span><h3>{step.label}</h3><p>{step.description}</p><button className="temple-button temple-primary" disabled={status.completed} onClick={()=>{const result=act({type:'interact',interactionId:step.id});if(result.ok&&result.changed)closeOverlay();}}>{status.completed?<Check size={16}/>:<Sparkles size={16}/>} {status.completed?'装置已响应':step.label}</button><small>{status.message}</small></article>;
               })}</div>
               <p className="temple-modal-feedback" role="status">
                 {message}
@@ -498,13 +506,13 @@ export default function TempleGame() {
           )}
           {overlay.kind === "mechanism" && (
             <div className="temple-puzzle">
-              <div className={`temple-machine-visual ${room.solved?'activated':''}`} aria-hidden="true"><div className="machine-orbit"/><div className="machine-orbit inner"/><div className="machine-core"><Sparkles size={42}/></div>{room.mechanism.map((value,index)=><span key={index} className="machine-token" style={{'--angle':`${index*360/Math.max(room.mechanism.length,1)}deg`} as CSSProperties}>{glyphFor(value)}</span>)}</div>
+              <p className="temple-device-status">{getMechanicalConfig(level.id).gateName}<small>操作会带动眼前的装置。完成场景步骤后，面板会收起，让你观察变化。</small></p>
               <p className="temple-puzzle-description">
                 {mechanism.description}
               </p>
               {mechanism.kind === "key" ? (
                 <div className="temple-keylock">
-                  <img className="temple-lock-item" src={asset('images/temple/items/gate-key.png')} alt="门廊石钥" />
+                  <img className="temple-lock-item" src={asset('images/temple-mechanics/items/gate-key.png')} alt="门廊石钥" />
                   <span>遗物与锁孔之间，藏着第一道答案。</span>
                 </div>
               ) : mechanism.kind === "sequence" ? (
@@ -567,7 +575,7 @@ export default function TempleGame() {
                       onClick={() => act({ type: "operate", controlId: c.id })}
                       disabled={room.solved}
                     >
-                      <img className="temple-lock-item" src={asset(`images/temple/items/${c.id}.png`)} alt="" />
+                      <img className="temple-lock-item" src={asset(`images/temple-mechanics/items/${c.id}.png`)} alt="" />
                       <span>{c.label}</span>
                       <small>
                         {room.mechanism.includes(c.id) ? "已放入" : "放入天平"}
@@ -652,7 +660,7 @@ export default function TempleGame() {
           )}
           {overlay.kind === "inventory" && <div className="temple-inventory-modal">
             <div className="temple-backpack-intro"><img src={asset('images/temple/items/backpack.png')} alt="旅人的皮革探索背包"/><p>旅途中发现的遗物都收在这里。<br/>已收集 {inventory.length} 件遗物。</p></div>
-            {inventory.length ? <div className="temple-items">{inventory.map(item => <article className="temple-item-detail" key={item.id}><img src={asset(`images/temple/items/${item.id}.png`)} alt={item.name}/><div><h3>{item.name}</h3><p>{item.description}</p></div></article>)}</div> : <p>走近神庙里的物件，观察并收取遗物。</p>}
+            {inventory.length ? <div className="temple-items">{inventory.map(item => <article className="temple-item-detail" key={item.id}><img src={asset(`images/temple-mechanics/items/${item.id}.png`)} alt={item.name}/><div><h3>{item.name}</h3><p>{item.description}</p></div></article>)}</div> : <p>走近神庙里的物件，观察并收取遗物。</p>}
           </div>}
           {overlay.kind === "journal" && (
             <div className="temple-journal">

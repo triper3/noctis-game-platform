@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getCinematicArchitecture, getCinematicGateCollisions } from './cinematic-architecture.ts';
+import { gateFrameOffset, getCinematicArchitecture, getCinematicGateCollisions } from './cinematic-architecture.ts';
 import { TEMPLE_SPATIAL_LEVELS } from '../spatial-levels.ts';
 import { canStand, findGroundPath, moveOnGround } from './navigation.ts';
 import { readFileSync } from 'node:fs';
@@ -69,7 +69,9 @@ test('cinematic architecture preserves flat floors, pillar footprints and stable
     const columns=plan.filter(p=>p.name==='cinematic_column');
     assert.equal(columns.length,4);
     assert.deepEqual(columns.map(p=>p.position),[[-6.7,0,-4.75],[-6.7,0,4.25],[6.7,0,-4.75],[6.7,0,4.25]]);
-    assert.deepEqual(plan.find(p=>p.name==='cinematic_gate')?.position,room.exit);
+    const frameOffset=room.levelId===6?-.9:0;
+    assert.equal(gateFrameOffset(room),frameOffset,'Only the folding gate needs a rearward stone frame');
+    assert.deepEqual(plan.find(p=>p.name==='cinematic_gate')?.position,[room.exit[0],room.exit[1],room.exit[2]+frameOffset]);
     assert.ok(plan.every(p=>p.position.every(Number.isFinite)&&p.scale.every(v=>v>0)));
   }
 });
@@ -77,7 +79,8 @@ test('carved jambs remain solid while an unlocked central doorway is traversable
   for(const room of TEMPLE_SPATIAL_LEVELS) {
     for(const open of [false,true]) {
       const nav={...room.size,obstacles:[...room.collisions,...getCinematicGateCollisions(room,open)]};
-      for(const x of [-2.26,2.26]) assert.equal(canStand(nav,{x,z:room.exit[2]}),false);
+      const frameZ=room.exit[2]+(room.levelId===6?-.9:0);
+      for(const x of [-2.26,2.26]) assert.equal(canStand(nav,{x,z:frameZ}),false);
       assert.equal(canStand(nav,{x:0,z:room.exit[2]}),open);
       const approach={x:0,z:room.exit[2]+1.5};
       assert.ok(findGroundPath(nav,{x:0,z:6.8},approach).length>0);
