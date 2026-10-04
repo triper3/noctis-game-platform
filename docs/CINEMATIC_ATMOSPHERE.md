@@ -8,7 +8,7 @@
 
 ## 灯源与边界
 
-唯一新增集中光源是屋顶圆形采光口：中心 `[0,max(12,height),-2]`、半径2.2米。建筑必须保留该开口，来源为可见天空/月光/星冠；可见散射源、天光锥与SpotLight属于同一sourceGroup。配置显式记录emitterId/lightId/坐标/颜色/强度/距离/occlusion/fallback。这是通过开口的世界天光；其余世界填充另由主渲染器管理，不把环境照明说成来自某个没有模型的火把。天光锥是有固定预算的视觉散射近似，不是实时体积光线追踪。
+唯一新增集中光源来自屋顶4.8米采光口，圆形散射源中心 `[0,max(12,height),-2]`、半径2.2米。建筑必须保留该开口，来源为可见天空/月光/星冠；可见散射源、天光锥与SpotLight属于同一sourceGroup。配置显式记录emitterId/lightId/坐标/颜色/强度/距离/occlusion/fallback。这是通过开口的世界天光；其余世界填充另由主渲染器管理，不把环境照明说成来自某个没有模型的火把。天光锥是有固定预算的视觉散射近似，不是实时体积光线追踪。
 
 第五与第十关水渠在房间行走边界之外，宽1.6米，中心x=±(width/2+0.85)，与路线之间留出间隙。高处瀑布仅属于外围装饰。焦散位于边界内侧墙面上；低画质关闭瀑布和侧雾，保留清晰水色与波纹。没有新增坑、桥、台阶或需要攀爬的路线。
 
@@ -22,4 +22,3 @@
 - [Three.js LICENSE](https://github.com/mrdoob/three.js/blob/dev/LICENSE)：MIT，Copyright © 2010–2026 three.js authors；正式资源 `public/licenses/THREE.txt` 保留完整通知。氛围模块没有第三方纹理、商业资产或订阅要求；交互检测另采用免费MIT的BVH库，见 [参考说明](REFERENCE_NOTES.md)。
 
 配置与生命周期测试：`node --experimental-strip-types --test src/temple/three/cinematic-config.test.ts`。实际shader编译、第一人称转身、各关视觉接缝、画质差异与性能由完整游戏浏览器验证。
-
