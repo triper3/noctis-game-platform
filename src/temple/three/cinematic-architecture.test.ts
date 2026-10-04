@@ -3,6 +3,61 @@ import assert from 'node:assert/strict';
 import { getCinematicArchitecture, getCinematicGateCollisions } from './cinematic-architecture.ts';
 import { TEMPLE_SPATIAL_LEVELS } from '../spatial-levels.ts';
 import { canStand, findGroundPath, moveOnGround } from './navigation.ts';
+import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
+import { TEMPLE_LEVELS } from '../levels.ts';
+import { FIRST_PERSON_EYE_HEIGHT } from './first-person.ts';
+import { createCinematicEnvironment } from './cinematic-environment.ts';
+
+interface GeometryGLB {
+  nodes: { name?: string; mesh?: number; children?: number[]; matrix?: number[]; translation?: number[]; rotation?: number[]; scale?: number[] }[];
+  meshes: { primitives: { attributes: { POSITION: number }; indices: number }[] }[];
+  accessors: { bufferView: number; byteOffset?: number; componentType: number; count: number }[];
+  bufferViews: { byteOffset?: number; byteStride?: number }[];
+}
+
+/** Read the shipped Blender triangles directly. No DOM, texture decode, build,
+ * Blender process or WebGL context is needed to test physical sightlines. */
+function cinematicStoneGeometry() {
+  const bytes=readFileSync(new URL('../../../public/models/temple-cinematic/environment-kit.glb',import.meta.url));
+  const jsonLength=bytes.readUInt32LE(12);
+  const glb=JSON.parse(bytes.subarray(20,20+jsonLength).toString()) as GeometryGLB;
+  const binaryStart=28+jsonLength;
+  const geometries=new Set<THREE.BufferGeometry>();
+  const material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
+  const accessor=(index:number,components:number) => {
+    const a=glb.accessors[index], view=glb.bufferViews[a.bufferView];
+    const componentBytes=a.componentType===5123?2:4;
+    assert.ok([5126,5123,5125].includes(a.componentType),'fixture supports the exported position and index types');
+    const values=a.componentType===5126?new Float32Array(a.count*components):new Uint32Array(a.count*components);
+    for(let i=0;i<a.count;i++) for(let c=0;c<components;c++) {
+      const offset=binaryStart+(view.byteOffset??0)+(a.byteOffset??0)+i*(view.byteStride??componentBytes*components)+c*componentBytes;
+      values[i*components+c]=a.componentType===5126?bytes.readFloatLE(offset):a.componentType===5123?bytes.readUInt16LE(offset):bytes.readUInt32LE(offset);
+    }
+    return new THREE.BufferAttribute(values,components);
+  };
+  const node=(index:number):THREE.Group => {
+    const source=glb.nodes[index], group=new THREE.Group(); group.name=source.name??'';
+    if(source.matrix){group.matrix.fromArray(source.matrix);group.matrix.decompose(group.position,group.quaternion,group.scale);}
+    if(source.translation)group.position.fromArray(source.translation);
+    if(source.rotation)group.quaternion.fromArray(source.rotation);
+    if(source.scale)group.scale.fromArray(source.scale);
+    if(source.mesh!==undefined) for(const primitive of glb.meshes[source.mesh].primitives) {
+      const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',accessor(primitive.attributes.POSITION,3));geometry.setIndex(accessor(primitive.indices,1));geometries.add(geometry);
+      const mesh=new THREE.Mesh(geometry,material);mesh.name=group.name;group.add(mesh);
+    }
+    for(const child of source.children??[])group.add(node(child));
+    return group;
+  };
+  const templates=new Map<string,THREE.Group>();
+  return {
+    template(name:string) {
+      if(!templates.has(name)){const index=glb.nodes.findIndex(n=>n.name===name);assert.ok(index>=0,`shipped template ${name} exists`);templates.set(name,node(index));}
+      return templates.get(name)!.clone(true);
+    },
+    dispose(){geometries.forEach(geometry=>geometry.dispose());material.dispose();},
+  };
+}
 
 test('cinematic architecture preserves flat floors, pillar footprints and stable gates in all ten rooms',()=>{
   for(const room of TEMPLE_SPATIAL_LEVELS) {
@@ -59,4 +114,39 @@ test('oracle story tablet has physical clearance from the altar and a reachable 
   const path=findGroundPath(nav,{x:0,z:6.8},approach);
   assert.ok(path.length>0);
   assert.ok(Math.hypot(path.at(-1)!.x-x,path.at(-1)!.z-z)<2.2);
+});
+
+test('standing eyes in both water rooms see actual channel meshes over the shipped stone sills and rails',()=>{
+  const stone=cinematicStoneGeometry();
+  try {
+    for(const room of TEMPLE_SPATIAL_LEVELS.filter(room=>room.levelId===5||room.levelId===10)) {
+      const scene=new THREE.Scene(), roomGroup=new THREE.Group(), architecture=new THREE.Group();scene.add(roomGroup);roomGroup.add(architecture);
+      const plan=getCinematicArchitecture(room);
+      for(const p of plan.filter(p=>['cinematic_water_window','cinematic_window','cinematic_wall','balustrade'].includes(p.name))) {
+        const object=stone.template(p.name);object.position.set(...p.position);object.scale.set(...p.scale);object.rotation.y=p.rotation;architecture.add(object);
+      }
+      const environment=createCinematicEnvironment(scene,roomGroup,new THREE.PerspectiveCamera(),TEMPLE_LEVELS.find(level=>level.id===room.levelId)!,room);
+      try {
+        scene.updateMatrixWorld(true);
+        for(const [index,channel] of environment.config.waterChannels.entries()) {
+          const side=Math.sign(channel.x);
+          const bay=plan.filter(p=>p.name==='cinematic_water_window'&&Math.sign(p.position[0])===side).sort((a,b)=>Math.abs(a.position[2])-Math.abs(b.position[2]))[0];
+          assert.ok(bay);
+          const eye=new THREE.Vector3(side*(room.size.width/2-.37),FIRST_PERSON_EYE_HEIGHT,bay.position[2]+.2);
+          const water=environment.group.getObjectByName(`outside-channel-${index}`)!;
+          const ray=new THREE.Raycaster(eye,new THREE.Vector3(side*Math.cos(.5),-Math.sin(.5),0),.05,8);
+          const hit=ray.intersectObjects([architecture,water],true)[0];
+          assert.equal(hit?.object,water,`room ${room.levelId} side ${side}: standing downward view reaches the water before stone`);
+          assert.ok(Math.abs(hit.point.x)>room.size.width/2,'visible water remains outside the walkable floor');
+          // The previously full-height carved cap must really obstruct this
+          // same ray: the regression cannot pass with a synthetic empty wall.
+          const rails=architecture.children.filter(object=>object.name==='balustrade');
+          const scales=rails.map(object=>object.scale.y);
+          rails.forEach(object=>object.scale.y=1);scene.updateMatrixWorld(true);
+          assert.notEqual(ray.intersectObjects([architecture,water],true)[0]?.object,water,'the old full-height cap occludes this view');
+          rails.forEach((object,i)=>object.scale.y=scales[i]);scene.updateMatrixWorld(true);
+        }
+      } finally {environment.dispose();}
+    }
+  } finally {stone.dispose();}
 });

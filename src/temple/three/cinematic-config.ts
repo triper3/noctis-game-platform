@@ -61,8 +61,11 @@ export function getCinematicConfig(spatial: TempleSpatialLevel): CinematicConfig
     radius: 2.2, color: theme.illumination, intensity: theme.sky === 'daylight' ? 185 : theme.sky === 'moonlight' ? 112 : 138,
     range: 25, occlusion: 'architecture-oculus', fallback: 'global-world-fill',
   });
+  const waterWidth = 3;
   const waterChannels = theme.water ? [-1, 1].map(side => Object.freeze({
-    x: side * (spatial.size.width / 2 + 0.85), z: 0, width: 1.6,
+    // Keep the inner bank outside walk bounds; extend the far bank so a
+    // standing eye can see actual water over the thick stone window sill.
+    x: side * (spatial.size.width / 2 + 0.05 + waterWidth / 2), z: 0, width: waterWidth,
     depth: spatial.size.depth + 3, y: 0.02,
   })) : [];
   return Object.freeze({ theme, roofSource, sources: Object.freeze([roofSource]), waterChannels: Object.freeze(waterChannels), skyRadius: 64, seed: spatial.levelId * 1861 });

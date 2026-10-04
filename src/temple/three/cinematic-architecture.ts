@@ -51,7 +51,9 @@ export function getCinematicArchitecture(room: TempleSpatialLevel): Architectura
         add(window?'cinematic_window':'cinematic_wall',exterior,7.6,z,[bayDepth/4,0.56,1],rotation);
         add('cornice',exterior,11.85,z,[bayDepth/4,1,1],rotation);
       }
-      if(window) add('balustrade',exterior,0,z,[bayDepth/4,1,1],rotation);
+      // The existing carved rail is 1.26m tall. Water bays need an unobstructed
+      // downward view over their 0.85m sill from the standing first-person eye.
+      if(window) add('balustrade',exterior,0,z,[bayDepth/4,lowWaterWindow?0.8/1.26:1,1],rotation);
       if(room.levelId!==1) add('cinematic_banner',side*7.96,0,z,[0.8,1,1],rotation);
       if(room.levelId===1 || room.levelId===2 || room.levelId===6) {
         add('ivy_cluster',side*7.99,2.5,z,[0.82,0.82+(i%2)*0.12,0.8],rotation);
