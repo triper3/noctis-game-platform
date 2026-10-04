@@ -81,6 +81,8 @@ GLB 示例地址：`http://127.0.0.1:5193/?model=/models/temple/stone-key.glb`�
 
 ## 免费素材与许可
 
+0.5.0另外制作独立第一人称雕花建筑/植物套件，眼高1.65m，实际水景、天空和后期在Three.js验证；使用 `blender:cinematic:build/validate` 与 `打开第一人称神庙.cmd`，源与正式资源位于该项目自己的 `temple-cinematic` 目录。原人物/遗物源与上述工具安装继续复用，未新增付费工具或skills。详见 [Blender工作流](BLENDER_WORKFLOW.md) 与 [环境氛围](CINEMATIC_ATMOSPHERE.md)。
+
 - [Blender](https://code.blender.org/2019/06/blender-is-free-software/) 免费开源，可用于商业创作。
 - [Krita 官网下载](https://krita.org/en/download/)免费；[许可](https://krita.org/en/about/license/)允许商业创作。商店支持版并非本项目使用版本。
 - [Material Maker](https://rodzilla.itch.io/material-maker)可选择0美元下载，[源代码 MIT](https://github.com/RodZill4/material-maker/blob/master/LICENSE.md)；程序许可与额外下载素材的许可分别核对。

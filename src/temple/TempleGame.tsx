@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
+  Backpack,
   BookOpen,
   Check,
   ChevronRight,
@@ -43,6 +44,7 @@ import type { TempleSceneHandle } from "./three/TempleScene";
 import type { VfxQuality } from "./three/vfx";
 import "./temple.css";
 import "./temple3d.css";
+import "./first-person-ui.css";
 
 const asset = (path: string) =>
   `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
@@ -50,6 +52,7 @@ type Overlay =
   | { kind: "object"; id: string }
   | { kind: "mechanism" }
   | { kind: "journal" }
+  | { kind: "inventory" }
   | { kind: "map" }
   | { kind: "pause" }
   | { kind: "audio" }
@@ -238,6 +241,10 @@ export default function TempleGame() {
           古庙之门
         </div>
         <div className="temple-header-actions">
+          {started && <>
+            <button className="temple-icon" aria-label="打开随身背包" title="随身背包" onClick={() => setOverlay({kind:'inventory'})}><Backpack size={18}/></button>
+            <button className="temple-icon" aria-label="打开探索手记" title="探索手记" onClick={() => setOverlay({kind:'journal'})}><BookOpen size={18}/></button>
+          </>}
           <button className="temple-icon temple-music-icon" aria-label="音乐设置" onClick={() => setOverlay({ kind: "audio" })}>
             {musicAudible ? <Volume2 size={18} /> : <VolumeX size={18} />}
           </button>
@@ -288,13 +295,13 @@ export default function TempleGame() {
             <span className="temple-title-progress">
               {completed
                 ? `已穿过 ${completed} / 10 道门 · 从第 ${save.currentLevel} 关继续`
-                : "十座立体殿堂 · 自由行走探索 · 多阶段机关"}
+                : "第一人称探索 · 十座古庙 · 多阶段机关"}
             </span>
           </div>
           <div className="temple-title-bottom">
             <span>
               <Compass size={17} />
-              立体探索
+              第一人称探索
             </span>
             <span>
               <KeyRound size={17} />
@@ -485,6 +492,8 @@ export default function TempleGame() {
                   ? "神庙地图"
                   : overlay.kind === "journal"
                     ? "探索手记"
+                    : overlay.kind === "inventory"
+                      ? "随身背包"
                     : overlay.kind === "audio"
                       ? "神庙的声音"
                     : "旅途稍歇"
@@ -686,6 +695,10 @@ export default function TempleGame() {
               )}
             </div>
           )}
+          {overlay.kind === "inventory" && <div className="temple-inventory-modal">
+            <div className="temple-backpack-intro"><img src={asset('images/temple/items/backpack.png')} alt="旅人的皮革探索背包"/><p>旅途中发现的遗物都收在这里。<br/>已收集 {inventory.length} 件遗物。</p></div>
+            {inventory.length ? <div className="temple-items">{inventory.map(item => <article className="temple-item-detail" key={item.id}><img src={asset(`images/temple/items/${item.id}.png`)} alt={item.name}/><div><h3>{item.name}</h3><p>{item.description}</p></div></article>)}</div> : <p>走近神庙里的物件，观察并收取遗物。</p>}
+          </div>}
           {overlay.kind === "journal" && (
             <div className="temple-journal">
               <p className="temple-dialog-intro">{level.story}</p>
@@ -734,7 +747,7 @@ export default function TempleGame() {
           )}
           {overlay.kind === "pause" && (
             <div className="temple-pause">
-              <div className="temple-visual-settings"><label>场景与特效品质<select value={quality} aria-label="场景与特效品质" onChange={e=>setQuality(e.target.value as VfxQuality)}><option value="low">流畅</option><option value="medium">均衡</option><option value="high">华丽</option></select></label><label className="temple-motion-option"><input type="checkbox" checked={reducedMotion} onChange={e=>setReducedMotion(e.target.checked)}/>减弱动态效果</label><small>行走：WASD / 方向键；右键拖动旋转视角；点击物件自动靠近；E 探索。</small></div>
+              <div className="temple-visual-settings"><label>场景与特效品质<select value={quality} aria-label="场景与特效品质" onChange={e=>setQuality(e.target.value as VfxQuality)}><option value="low">流畅</option><option value="medium">均衡</option><option value="high">华丽</option></select></label><label className="temple-motion-option"><input type="checkbox" checked={reducedMotion} onChange={e=>setReducedMotion(e.target.checked)}/>减弱动态效果</label><small>第一人称：WASD行走，拖动场景或锁定鼠标环顾，E探索准星指向的物件。Esc释放鼠标，暂停菜单可暂歇旅程。触屏：左侧方向按钮行走，滑动场景环顾。下方探索点可引导你步行靠近物件。</small></div>
               <p>你的旅程已走过 {completed} 道门。进度会保存在当前浏览器。</p>
               <button
                 className="temple-button temple-primary"

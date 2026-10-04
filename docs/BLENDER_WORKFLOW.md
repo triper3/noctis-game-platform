@@ -41,6 +41,22 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/blender/run-blender.ps
 
 后台生成不需要Blender窗口打开；正式网站只使用已发布的静态资源，不依赖本机Blender、Python、电脑开机或本地服务器。
 
+## 0.5.0 第一人称建筑源
+
+使用独立Cinematic入口，不覆盖0.4角色/遗物或旧石钥：
+
+```powershell
+npm run blender:cinematic:build
+npm run blender:cinematic:validate
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/blender/run-blender.ps1 -Mode CinematicOpen
+```
+
+也可双击 `打开第一人称神庙.cmd`。源文件 `assets/blender/temple-cinematic/temple-cinematic.blend` 打开在实际眼高庭院视图；模板collection保留但在证明场景中隐藏，可在Outliner启用编辑。制作脚本为 `build_temple_cinematic.py`，回导脚本为 `validate_temple_cinematic.py`。
+
+新GLB为 `public/models/temple-cinematic/environment-kit.glb`，7,123,360B / 98,864三角面 / 18独立模板 / 9共享材质，SHA256 `03723d58473e501bd4d6b1b390e10acaf48d4090b25e7bdb6f1c88878bfd4aec`。包含凹槽柱身、莨苕柱冠、独立滑动门扉、天象浮雕、拱券、分层藤蔓/蕨类和星仪；颜色1024²、法线/粗糙度512²为原创石材图片，GLB自包含。真实回导56项检查通过，坐标/占地/门叶/拱券/贴图和有限几何均检查；报告及眼高Cycles渲染位于忽略的 `output/blender/temple-cinematic/`。详见该源目录README与manifest。
+
+默认导出保留具体叶片、折叠中脊、藤枝与茎；移除每叶重复的毫米级管线以减少网页成本。极近景制作可显式加 `--fine-leaf-veins` 重建，该选项不是正式游戏默认。门框开口3.3m、独立门叶滑动±1.8m；柱脚占地1.1m、柱高7.5m。上方装饰与外景不改变地面导航，第一人称镜头眼高1.65m。重建会替换此生成器自己的具名产物，手工编辑先同步脚本再执行。
+
 ## 0.4.0 三维古庙源资产
 
 源码0.4.0将十关实际置入Three.js环境，建筑、角色、机关、遗物与背包均为Blender制作的GLB。54项自动检查、真实模型回导、浏览器十关通关与手机交互已通过；云端发布独立执行，准确版本记录见本地 `PROJECT_STATUS.md`。玩法见 [三维古庙](TEMPLE_3D.md)。
@@ -86,3 +102,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/blender/run-blender.ps
 - 稳定物品 ID 与存档含义保持一致；改模型外观不改变游戏 ID。
 - 本地生成器仅作为制作工具。源文件和脚本随 GitHub 保存，静态成品随 Sites 发布，浏览器不调用本机软件。
 - Build会重新生成石钥成品，WorldBuild会重新生成三维古庙的具名源/成品；手工编辑后先把设计同步到生成脚本，再重建，避免覆盖手工成果。脚本关闭`.blend1`保存副本，源历史使用GitHub管理，不新增本地回退备份。
+
+第五/十关使用独立低窗台水廊变体，中央窗台0.85m，经实际几何射线与回导检查；玩家可在侧窗边观察外围流水。原高窗保持不变。

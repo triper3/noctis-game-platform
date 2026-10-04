@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -17,20 +16,33 @@ import { canStand, findGroundPath, moveOnGround } from './navigation';
 import type { GroundPoint, NavigationRoom } from './navigation';
 import { TempleVfx } from './vfx';
 import type { TempleEffectKind, VfxQuality } from './vfx';
+import { applyFirstPersonLook, cameraRelativeMovement, FIRST_PERSON_EYE_HEIGHT, FIRST_PERSON_FOV, FIRST_PERSON_REACH, firstPersonFocusScore, lookAtFirstPerson } from './first-person';
+import type { FirstPersonLook } from './first-person';
+import { getCinematicArchitecture, getCinematicGateCollisions } from './cinematic-architecture';
+import { createCinematicEnvironment } from './cinematic-environment';
+import type { CinematicEnvironment } from './cinematic-environment';
+import { getCinematicConfig } from './cinematic-config';
+import { TempleOcclusionPass } from './temple-occlusion-pass';
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`;
 interface Options { paused: boolean; inputEnabled: boolean; quality: VfxQuality; reducedMotion: boolean; markers: boolean }
-interface Callbacks { onInteract(id: string): void; onFeedback(message: string): void; onNear(label: string): void; onProgress(message: string): void }
-interface Anchor { id: string; label: string; position: THREE.Vector3; group: THREE.Group; marker: THREE.Sprite; item?: string }
+interface Callbacks { onInteract(id: string): void; onFeedback(message: string): void; onNear(label: string): void; onProgress(message: string): void; onPointerLock(locked: boolean): void }
+interface Anchor { id: string; label: string; position: THREE.Vector3; focus: THREE.Vector3; group: THREE.Group; marker: THREE.Sprite; item?: string }
 const point = (p: readonly number[]) => new THREE.Vector3(p[0], p[1], p[2]);
 
 export class TempleRenderer {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(45, 1, 0.15, 110);
-  private controls: OrbitControls;
+  private camera = new THREE.PerspectiveCamera(FIRST_PERSON_FOV, 1, 0.06, 110);
+  private look: FirstPersonLook = { yaw: 0, pitch: 0 };
+  private drag: { id: number; x: number; y: number; startX: number; startY: number; moved: boolean } | null = null;
+  private lastFocus = 0;
+  private interactionBusy = false;
+  private interactionUntil = 0;
   private composer: EffectComposer;
   private bloom: UnrealBloomPass;
+  private occlusion: TempleOcclusionPass;
+  private atmosphere?: CinematicEnvironment;
   private vfx: TempleVfx;
   private roomGroup = new THREE.Group();
   private staticGeometries: THREE.BufferGeometry[] = [];
@@ -43,7 +55,6 @@ export class TempleRenderer {
   private mixer?: THREE.AnimationMixer;
   private actions = new Map<string, THREE.AnimationAction>();
   private walking = false;
-  private followCamera = true;
   private anchors = new Map<string, Anchor>();
   private spatial?: TempleSpatialLevel;
   private level?: TempleLevel;
@@ -63,37 +74,33 @@ export class TempleRenderer {
   private doorLeaves: THREE.Object3D[] = [];
   private environment: THREE.WebGLRenderTarget;
   private raycaster = new THREE.Raycaster();
-  private pointer = new THREE.Vector2();
-  private floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  private centerPointer = new THREE.Vector2(0, 0);
   private statsTime = 0;
   private frameSamples: number[] = [];
+  private needsRender = true;
 
   constructor(private host: HTMLDivElement, private callbacks: Callbacks) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.18;
+    this.renderer.toneMappingExposure = 0.93;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.info.autoReset = false;
     host.append(this.renderer.domElement);
-    this.camera.position.set(10.5, 13.5, 17);
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.target.set(0, 1.1, -0.4);
-    this.controls.enableDamping = true;
-    this.controls.enablePan = false;
-    this.controls.minDistance = 7;
-    this.controls.maxDistance = 28;
-    this.controls.minPolarAngle = 0.3;
-    this.controls.maxPolarAngle = Math.PI / 2.6;
-    this.controls.mouseButtons = { LEFT: -1 as THREE.MOUSE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
-    this.controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
+    this.camera.rotation.order = 'YXZ';
+    this.camera.position.set(0, FIRST_PERSON_EYE_HEIGHT, 6.8);
+    this.avatar.visible = false;
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.occlusion = new TempleOcclusionPass(this.scene,this.camera);
+    this.occlusion.enabled = false;
+    this.composer.addPass(this.occlusion);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.6, 0.4, 1.12);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
     this.vfx = new TempleVfx(this.scene, { quality: 'medium', reducedMotion: false });
+    this.vfx.group.userData.visualOnly = true;
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     const roomEnvironment = new RoomEnvironment();
     this.environment = pmrem.fromScene(roomEnvironment);
@@ -108,13 +115,13 @@ export class TempleRenderer {
 
   async initialize() {
     const loader = new GLTFLoader();
-    for (const [i, file] of ['environment-kit.glb', 'relic-kit.glb', 'traveler.glb'].entries()) {
-      this.callbacks.onProgress(`构筑殿堂与旅人 · ${i + 1} / 3`);
-      const gltf = await loader.loadAsync(asset(`models/temple3d/${file}`));
+    for (const [i, file] of ['temple3d/environment-kit.glb', 'temple3d/relic-kit.glb', 'temple3d/traveler.glb', 'temple-cinematic/environment-kit.glb'].entries()) {
+      this.callbacks.onProgress(`构筑神庙、遗物与星空 · ${i + 1} / 4`);
+      const gltf = await loader.loadAsync(asset(`models/${file}`));
       if (this.disposed) { this.disposeAsset(gltf.scene); return; }
       this.templates.push(gltf);
       for (const child of gltf.scene.children) this.assets.set(child.name, child);
-      if (file === 'traveler.glb') {
+      if (file === 'temple3d/traveler.glb') {
         const hero = cloneSkeleton(gltf.scene);
         this.avatar.add(hero);
         hero.traverse(o => { if (o instanceof THREE.Mesh) { o.castShadow = true; o.receiveShadow = true; } });
@@ -126,54 +133,81 @@ export class TempleRenderer {
   }
 
   setOptions(next: Options) {
+    this.needsRender = true;
     const qualityChanged = this.options.quality !== next.quality;
     this.options = { ...next };
-    this.controls.enabled = next.inputEnabled && !next.paused;
     this.vfx.setOptions({ quality: next.quality, reducedMotion: next.reducedMotion });
     this.vfx.setPaused(next.paused);
-    if (!next.inputEnabled || next.paused) { this.keys.clear(); this.stick = { x: 0, z: 0 }; this.path = []; this.pending = ''; }
+    this.atmosphere?.setOptions(next.quality,next.reducedMotion);
+    this.atmosphere?.setPaused(next.paused);
+    this.occlusion.enabled = next.quality === 'high';
+    if (!next.inputEnabled || next.paused) { this.clearInput(); this.releasePointerLook(); this.setNear(''); }
+    else this.interactionBusy = false;
     for (const a of this.anchors.values()) a.marker.visible = next.markers;
     if (qualityChanged) this.resize();
     this.renderer.shadowMap.enabled = next.quality !== 'low';
-    this.bloom.strength = next.reducedMotion ? 0.32 : next.quality === 'high' ? 0.72 : 0.48;
+    this.bloom.strength = next.reducedMotion ? 0.28 : next.quality === 'high' ? 0.55 : 0.38;
   }
 
   setLevel(level: TempleLevel, state: TempleRoomState) {
     if (this.disposed) return;
+    this.needsRender = true;
     this.state = state;
     if (this.level?.id === level.id) { this.updateState(); return; }
     this.level = level; this.spatial = getTempleSpatialLevel(level.id);
     this.nav = { width: this.spatial.size.width, depth: this.spatial.size.depth, obstacles: this.spatial.collisions };
     this.clearRoom();
     const data = this.spatial, p = data.palette;
+    const cinematic = getCinematicConfig(data);
     this.scene.background = new THREE.Color(p.fog);
-    this.scene.fog = new THREE.FogExp2(p.fog, level.id < 3 ? 0.013 : 0.024);
-    this.roomGroup.add(new THREE.HemisphereLight(data.ambient.color, p.floor, data.ambient.intensity * 0.72));
-    const sun = new THREE.DirectionalLight(level.id < 3 ? '#f1d6a0' : '#c5d8ff', level.id < 3 ? 1.8 : 1.35);
-    sun.position.set(-5, 12, 5); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
-    Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 11, bottom: -11, near: 1, far: 35 });
-    sun.shadow.normalBias = 0.035; this.roomGroup.add(sun);
+    this.scene.fog = new THREE.FogExp2(level.id===1?'#bac6bc':p.fog, level.id < 3 ? 0.008 : 0.014);
+    this.scene.environmentIntensity = level.id === 1 ? 0.52 : level.id===10 ? 0.58 : 0.38;
+    this.roomGroup.add(new THREE.HemisphereLight(cinematic.theme.illumination,level.id===1?'#5c6550':'#292c3b',level.id===1?0.95:level.id===10?0.8:0.56));
+    const sun = new THREE.DirectionalLight(cinematic.theme.illumination,level.id===1?2.15:level.id===2?1.65:level.id===9?1.85:level.id===10?1.75:1.15);
+    sun.position.set(level.id<=2?-7:-1,13,level.id<=2?-6:-10); sun.target.position.set(0,0,-2); sun.castShadow = true; sun.shadow.mapSize.set(2048,2048);
+    Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 13, bottom: -13, near: 1, far: 40 });
+    sun.shadow.normalBias = 0.018; sun.shadow.bias=-0.00015; this.roomGroup.add(sun,sun.target);
     const staticGroup = new THREE.Group();
     const add = (name: string, position: number[], scale: number[] = [1,1,1], rotation = 0) => {
       const object = this.template(name); object.position.copy(point(position)); object.scale.set(scale[0],scale[1],scale[2]); object.rotation.y = rotation; staticGroup.add(object); return object;
     };
-    for (let x = -data.size.width / 2 + 1; x < data.size.width / 2; x += 2) for (let z = -data.size.depth / 2 + 1; z < data.size.depth / 2; z += 2) add('floor_tile', [x,0,z]);
-    for (let x = -7; x <= 7; x += 2) { if (Math.abs(x) > 2) add('wall',[x,0,-data.size.depth/2], [1,1.15,1]); }
-    // An open foreground keeps the character readable; arches frame the deeper rooms.
-    for (const x of [-6.7,6.7]) for (const z of [-4.75,4.25]) add('column',[x,0,z],[1, level.id >= 7 ? 1.35 : 1.05,1]);
-    add('arch',data.exit,[1.15,1.12,1]);
+    for(const placed of getCinematicArchitecture(data)) add(placed.name,placed.position,placed.scale,placed.rotation);
+    if(level.id!==1) {
+      // Solid roof surrounds a real 4.8m aperture, matching the authored shaft.
+      const roofY=cinematic.roofSource.position[1];
+      for(const side of [-1,1]) {
+        const panel=add('cinematic_floor',[side*5.3,roofY,0],[2.9,1,data.size.depth/2+0.2]);panel.rotation.x=Math.PI;
+      }
+      const frontDepth=data.size.depth/2-0.4,backDepth=data.size.depth/2-4.4;
+      const front=add('cinematic_floor',[0,roofY,(data.size.depth/2+0.4)/2],[2.4,1,frontDepth/2]);front.rotation.x=Math.PI;
+      const back=add('cinematic_floor',[0,roofY,(-data.size.depth/2-4.4)/2],[2.4,1,backDepth/2]);back.rotation.x=Math.PI;
+    }
     for (const d of data.decorations) {
       const names = { pillar:'column', root:'root', crystal:'crystal', mirror:'mirror', water:'water_basin', bookshelf:'bookshelf', brazier:'brazier', obelisk:'obelisk', orbit:'portal_ring', fracture:'crystal' };
       add(names[d.kind],d.position,d.scale,d.rotation);
     }
-    if (data.theme === 'moss') add('root',[-7,0,1],[1.3,1,1.6]);
+    if (data.theme === 'moss') for(const x of [-7.6,7.6]) add('ivy_cluster',[x,2.0,1],[1.2,1.5,0.8],x<0?Math.PI/2:-Math.PI/2);
     if (data.theme === 'mural') for (const x of [-5,5]) add('rune_stone',[x,0,-7],[1.3,2.6,0.6]);
-    if (data.theme === 'observatory' || data.theme === 'heart') add('portal_ring',[0,4,-7],[2.3,2.3,2.3]);
+    if (data.theme === 'observatory' || data.theme === 'heart') add('cinematic_astrolabe',[0,7.8,-2],[1.1,1.1,1.1]);
     if (data.theme === 'ritual') for (const x of [-4,4]) add('statue',[x,0,-6],[1,1.4,1]);
     this.bakeStatic(staticGroup);
-    const door = this.template('door'); door.position.copy(point(data.exit)); this.roomGroup.add(door);
+    if(level.id===1 || level.id===9) {
+      // Distant ruined arcades give the open windows a real three-dimensional
+      // vista. They are outside the walk bounds and do not cast indoor shadows.
+      const ruins=new THREE.Group();
+      const far=(name:string,pos:number[],scale:number[]=[1,1,1],yaw=0)=>{const object=this.template(name);object.position.copy(point(pos));object.scale.set(...scale as [number,number,number]);object.rotation.y=yaw;ruins.add(object);};
+      for(const side of [-1,1]){
+        far('cinematic_rubble',[side*21,-3,-3],[12,9,12]);
+        for(const z of [-7,6])far('cinematic_column',[side*15,0,z],[0.85,0.95,0.85]);
+        far('cinematic_arch',[side*15,1.9,-0.5],[1.625,0.9,1],side*Math.PI/2);
+        if(level.id===1)for(const z of [-7,6])far('ivy_cluster',[side*15,3.2,z],[0.8,0.9,0.8],side*Math.PI/2);
+      }
+      if(level.id===9)far('statue',[0,0,-22],[6,6,6]);
+      this.bakeStatic(ruins,false);
+    }
+    const door = new THREE.Group(); door.position.copy(point(data.exit)); this.roomGroup.add(door);
     this.doorLeaves = [];
-    door.traverse(o => { if (o.name === 'door_left' || o.name === 'door_right') { o.userData.closedX = o.position.x; this.doorLeaves.push(o); } });
+    for(const side of ['left','right']){const leaf=this.template(`cinematic_door_${side}`);leaf.name=`door_${side}`;leaf.userData.closedX=0;door.add(leaf);this.doorLeaves.push(leaf);}
     this.anchor('@exit', '封印之门', point(data.exit), door);
     const deviceNames = { key:'altar', sequence:'rune_stone', dials: level.id === 3 ? 'mirror' : level.id === 5 ? 'water_basin' : 'star_dial', selection:'balance', toggle:'lantern', arrangement:'altar' };
     const device = this.template(deviceNames[level.mechanism.kind]); device.position.copy(point(data.mechanism)); this.roomGroup.add(device);
@@ -203,8 +237,9 @@ export class TempleRenderer {
       const light = new THREE.PointLight(source.color,source.intensity,source.range,2); emitter.add(light); this.roomGroup.add(emitter); torches.push(point(source.position));
     }
     this.vfx.setAmbient({ color:p.accent,stage:level.id,door:{x:data.exit[0],y:2.3,z:data.exit[2]},torches });
+    this.atmosphere=createCinematicEnvironment(this.scene,this.roomGroup,this.camera,level,data,this.assets);
+    this.atmosphere.setOptions(this.options.quality,this.options.reducedMotion);this.atmosphere.setPaused(this.options.paused);
     this.resetPlayer(); this.updateState();
-    this.setCameraFollow(this.followCamera);
     this.callbacks.onFeedback(level.story);
   }
 
@@ -216,19 +251,19 @@ export class TempleRenderer {
       o.castShadow = true; o.receiveShadow = true;
       if(this.spatial && !Array.isArray(o.material) && o.material instanceof THREE.MeshStandardMaterial && ['MIT Material Maker weathered temple wall','Stone','DarkStone'].includes(o.material.name)){
         const role=name==='floor_tile'?'floor':name==='wall'?'wall':'stone';const key=`${o.material.uuid}-${role}`;let m=this.roomMaterials.get(key);
-        if(!m){m=o.material.clone();const tint=new THREE.Color(this.spatial.palette[role]).lerp(new THREE.Color('#c1c7b7'),role==='stone'?0.45:0.28);m.color.multiply(tint);this.roomMaterials.set(key,m);}o.material=m;
+        if(!m){m=o.material.clone();const tint=new THREE.Color('#dbd7c9').lerp(new THREE.Color(this.spatial.palette[role]),0.12);m.color.multiply(tint);this.roomMaterials.set(key,m);}o.material=m;
       }
     } });
     return root;
   }
 
-  private bakeStatic(source: THREE.Group) {
+  private bakeStatic(source: THREE.Group,castShadow=true) {
     source.updateMatrixWorld(true);
     const buckets = new Map<THREE.Material,THREE.BufferGeometry[]>();
     source.traverse(o => {
       if (!(o instanceof THREE.Mesh) || Array.isArray(o.material)) return;
       let geometry = o.geometry.clone().applyMatrix4(o.matrixWorld);
-      if (geometry.index) { const expanded = geometry.toNonIndexed(); geometry.dispose(); geometry = expanded; }
+      if(!geometry.index){const indices=new Uint32Array(geometry.attributes.position.count);for(let i=0;i<indices.length;i++)indices[i]=i;geometry.setIndex(new THREE.BufferAttribute(indices,1));}
       for (const key of Object.keys(geometry.attributes)) if (!['position','normal','uv'].includes(key)) geometry.deleteAttribute(key);
       if (!geometry.attributes.normal) geometry.computeVertexNormals();
       if (!geometry.attributes.uv) geometry.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count * 2),2));
@@ -236,7 +271,7 @@ export class TempleRenderer {
     });
     for (const [material,list] of buckets) {
       const combined = mergeGeometries(list,false); list.forEach(g=>g.dispose());
-      if (combined) { const mesh = new THREE.Mesh(combined,material); mesh.castShadow = true; mesh.receiveShadow = true; this.roomGroup.add(mesh); this.staticGeometries.push(combined); }
+      if (combined) { const mesh = new THREE.Mesh(combined,material); mesh.castShadow = castShadow; mesh.receiveShadow = castShadow; this.roomGroup.add(mesh); this.staticGeometries.push(combined); }
     }
   }
 
@@ -247,14 +282,18 @@ export class TempleRenderer {
     ctx.fillStyle = 'rgba(8,17,24,.88)'; ctx.beginPath(); ctx.roundRect(8,12,368,72,20); ctx.fill();
     ctx.strokeStyle = '#d3dfad'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#f4f2d7'; ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label,192,48);
     const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
-    const material = new THREE.SpriteMaterial({map:texture,depthTest:false,transparent:true}); this.labelMaterials.push(material);
-    const marker = new THREE.Sprite(material); marker.position.copy(position).add(new THREE.Vector3(0,id==='@exit'?4.1:id==='@mechanism'?2.1:2.2,0)); marker.scale.set(2.8,0.7,1); marker.renderOrder = 20; marker.visible = this.options.markers;
-    this.roomGroup.add(marker); this.anchors.set(id,{id,label,position,group,marker,item});
+    group.updateWorldMatrix(true, true);
+    const focus = new THREE.Box3().setFromObject(group).getCenter(new THREE.Vector3());
+    focus.y = THREE.MathUtils.clamp(focus.y, 0.55, 2.05);
+    const material = new THREE.SpriteMaterial({map:texture,depthTest:true,depthWrite:false,transparent:true}); this.labelMaterials.push(material);
+    const marker = new THREE.Sprite(material); marker.position.copy(focus).add(new THREE.Vector3(0,0.5,0)); marker.scale.set(1.4,0.35,1); marker.renderOrder = 20; marker.visible = false;
+    this.roomGroup.add(marker); this.anchors.set(id,{id,label,position,focus,group,marker,item});
   }
 
   private updateState() {
     if (!this.state || !this.level || !this.spatial) return;
     const state = this.state, p = this.spatial.palette;
+    this.nav.obstacles=[...this.spatial.collisions,...getCinematicGateCollisions(this.spatial,state.cleared)];
     for (const a of this.anchors.values()) {
       if (a.item) {
         const collected = state.collected.includes(a.item);
@@ -282,24 +321,99 @@ export class TempleRenderer {
 
   resetPlayer() {
     if (!this.spatial) return;
-    this.avatar.position.copy(point(this.spatial.spawn)); this.avatar.rotation.y = Math.PI; this.path = []; this.pending = ''; this.keys.clear();
+    this.releasePointerLook(); this.clearInput(); this.setNear(''); this.interactionBusy = false;
+    this.avatar.position.copy(point(this.spatial.spawn)); this.avatar.rotation.y = Math.PI;
+    this.look = { yaw: 0, pitch: 0 };
+    this.updateFirstPersonCamera(); this.lastFocus = 0;
   }
-  setCameraFollow(follow:boolean){this.followCamera=follow;if(follow){this.controls.target.copy(this.avatar.position).add(new THREE.Vector3(0,1.1,-0.65));this.camera.position.copy(this.avatar.position).add(new THREE.Vector3(6.2,7.3,9.2));}else{this.camera.position.set(10.5,13.5,17);this.controls.target.set(0,1,-0.5);}this.controls.update();}
-  setStick(x:number,z:number) { if (this.options.inputEnabled) { this.stick={x,z}; this.path=[]; this.pending=''; } }
+  setStick(x:number,z:number) { if (this.options.inputEnabled && !this.options.paused && !this.interactionBusy) { this.stick={x,z}; this.path=[]; this.pending=''; } }
+  async requestPointerLook() {
+    if (this.disposed || !this.options.inputEnabled || this.options.paused || this.interactionBusy) return;
+    const canvas = this.renderer.domElement;
+    this.host.focus({preventScroll:true});
+    if (!canvas.requestPointerLock) { this.callbacks.onFeedback('当前浏览器不支持鼠标锁定；按住画面拖动也能环顾神庙。'); return; }
+    try {
+      await canvas.requestPointerLock();
+      if (this.disposed || !this.options.inputEnabled || this.options.paused) this.releasePointerLook();
+    } catch { if(!this.disposed)this.callbacks.onFeedback('鼠标锁定未开启；按住画面拖动环顾，或再次点击“自由环顾”。'); }
+  }
+  releasePointerLook() { if(document.pointerLockElement===this.renderer.domElement) document.exitPointerLock(); }
+  getPointerLocked() { return document.pointerLockElement===this.renderer.domElement; }
+  private clearInput() { this.keys.clear(); this.stick={x:0,z:0}; this.path=[]; this.pending=''; this.drag=null; }
+  private setNear(id: string) { if(id!==this.near){this.near=id;this.callbacks.onNear(this.anchors.get(id)?.label??'');} }
+  private openInteraction(id: string) {
+    if (!this.options.inputEnabled || this.options.paused || this.interactionBusy || document.hidden) return;
+    this.interactionBusy = true; this.interactionUntil=performance.now()+200; this.clearInput(); this.releasePointerLook(); this.setNear('');
+    this.callbacks.onInteract(id);
+  }
+  private updateFirstPersonCamera() {
+    this.camera.position.set(this.avatar.position.x,FIRST_PERSON_EYE_HEIGHT,this.avatar.position.z);
+    this.camera.rotation.set(this.look.pitch,this.look.yaw,0,'YXZ');
+    this.camera.updateMatrixWorld(true);
+  }
+  private faceAnchor(anchor: Anchor, dt?: number) {
+    const target=lookAtFirstPerson(this.camera.position,anchor.focus);
+    if(dt!==undefined){const t=1-Math.exp(-dt*7);this.look.yaw+=Math.atan2(Math.sin(target.yaw-this.look.yaw),Math.cos(target.yaw-this.look.yaw))*t;this.look.pitch=THREE.MathUtils.lerp(this.look.pitch,target.pitch,t);}
+    else this.look=target;
+    this.updateFirstPersonCamera();
+  }
   goTo(id:string) {
-    if (this.disposed || !this.options.inputEnabled || this.options.paused) return;
+    if (this.disposed || !this.options.inputEnabled || this.options.paused || this.interactionBusy) return;
     const anchor = this.anchors.get(id); if (!anchor) return;
+    this.releasePointerLook(); this.clearInput(); this.host.focus({preventScroll:true});
+    this.faceAnchor(anchor);
+    this.roomGroup.updateMatrixWorld(true);
     const distance = Math.hypot(this.avatar.position.x-anchor.position.x,this.avatar.position.z-anchor.position.z);
-    if (distance < 2.2) { this.callbacks.onInteract(id); return; }
-    const target = { x:anchor.position.x,z:anchor.position.z + (id==='@exit'?1.7:1.25) };
-    this.path = findGroundPath(this.nav,this.avatar.position,target); this.pending = this.path.length?id:'';
+    if (distance < 2.2 && this.hasLineOfSight(anchor)) { this.openInteraction(id); return; }
+    let best:GroundPoint[]=[];let cost=Infinity;
+    // Select an actual walkable endpoint with a clear view of the prop. A single
+    // front approach can be hidden behind a pillar, especially at eye height.
+    for(const radius of [1.3,2.0])for(const angle of [0,Math.PI/2,-Math.PI/2,Math.PI,Math.PI/4,-Math.PI/4,Math.PI*3/4,-Math.PI*3/4]){
+      const target={x:anchor.position.x+Math.sin(angle)*radius,z:anchor.position.z+Math.cos(angle)*radius};
+      if(!canStand(this.nav,target))continue;
+      const route=findGroundPath(this.nav,this.avatar.position,target),end=route.at(-1);
+      if(!end||Math.hypot(end.x-anchor.position.x,end.z-anchor.position.z)>2.12||!this.hasLineOfSight(anchor,new THREE.Vector3(end.x,FIRST_PERSON_EYE_HEIGHT,end.z)))continue;
+      const score=route.length+(radius>1.3?7:0);
+      if(score<cost){best=route;cost=score;}
+    }
+    this.path=best; this.pending = this.path.length?id:'';
     this.callbacks.onFeedback(this.path.length?`正在靠近${anchor.label}…`:'这条路被石柱挡住了，换一个方向靠近。');
   }
   emit(kind:TempleEffectKind,id='@mechanism') {
     const origin = this.anchors.get(id)?.position.clone().add(new THREE.Vector3(0,0.9,0)) ?? this.avatar.position.clone().add(new THREE.Vector3(0,1,0));
     this.vfx.emit(kind,origin,this.avatar.position.clone().add(new THREE.Vector3(0,1.2,0)));
   }
-  interactNearby() { if (this.near && this.options.inputEnabled) this.callbacks.onInteract(this.near); }
+  interactNearby() {
+    if (!this.options.inputEnabled || this.options.paused || this.interactionBusy) return;
+    this.updateFirstPersonCamera(); this.refreshFocus();
+    if (this.near) this.openInteraction(this.near);
+  }
+
+  private visibleMesh(object: THREE.Object3D) {
+    if(!(object instanceof THREE.Mesh)) return false;
+    for(let parent:THREE.Object3D|null=object;parent;parent=parent.parent)if(!parent.visible||parent.userData.visualOnly)return false;
+    return (Array.isArray(object.material)?object.material:[object.material]).some(m=>m.visible && (!m.transparent||m.opacity>0.12));
+  }
+  private hasLineOfSight(anchor: Anchor, from=this.camera.position) {
+    const direction=anchor.focus.clone().sub(from),distance=direction.length();
+    this.raycaster.set(from,direction.normalize());this.raycaster.near=0.05;this.raycaster.far=distance+0.1;
+    const hit=this.raycaster.intersectObject(this.roomGroup,true).find(h=>this.visibleMesh(h.object));
+    return !hit || hit.object.userData.interaction===anchor.id || hit.distance>=distance-0.12;
+  }
+  private refreshFocus() {
+    if(!this.options.inputEnabled||this.options.paused||this.interactionBusy){this.setNear('');return;}
+    this.roomGroup.updateMatrixWorld(true);
+    this.raycaster.setFromCamera(this.centerPointer,this.camera);this.raycaster.near=0.05;this.raycaster.far=FIRST_PERSON_REACH+0.8;
+    const hit=this.raycaster.intersectObject(this.roomGroup,true).find(h=>this.visibleMesh(h.object));
+    const direct=hit?this.anchors.get(hit.object.userData.interaction):undefined;
+    if(direct && Math.hypot(direct.position.x-this.avatar.position.x,direct.position.z-this.avatar.position.z)<=FIRST_PERSON_REACH){this.setNear(direct.id);return;}
+    let near='',best=-Infinity;
+    for(const anchor of this.anchors.values()){
+      const score=firstPersonFocusScore(this.camera.position,anchor.focus,this.look,false);
+      if(score!==null&&score>best&&this.hasLineOfSight(anchor)){near=anchor.id;best=score;}
+    }
+    this.setNear(near);
+  }
 
   private layoutMarkers() {
     this.camera.updateMatrixWorld();
@@ -313,75 +427,103 @@ export class TempleRenderer {
       const marker=anchor.marker,p=marker.position.clone().project(this.camera),distance=marker.position.distanceTo(this.camera.position);
       const x=(p.x+1)*this.host.clientWidth/2,y=(1-p.y)*this.host.clientHeight/2,w=marker.scale.x*focal/distance,h=marker.scale.y*focal/distance;
       const rect={left:x-w/2-5,right:x+w/2+5,top:y-h/2-4,bottom:y+h/2+4};
-      const visible=this.options.markers&&p.z>-1&&p.z<1&&rect.right>0&&rect.left<this.host.clientWidth&&rect.bottom>0&&rect.top<this.host.clientHeight&&!occupied.some(r=>rect.left<r.right&&rect.right>r.left&&rect.top<r.bottom&&rect.bottom>r.top);
+      const visible=this.options.markers&&distance<4.8&&this.hasLineOfSight(anchor)&&p.z>-1&&p.z<1&&rect.right>0&&rect.left<this.host.clientWidth&&rect.bottom>0&&rect.top<this.host.clientHeight&&!occupied.some(r=>rect.left<r.right&&rect.right>r.left&&rect.top<r.bottom&&rect.bottom>r.top);
       marker.visible=visible;if(visible)occupied.push(rect);
     }
   }
 
   private frame(now:number) {
     if (this.disposed) return;
+    if(this.interactionBusy&&now>this.interactionUntil&&this.options.inputEnabled&&!document.querySelector('dialog[open]'))this.interactionBusy=false;
     const realDt = this.last?(now-this.last)/1000:0; const dt=Math.min(realDt,0.05); this.last = now;
     if (document.hidden) return;
+    if(this.options.paused&&!this.needsRender)return;
     if (!this.options.paused) {
       this.time+=dt;
       const beforeX=this.avatar.position.x,beforeZ=this.avatar.position.z;
-      if (this.options.inputEnabled) {
-        let dx=(this.keys.has('d')||this.keys.has('arrowright')?1:0)-(this.keys.has('a')||this.keys.has('arrowleft')?1:0)+this.stick.x;
-        let dz=(this.keys.has('s')||this.keys.has('arrowdown')?1:0)-(this.keys.has('w')||this.keys.has('arrowup')?1:0)+this.stick.z;
+      if (this.options.inputEnabled && !this.interactionBusy) {
+        const dx=(this.keys.has('d')||this.keys.has('arrowright')?1:0)-(this.keys.has('a')||this.keys.has('arrowleft')?1:0)+this.stick.x;
+        const dz=(this.keys.has('s')||this.keys.has('arrowdown')?1:0)-(this.keys.has('w')||this.keys.has('arrowup')?1:0)+this.stick.z;
         if (dx||dz) {
-          this.path=[];this.pending=''; const length=Math.hypot(dx,dz); dx/=length;dz/=length;
-          const yaw=this.controls.getAzimuthalAngle(); const worldX=dx*Math.cos(yaw)+dz*Math.sin(yaw),worldZ=-dx*Math.sin(yaw)+dz*Math.cos(yaw);
-          const next=moveOnGround(this.nav,this.avatar.position,worldX*dt*3.5,worldZ*dt*3.5);this.avatar.position.set(next.x,0,next.z);
+          this.path=[];this.pending='';
+          const movement=cameraRelativeMovement(dx,dz,this.look.yaw);
+          const next=moveOnGround(this.nav,this.avatar.position,movement.x*dt*3.2,movement.z*dt*3.2);this.avatar.position.set(next.x,0,next.z);
         } else if(this.path.length) {
           const waypoint=this.path[0]; const distance=Math.hypot(waypoint.x-beforeX,waypoint.z-beforeZ);
           if(distance<0.08)this.path.shift();else { const step=Math.min(distance,dt*4.4); const next=moveOnGround(this.nav,this.avatar.position,(waypoint.x-beforeX)/distance*step,(waypoint.z-beforeZ)/distance*step); this.avatar.position.set(next.x,0,next.z); }
-          if(this.pending) { const a=this.anchors.get(this.pending)!; const distanceToObject=Math.hypot(this.avatar.position.x-a.position.x,this.avatar.position.z-a.position.z);if(distanceToObject<2.0 || !this.path.length) { const id=this.pending;this.pending='';this.path=[];if(distanceToObject<2.2)this.callbacks.onInteract(id);else this.callbacks.onFeedback('还未到达物件附近，请绕过装置继续靠近。'); } }
+          this.updateFirstPersonCamera();
+          if(this.pending) { const a=this.anchors.get(this.pending)!;this.faceAnchor(a,dt); const distanceToObject=Math.hypot(this.avatar.position.x-a.position.x,this.avatar.position.z-a.position.z);if(!this.path.length) { const id=this.pending;this.pending='';if(distanceToObject<2.2&&this.hasLineOfSight(a)){this.faceAnchor(a);this.openInteraction(id);}else this.callbacks.onFeedback('还未到达物件附近，请绕过装置继续靠近。'); } }
         }
       }
       const speed=Math.hypot(this.avatar.position.x-beforeX,this.avatar.position.z-beforeZ);
       if(speed>0.0001){const desired=Math.atan2(this.avatar.position.x-beforeX,this.avatar.position.z-beforeZ);this.avatar.rotation.y+=Math.atan2(Math.sin(desired-this.avatar.rotation.y),Math.cos(desired-this.avatar.rotation.y))*Math.min(1,dt*10);}
       const walking=speed>0.0001;
       if(walking!==this.walking) { const next=this.actions.get(walking?'walk':'idle'),old=this.actions.get(this.walking?'walk':'idle');next?.reset().play(); if(next&&old)old.crossFadeTo(next,0.2,false);this.walking=walking; }
-      this.mixer?.update(dt); this.vfx.update(dt,this.time);
+      this.mixer?.update(dt); this.vfx.update(dt,this.time); this.atmosphere?.update(dt);
       for(const token of this.mechanismTokens)token.rotation.y=THREE.MathUtils.damp(token.rotation.y,Number(token.userData.turn)||0,5,dt);
       const doorProgress=this.state?.cleared?1:0;
-      for(const leaf of this.doorLeaves)leaf.position.x=THREE.MathUtils.damp(leaf.position.x,Number(leaf.userData.closedX)+(leaf.name==='door_left'?-1.6:1.6)*doorProgress,4,dt);
-      let near=''; let best=2.5;
-      for(const anchor of this.anchors.values()) { const distance=this.avatar.position.distanceTo(anchor.position);if(distance<best){near=anchor.id;best=distance;} }
-      if(near!==this.near){this.near=near;this.callbacks.onNear(this.anchors.get(near)?.label??'');}
+      for(const leaf of this.doorLeaves)leaf.position.x=THREE.MathUtils.damp(leaf.position.x,Number(leaf.userData.closedX)+(leaf.name==='door_left'?-1.8:1.8)*doorProgress,4,dt);
     }
     if(!this.options.paused){
-      if(this.followCamera&&this.level){const dx=(this.avatar.position.x-this.controls.target.x)*Math.min(1,dt*6),dz=(this.avatar.position.z-0.65-this.controls.target.z)*Math.min(1,dt*6);this.controls.target.x+=dx;this.controls.target.z+=dz;this.camera.position.x+=dx;this.camera.position.z+=dz;}
-      this.controls.update();
-      this.layoutMarkers();
+      this.updateFirstPersonCamera();
+      // Mesh occlusion checks run at 10 Hz; input actions always recheck immediately.
+      if(now-this.lastFocus>100){this.lastFocus=now;this.refreshFocus();this.layoutMarkers();}
     }
     this.renderer.info.reset();
     if(this.options.quality==='low')this.renderer.render(this.scene,this.camera);else this.composer.render();
+    this.needsRender=false;
     this.host.dataset.playerX=this.avatar.position.x.toFixed(2);this.host.dataset.playerZ=this.avatar.position.z.toFixed(2);
+    this.host.dataset.cameraY=this.camera.position.y.toFixed(2);this.host.dataset.cameraYaw=this.look.yaw.toFixed(3);this.host.dataset.cameraPitch=this.look.pitch.toFixed(3);this.host.dataset.view='first-person';this.host.dataset.focused=this.near;this.host.dataset.pointerLocked=String(this.getPointerLocked());
     if(realDt)this.frameSamples.push(realDt*1000);
     if(now-this.statsTime>1500){this.statsTime=now;this.host.dataset.drawCalls=String(this.renderer.info.render.calls);this.host.dataset.triangles=String(this.renderer.info.render.triangles);this.host.dataset.frameMs=(this.frameSamples.reduce((a,b)=>a+b,0)/Math.max(1,this.frameSamples.length)).toFixed(1);this.frameSamples=[];}
   }
 
   private bindInput() {
     const listen=(target:EventTarget,name:string,fn:EventListener)=>{target.addEventListener(name,fn);this.disposers.push(()=>target.removeEventListener(name,fn));};
-    listen(window,'keydown',(event)=>{ const e=event as KeyboardEvent;if(!this.options.inputEnabled||this.options.paused||e.altKey||e.ctrlKey||e.metaKey)return;if(e.target instanceof HTMLElement&&e.target.matches('input,textarea,select,button'))return;const key=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','e'].includes(key)){e.preventDefault();if(key==='e'&&!e.repeat)this.interactNearby();else this.keys.add(key);} });
+    const enabled=()=>this.options.inputEnabled&&!this.options.paused&&!this.interactionBusy&&!document.hidden&&!document.querySelector('dialog[open]');
+    listen(window,'keydown',(event)=>{ const e=event as KeyboardEvent;if(!enabled()||e.altKey||e.ctrlKey||e.metaKey)return;if(e.target instanceof HTMLElement&&e.target.matches('input,textarea,select,button,a,[contenteditable=true]'))return;const key=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','e'].includes(key)){e.preventDefault();if(key==='e'&&!e.repeat)this.interactNearby();else this.keys.add(key);} });
     listen(window,'keyup',event=>this.keys.delete((event as KeyboardEvent).key.toLowerCase()));
-    listen(window,'blur',()=>{this.keys.clear();this.stick={x:0,z:0};});
-    listen(document,'visibilitychange',()=>{if(document.hidden){this.keys.clear();this.stick={x:0,z:0};}this.last=0;});
-    listen(this.host,'contextmenu',e=>e.preventDefault());
-    let start={x:0,y:0};
-    listen(this.renderer.domElement,'pointerdown',event=>{const e=event as PointerEvent;start={x:e.clientX,y:e.clientY};this.host.focus({preventScroll:true});});
-    listen(this.renderer.domElement,'pointerup',event=>{
-      const e=event as PointerEvent;if(!this.options.inputEnabled||this.options.paused||e.button!==0||Math.hypot(start.x-e.clientX,start.y-e.clientY)>9)return;
-      const bounds=this.renderer.domElement.getBoundingClientRect();this.pointer.set((e.clientX-bounds.left)/bounds.width*2-1,-(e.clientY-bounds.top)/bounds.height*2+1);this.raycaster.setFromCamera(this.pointer,this.camera);
-      const hits=this.raycaster.intersectObjects([...this.anchors.values()].map(a=>a.group),true);
-      const hit=hits.find(h=>h.object.visible&&h.object.userData.interaction);if(hit){this.goTo(hit.object.userData.interaction);return;}
-      const ground=new THREE.Vector3();if(this.raycaster.ray.intersectPlane(this.floorPlane,ground)&&canStand(this.nav,ground)){this.path=findGroundPath(this.nav,this.avatar.position,ground);this.pending='';}
+    listen(window,'blur',()=>{this.clearInput();this.releasePointerLook();});
+    listen(document,'visibilitychange',()=>{if(document.hidden){this.clearInput();this.releasePointerLook();}this.last=0;});
+    listen(document,'pointerlockchange',()=>{
+      const locked=this.getPointerLocked();
+      if(locked&&!enabled()){this.releasePointerLook();return;}
+      if(!locked){this.keys.clear();this.stick={x:0,z:0};this.drag=null;}
+      this.callbacks.onPointerLock(locked);
+      if(locked)this.host.focus({preventScroll:true});
     });
+    listen(document,'pointerlockerror',()=>{if(!this.disposed)this.callbacks.onFeedback('可以按住画面拖动环顾；浏览器允许后可再次开启自由环顾。');});
+    listen(document,'mousemove',event=>{
+      if(!enabled()||!this.getPointerLocked())return;
+      const e=event as MouseEvent;this.look=applyFirstPersonLook(this.look,e.movementX,e.movementY);this.lastFocus=0;
+    });
+    listen(this.host,'contextmenu',e=>e.preventDefault());
+    listen(this.renderer.domElement,'pointerdown',event=>{
+      const e=event as PointerEvent;if(!enabled()||e.button>2)return;
+      this.host.focus({preventScroll:true});
+      if(this.getPointerLocked()){if(e.button===0)this.interactNearby();return;}
+      this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};
+      this.renderer.domElement.setPointerCapture(e.pointerId);
+    });
+    listen(this.renderer.domElement,'pointermove',event=>{
+      const e=event as PointerEvent;if(!enabled()||this.getPointerLocked()||this.drag?.id!==e.pointerId)return;
+      const drag=this.drag,dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      drag.moved ||= Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>6;
+      drag.x=e.clientX;drag.y=e.clientY;
+      this.look=applyFirstPersonLook(this.look,dx,dy,e.pointerType==='touch'?0.004:0.003);this.path=[];this.pending='';this.lastFocus=0;
+    });
+    listen(this.renderer.domElement,'pointerup',event=>{
+      const e=event as PointerEvent,drag=this.drag;
+      if(drag?.id!==e.pointerId)return;
+      this.drag=null;
+      if(enabled()&&e.button===0&&!drag.moved)this.interactNearby();
+    });
+    listen(this.renderer.domElement,'pointercancel',()=>{this.drag=null;});
+    listen(this.renderer.domElement,'lostpointercapture',()=>{this.drag=null;});
     listen(this.renderer.domElement,'webglcontextlost',e=>{e.preventDefault();this.callbacks.onProgress('图形上下文已丢失。请刷新页面恢复三维场景，游戏进度已保存。');});
   }
-  private resize(){const w=Math.max(1,this.host.clientWidth),h=Math.max(1,this.host.clientHeight);const ratio=Math.min(window.devicePixelRatio,this.options.quality==='high'?1.65:this.options.quality==='medium'?1.25:1);this.renderer.setPixelRatio(ratio);this.renderer.setSize(w,h,false);this.composer.setPixelRatio(ratio);this.composer.setSize(w,h);this.vfx.setViewport(h,ratio);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();}
-  private clearRoom(){this.vfx.clear();this.path=[];this.pending='';this.near='';this.callbacks.onNear('');this.anchors.clear();for(const geometry of this.staticGeometries)geometry.dispose();this.staticGeometries=[];for(const material of this.labelMaterials){material.map?.dispose();material.dispose();}this.labelMaterials=[];this.roomGroup.traverse(o=>{if(o instanceof THREE.Mesh&&o.userData.ownedMaterial)(o.material as THREE.Material).dispose();if(o instanceof THREE.DirectionalLight||o instanceof THREE.SpotLight||o instanceof THREE.PointLight)o.shadow.dispose();});this.roomGroup.clear();for(const material of this.roomMaterials.values())material.dispose();this.roomMaterials.clear();this.mechanismTokens=[];}
+  private resize(){this.needsRender=true;const w=Math.max(1,this.host.clientWidth),h=Math.max(1,this.host.clientHeight);const ratio=Math.min(window.devicePixelRatio,this.options.quality==='high'?1.65:this.options.quality==='medium'?1.25:1);this.renderer.setPixelRatio(ratio);this.renderer.setSize(w,h,false);this.composer.setPixelRatio(ratio);this.composer.setSize(w,h);this.vfx.setViewport(h,ratio);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();}
+  private clearRoom(){this.atmosphere?.dispose();this.atmosphere=undefined;this.vfx.clear();this.path=[];this.pending='';this.near='';this.callbacks.onNear('');this.anchors.clear();for(const geometry of this.staticGeometries)geometry.dispose();this.staticGeometries=[];for(const material of this.labelMaterials){material.map?.dispose();material.dispose();}this.labelMaterials=[];this.roomGroup.traverse(o=>{if(o instanceof THREE.Mesh&&o.userData.ownedMaterial)(o.material as THREE.Material).dispose();if(o instanceof THREE.DirectionalLight||o instanceof THREE.SpotLight||o instanceof THREE.PointLight)o.shadow.dispose();});this.roomGroup.clear();for(const material of this.roomMaterials.values())material.dispose();this.roomMaterials.clear();this.mechanismTokens=[];}
   private disposeAsset(root:THREE.Object3D){const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>(),textures=new Set<THREE.Texture>();root.traverse(o=>{if(o instanceof THREE.Mesh){geometries.add(o.geometry);for(const material of Array.isArray(o.material)?o.material:[o.material]){materials.add(material);for(const value of Object.values(material))if(value instanceof THREE.Texture)textures.add(value);}}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
-  dispose(){if(this.disposed)return;this.disposed=true;this.renderer.setAnimationLoop(null);this.disposers.forEach(fn=>fn());this.observer.disconnect();this.controls.dispose();this.mixer?.stopAllAction();if(this.mixer)this.mixer.uncacheRoot(this.mixer.getRoot());const skeletons=new Set<THREE.Skeleton>();this.avatar.traverse(o=>{if(o instanceof THREE.SkinnedMesh)skeletons.add(o.skeleton);});skeletons.forEach(s=>s.dispose());this.clearRoom();this.vfx.dispose();for(const gltf of this.templates)this.disposeAsset(gltf.scene);this.environment.dispose();this.composer.passes.forEach(pass=>pass.dispose());this.composer.dispose();this.renderer.dispose();this.renderer.domElement.remove();}
+  dispose(){if(this.disposed)return;this.releasePointerLook();this.clearInput();this.disposed=true;this.renderer.setAnimationLoop(null);this.disposers.forEach(fn=>fn());this.observer.disconnect();this.mixer?.stopAllAction();if(this.mixer)this.mixer.uncacheRoot(this.mixer.getRoot());const skeletons=new Set<THREE.Skeleton>();this.avatar.traverse(o=>{if(o instanceof THREE.SkinnedMesh)skeletons.add(o.skeleton);});skeletons.forEach(s=>s.dispose());this.clearRoom();this.vfx.dispose();for(const gltf of this.templates)this.disposeAsset(gltf.scene);this.environment.dispose();this.composer.passes.forEach(pass=>pass.dispose());this.composer.dispose();this.renderer.dispose();this.renderer.domElement.remove();}
 }

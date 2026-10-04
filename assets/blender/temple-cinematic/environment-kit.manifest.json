@@ -1,0 +1,316 @@
+{
+  "generator": "tools/blender/build_temple_cinematic.py",
+  "seed": 471903,
+  "blender_version": "4.5.12 LTS",
+  "license": "Original NOCTIS geometry and procedural textures; no paid or downloaded mesh",
+  "units": "metres; glTF Y-up; +Z front; walk-floor Y=0",
+  "glb": {
+    "path": "public/models/temple-cinematic/environment-kit.glb",
+    "bytes": 7123360,
+    "sha256": "03723d58473e501bd4d6b1b390e10acaf48d4090b25e7bdb6f1c88878bfd4aec",
+    "triangles": 98864,
+    "meshes": 18,
+    "materials": 9,
+    "embedded_images": 3
+  },
+  "textures": [
+    {
+      "role": "albedo",
+      "path": "public/textures/temple-cinematic/limestone-albedo.png",
+      "colorspace": "sRGB",
+      "sha256": "258fc80c761438c7ba559065b0e1be09983f56d1406a6931aa751f0ecdf43220"
+    },
+    {
+      "role": "normal",
+      "path": "public/textures/temple-cinematic/limestone-normal.png",
+      "colorspace": "Non-Color",
+      "sha256": "632767aa2db686056c8b04d7f5fc266f9dc24e5e0465fef7b49041163f0d2565"
+    },
+    {
+      "role": "roughness",
+      "path": "public/textures/temple-cinematic/limestone-roughness.png",
+      "colorspace": "Non-Color",
+      "sha256": "15073fb0b162c6fee25ae2118e8634a85d25e683a8393ad7b7055ee4b82950a8"
+    }
+  ],
+  "templates": [
+    {
+      "name": "cinematic_column",
+      "gltf_bounds": {
+        "min": [
+          -0.6626397371292114,
+          0.0,
+          -0.6626397371292114
+        ],
+        "max": [
+          0.6626397371292114,
+          7.5,
+          0.6626397371292114
+        ]
+      }
+    },
+    {
+      "name": "cinematic_gate",
+      "gltf_bounds": {
+        "min": [
+          -2.8399999141693115,
+          0.0,
+          -0.4300000071525574
+        ],
+        "max": [
+          2.8399999141693115,
+          7.380000114440918,
+          0.49000000953674316
+        ]
+      }
+    },
+    {
+      "name": "cinematic_door_left",
+      "gltf_bounds": {
+        "min": [
+          -1.6299999952316284,
+          0.02500000037252903,
+          -0.029999999329447746
+        ],
+        "max": [
+          0.008999999612569809,
+          5.94981050491333,
+          0.33522462844848633
+        ]
+      }
+    },
+    {
+      "name": "cinematic_door_right",
+      "gltf_bounds": {
+        "min": [
+          -0.008999999612569809,
+          0.02500000037252903,
+          -0.029999999329447746
+        ],
+        "max": [
+          1.6299999952316284,
+          5.94981050491333,
+          0.33522462844848633
+        ]
+      }
+    },
+    {
+      "name": "cinematic_wall",
+      "gltf_bounds": {
+        "min": [
+          -2.0,
+          0.0,
+          -0.3449999988079071
+        ],
+        "max": [
+          2.0,
+          7.599999904632568,
+          0.38499999046325684
+        ]
+      }
+    },
+    {
+      "name": "cinematic_window",
+      "gltf_bounds": {
+        "min": [
+          -2.0,
+          0.0,
+          -0.36000001430511475
+        ],
+        "max": [
+          2.0,
+          7.599999904632568,
+          0.41999998688697815
+        ]
+      }
+    },
+    {
+      "name": "cinematic_arch",
+      "gltf_bounds": {
+        "min": [
+          -4.399892330169678,
+          5.999735355377197,
+          -0.3050000071525574
+        ],
+        "max": [
+          4.399892330169678,
+          10.39989185333252,
+          0.3569999933242798
+        ]
+      }
+    },
+    {
+      "name": "cinematic_floor",
+      "gltf_bounds": {
+        "min": [
+          -0.9940000176429749,
+          -0.07000000029802322,
+          -0.9940000176429749
+        ],
+        "max": [
+          0.9940000176429749,
+          0.004031089600175619,
+          0.9940000176429749
+        ]
+      }
+    },
+    {
+      "name": "cinematic_medallion",
+      "gltf_bounds": {
+        "min": [
+          -2.4070000648498535,
+          0.00034260330721735954,
+          -2.4070000648498535
+        ],
+        "max": [
+          2.4069979190826416,
+          0.019999999552965164,
+          2.4070000648498535
+        ]
+      }
+    },
+    {
+      "name": "cinematic_banner",
+      "gltf_bounds": {
+        "min": [
+          -0.6600000262260437,
+          1.9866992235183716,
+          -0.03099999949336052
+        ],
+        "max": [
+          0.6600000262260437,
+          6.9110002517700195,
+          0.1899999976158142
+        ]
+      }
+    },
+    {
+      "name": "ivy_cluster",
+      "gltf_bounds": {
+        "min": [
+          -1.2822868824005127,
+          0.47258201241493225,
+          -0.30873584747314453
+        ],
+        "max": [
+          1.2211332321166992,
+          4.327237606048584,
+          0.4127214550971985
+        ]
+      }
+    },
+    {
+      "name": "fern_cluster",
+      "gltf_bounds": {
+        "min": [
+          -0.6321700811386108,
+          0.027505815029144287,
+          -0.6796393990516663
+        ],
+        "max": [
+          0.6634485721588135,
+          0.8798630833625793,
+          0.5452295541763306
+        ]
+      }
+    },
+    {
+      "name": "balustrade",
+      "gltf_bounds": {
+        "min": [
+          -2.005000114440918,
+          0.0,
+          -0.3100000023841858
+        ],
+        "max": [
+          2.005000114440918,
+          1.2599999904632568,
+          0.3100000023841858
+        ]
+      }
+    },
+    {
+      "name": "cornice",
+      "gltf_bounds": {
+        "min": [
+          -2.0,
+          0.0,
+          -0.3499999940395355
+        ],
+        "max": [
+          2.0,
+          0.5099999904632568,
+          0.3709999918937683
+        ]
+      }
+    },
+    {
+      "name": "cinematic_rubble",
+      "gltf_bounds": {
+        "min": [
+          -0.9098590612411499,
+          0.0,
+          -0.5416918992996216
+        ],
+        "max": [
+          1.0459424257278442,
+          0.39708268642425537,
+          0.5719932913780212
+        ]
+      }
+    },
+    {
+      "name": "cinematic_astrolabe",
+      "gltf_bounds": {
+        "min": [
+          -1.1200000047683716,
+          0.0,
+          -1.1200000047683716
+        ],
+        "max": [
+          1.1200000047683716,
+          3.4427976608276367,
+          1.1200000047683716
+        ]
+      }
+    },
+    {
+      "name": "cinematic_obelisk",
+      "gltf_bounds": {
+        "min": [
+          -0.6600000262260437,
+          0.0,
+          -0.4699999988079071
+        ],
+        "max": [
+          0.6600000262260437,
+          3.5799999237060547,
+          0.4699999988079071
+        ]
+      }
+    },
+    {
+      "name": "cinematic_water_window",
+      "gltf_bounds": {
+        "min": [
+          -2.0,
+          0.0,
+          -0.36000001430511475
+        ],
+        "max": [
+          2.0,
+          7.599999904632568,
+          0.41999998688697815
+        ]
+      }
+    }
+  ],
+  "fine_tubular_leaf_veins": false,
+  "foliage_detail": "Original shaped blades with a raised geometric central fold; true hanging branches and fern stems retained",
+  "foliage_coverage": {
+    "ivy_leaf_blades": 321,
+    "ivy_hanging_vines": 13,
+    "fern_leaf_blades": 360,
+    "fern_fronds": 15
+  }
+}

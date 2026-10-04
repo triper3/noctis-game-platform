@@ -1,0 +1,7 @@
+NOCTIS first-person temple limestone textures
+
+Original procedural textures authored by the project's reproducible Blender
+Python source: tools/blender/build_temple_cinematic.py (seed 471903).
+No downloaded texture, paid asset, third-party texture pack or subscription.
+Albedo: sRGB, 1024x1024. Normal and roughness: Non-Color data, 512x512.
+Editable source: assets/blender/temple-cinematic/temple-cinematic.blend.

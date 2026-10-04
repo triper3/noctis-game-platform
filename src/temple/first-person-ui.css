@@ -1,0 +1,9 @@
+.temple-backpack-intro{display:flex;align-items:center;gap:20px;margin-bottom:24px;border-bottom:1px solid #ddc9a02c;padding-bottom:20px}
+.temple-backpack-intro img{width:90px;height:110px;object-fit:contain;filter:drop-shadow(0 5px 18px #d9b66a24)}
+.temple-backpack-intro p{font-size:13px;line-height:1.9;color:#bdc9c5}
+.temple-inventory-modal .temple-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.temple-item-detail{display:flex;gap:13px;align-items:center;padding:14px;border:1px solid #b1c7c42b;border-radius:8px;background:radial-gradient(ellipse at top,#7cd2dd14,#14232c)}
+.temple-item-detail>img{width:65px;height:74px;flex:none;object-fit:contain;filter:drop-shadow(0 2px 9px #a0ddcb26)}
+.temple-item-detail h3{font-size:13px;color:#ead6ab;margin:0 0 7px;font-weight:500}
+.temple-item-detail p{font-size:11px;line-height:1.7;color:#b5c5c2;margin:0}
+@media(max-width:600px){.temple-inventory-modal .temple-items{grid-template-columns:minmax(0,1fr)}.temple-backpack-intro{gap:14px}.temple-item-detail>img{width:58px;height:62px}}

@@ -2,11 +2,11 @@
 
 深色风格的个人游戏平台，预留游戏作品位，随时添加自己的新世界。
 
-第一个游戏 **《星渊回响 · 古庙之门》** 已在源码 **0.4.0** 中升级为三维探索：操控有骨骼动画的原创旅人，走进十座古庙，观察实体道具、安装遗物、完成分阶段机关并穿过十道门。另两款“林间来信”“边境纪元”仍为规划中槽位。三款作品各有独立 imagegen 场景封面。
+第一个游戏 **《星渊回响 · 古庙之门》** 在源码 **0.5.0** 中采用第一人称探索：以旅人的视线走进十座古庙，转身观察真实雕花柱廊、藤蔓、月光水景与星云穹幕，寻找实体遗物、完成分阶段机关并穿过十道门。另两款“林间来信”“边境纪元”仍为规划中槽位。三款作品各有独立 imagegen 场景封面。
 
 正式游戏入口：https://games.soldavia-demo.com/#/play/stellar-echo 。操作与关卡说明见 [古庙探索指南](docs/TEMPLE_GUIDE.md)，GitHub 工程借鉴记录见 [参考说明](docs/REFERENCE_NOTES.md)。
 
-**当前源码版本0.4.0。** 54项自动检查、Blender模型回导与生产构建通过；十关真实操作、结局、刷新恢复和手机控制已验证。GitHub推送与网站发布分别执行，准确部署提交及结果保存在本地协作文件 `PROJECT_STATUS.md`。三维玩法、控制及资产预算见 [三维古庙说明](docs/TEMPLE_3D.md)。
+**当前源码版本0.5.0。** 65项自动检查、新建筑56项Blender回导检查与生产构建通过。GitHub推送与网站发布分别执行，准确部署提交及浏览器验证结果保存在本地协作文件 `PROJECT_STATUS.md`。玩法、控制及资产预算见 [三维古庙说明](docs/TEMPLE_3D.md)，天空与水景见 [环境氛围](docs/CINEMATIC_ATMOSPHERE.md)。
 
 ## 本地启动
 
@@ -34,6 +34,8 @@ npm run preview # 预览 dist，需要先停止占用 4173 的开发服务
 - 配置导出与导入，导入替换前确认。
 - 原生弹窗的键盘操作、Esc 关闭、焦点恢复、减少动画设置。
 - 十座真实三维古庙：外庭、壁画厅、镜庭、衡殿、水廊、藏书室、观测室、祭殿、神谕前室与星渊核心；有可行走地面、建筑/装置实体、碰撞与近距离交互。
+- 第一人称视线：WASD/方向键行走、鼠标锁定或拖动环顾、准星/E近距探索；探索列表可以引导实际行走。手机左侧方向键与右侧拖动可同时操作，全屏中仍可打开背包与手记。
+- 依据原插画重新制作18种Blender建筑/植物模板：凹槽柱身、莨苕柱冠、天象雕花墙、独立双门、拱券、石材PBR与具体叶片。全方向天空、星云、天光散射、水波与焦散随关卡变化；华丽画质增加环境遮蔽，流畅画质减少后期及装饰特效。
 - 原创行者阿斯特：兜帽、披风、五官、肩甲、靴扣和具体背包；16骨骼、真实蒙皮与Idle/Walk动画。16件遗物有独立模型和透明物品图，背包展示具体形象。
 - 分阶段谜题包括显露/安装道具、校零再配重、排淤再导水、保存两种联灯状态、联动镜阵/星盘及分段记忆；背包、手记、分层提示、地图、结局和浏览器存档保留。
 - 拾取汇聚粒子、发光符阵、机关光束、门封印与穿门效果；暂停菜单提供流畅/均衡/华丽画质和减弱动态效果。
@@ -61,9 +63,9 @@ npm run preview # 预览 dist，需要先停止占用 4173 的开发服务
 
 ## 工程与 GitHub
 
-设计与建模优先用 Blender。`npm run blender:world:build` 生成三维角色/建筑/遗物和透明渲染图，`npm run blender:world:validate` 回导四份GLB并验证实际骨骼变形与图片。用 `tools/blender/run-blender.ps1 -Mode WorldOpen` 打开新的古庙源。`打开Blender.cmd`、`blender:build` 与 `blender:validate` 仍保留首枚石钥的原入口。使用现有本机Blender或 `BLENDER_EXE` 指定路径，浏览器玩家不需要安装Blender。连接为CLI/Python，详见 [Blender工作流](docs/BLENDER_WORKFLOW.md)。
+设计与建模优先用 Blender。`npm run blender:cinematic:build` / `blender:cinematic:validate` 制作及回导第一人称建筑，双击 `打开第一人称神庙.cmd` 编辑其独立源。`npm run blender:world:build` / `blender:world:validate` 保留角色、遗物及原建筑入口，`打开神庙模型.cmd` 打开该源；`打开Blender.cmd`、`blender:build` / `blender:validate` 保留首枚石钥。使用现有本机Blender或 `BLENDER_EXE` 指定路径，浏览器玩家不需要安装Blender。连接为CLI/Python，详见 [Blender工作流](docs/BLENDER_WORKFLOW.md)。
 
-本项目制作工具和素材选型要求全免费。复用E盘Krita、Material Maker/Godot与现有D盘Blender，自带Rigify的生成验证入口保留；当前阿斯特采用为网页设计的16骨骼。双击 `创作工具.cmd` 进入菜单；`creative:status` 查看连接，`creative:validate` 检查工具链，`asset:dev` 在 `127.0.0.1:5193` 单独检查GLB/材质。Three.js同时用于0.4.0游戏中的实际三维渲染。软件安装文件不进入Git，未配置在线MCP，详见 [全免费制作流程](docs/FREE_CREATIVE_WORKFLOW.md)。
+本项目制作工具和素材选型要求全免费。复用E盘Krita、Material Maker/Godot与现有D盘Blender，自带Rigify的生成验证入口保留；当前阿斯特采用为网页设计的16骨骼。双击 `创作工具.cmd` 进入菜单；`creative:status` 查看连接，`creative:validate` 检查工具链，`asset:dev` 在 `127.0.0.1:5193` 单独检查GLB/材质。Three.js同时用于游戏中的实际三维渲染。软件安装文件不进入Git，未配置在线MCP，详见 [全免费制作流程](docs/FREE_CREATIVE_WORKFLOW.md)。
 
 - React + TypeScript + Vite，图标使用 Lucide。
 - `src/App.tsx`：页面、交互和槽位编辑。
