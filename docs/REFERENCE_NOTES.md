@@ -1,6 +1,6 @@
 # 古庙探索游戏参考记录
 
-研究日期：2026-10-03。通过用户指定的 GitHub 插件阅读公开工程资料，借鉴点击探索的组织方式与存档边界。当前「星渊回响 · 古庙之门」的关卡故事、机关配置、状态转换、界面和测试为本项目原创实现。
+首次研究：2026-10-03；第一人称及满窗口界面追加研究：2026-10-04。通过用户指定的 GitHub 插件阅读公开工程资料，借鉴点击探索的组织方式、存档边界及控制界面实践。当前「星渊回响 · 古庙之门」的关卡故事、机关配置、状态转换、界面和测试为本项目原创实现。
 
 ## 实际参考资料
 
@@ -17,7 +17,7 @@
 
 ## 本项目的实现范围
 
-0.2–0.3版本采用React固定视点探索，0.4转为Three.js三维场景，0.5采用第一人称眼高视线和实际平面寻路。未引入Pointlesh、Phaser或上游设计器；原来的稳定热点ID与十关TypeScript状态机继续驱动机关，实际交互还校验空间距离与视线遮挡。没有拉取Pointlesh完整工程，没有将其列为依赖，也没有下载其背景、角色、声音等素材。
+0.2–0.3版本采用React固定视点探索，0.4转为Three.js三维场景，0.5采用第一人称眼高视线和实际平面寻路，0.6.0将目标与工具收进按需面板并让场景始终铺满窗口。未引入Pointlesh、Phaser或上游设计器；原来的稳定热点ID与十关TypeScript状态机继续驱动机关，实际交互还校验空间距离与视线遮挡。没有拉取Pointlesh完整工程，没有将其列为依赖，也没有下载其背景、角色、声音等素材。
 
 本项目存档没有沿用上游的格式、校验和或迁移代码。自己的 schema 检查当前层是否解锁、关卡引用是否完整、物品是否有来源、重复 IDs、机关合法值与完成状态是否一致。损坏原文与上一份有效状态分别保留；存储失败不会报告为保存成功。浏览器单次 localStorage 写入的原子替换，是这里保护旧主存档的基础。
 
@@ -40,3 +40,15 @@ Three.js研读固定提交为 `2bebd158c15d46deb3d772cd400cc6b64f3d908d`；迷�
 原插画仅作为美术方向。雕花建筑、双门、藤蔓与蕨类由项目Blender脚本原创制作；天空、星云、流水和散射为独立实时视觉实现。没有下载未授权资产，也没有把平面室内图片包围玩家来代替真实环境。本轮复用现有免费软件与依赖，未下载或安装新skills。
 
 完整浏览器试玩发现细节合批后，原生Mesh.raycast会逐面扫描，每次近距视线和标签检测带来明显CPU成本。追加研读 [gkjohnson/three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) README、package.json与LICENSE；采用MIT包0.9.15，声明peer `three >=0.159.0`，与本项目0.186.1满足版本要求并通过实际构建。只给本关静态合批网格添加MeshBVH及局部acceleratedRaycast，使用firstHitOnly；没有覆写全局Mesh原型或修改动画网格。实体先筛选，准星保持10Hz更新，输入交互立即重新检查，切关释放加速树。正式资源 `public/licenses/THREE-MESH-BVH.txt` 保留Garrett Johnson版权及MIT全文。这是代码依赖，未安装skills。
+
+## 2026-10-04 满窗口小游戏界面（0.6.0）
+
+本轮通过用户指定GitHub插件读取官方示例，再核对MDN的原生全屏契约。借鉴范围是锁定/解锁时菜单可见状态和浏览器能力边界；面板、快捷键、返回暂停上下文及满窗口布局由本项目独立实现，没有复制示例源码。
+
+| 实际研读资料 | 核对内容与采用范围 |
+| --- | --- |
+| [Three.js pointerlock示例](https://github.com/mrdoob/three.js/blob/bae834d3558321fd3b38200735eebfb6acb5e149/examples/misc_controls_pointerlock.html) | GitHub记录的最近修改为2026-05-09；只借鉴lock/unlock时切换菜单可见状态。游玩中意外释放锁定自动暂停，主动打开工具面板造成的解锁不再额外暂停。固定提交便于追溯；Three.js的MIT完整通知继续保留于`public/licenses/THREE.txt`。 |
+| [MDN Element.requestFullscreen](https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen) | 原生全屏依赖用户激活与浏览器允许。开始按钮在同步点击内直接请求游戏根节点全屏，F/菜单允许重试；拒绝或缺少API时仍保持viewport满窗口。 |
+| [MDN Fullscreen API](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API)、[全屏指南](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API/Guide) | 用fullscreenchange和fullscreenElement跟踪真实浏览器状态，退出原生全屏不恢复旧页面卡片尺寸；浏览器主动退出原生全屏时，世界画面进入暂停；F或菜单主动切换不额外暂停。 |
+
+使用用户明确批准的已安装`game-ui-ux`技能检查HUD、安全区、键盘面板与移动入口；没有下载或安装新技能、软件及依赖。79项主自动检查通过；此前56项Blender回导是资产制作阶段的验证，本轮没有重建资产。0.6.0已验证桌面满窗口/原生全屏、快捷键、焦点、首关实际解谜过门与存档，以及390×844/844×390触屏模拟的行走、环顾和面板。候选构建与最后反馈计数调整后的构建分别记录；长触屏runner一次菜单等待超时与分段重测成功均保留，不推定产品原因。详情与实体手机、原生Esc工具边界见`TEMPLE_3D.md`。正式发布以实际部署结果记录，不从源码版本推定已经上线。

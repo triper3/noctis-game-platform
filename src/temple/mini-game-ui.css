@@ -1,0 +1,65 @@
+.temple-app.temple-game-shell{position:fixed;inset:0;width:100%;height:100dvh;min-height:0;overflow:hidden;background:#061016}
+.temple-game-shell .temple-header{position:absolute;inset:0 0 auto;z-index:5;height:70px;padding:0 max(24px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left));background:linear-gradient(#04101999,transparent);border:0}
+.temple-game-shell .temple-title-screen{height:100dvh;min-height:0;box-sizing:border-box}
+.temple-game-shell .temple-title-copy{padding-top:70px}
+.temple-game-shell.is-playing .temple-play.temple-game-stage{position:absolute;inset:0;margin:0;padding:0;max-width:none;min-height:0;height:100%;width:100%}
+.temple-game-shell.is-playing .temple-scene{position:absolute;inset:0;height:100%;width:100%;min-height:0;max-height:none;border:0;border-radius:0;aspect-ratio:auto;overflow:hidden}
+.temple-game-shell .temple-game-hud{position:absolute;inset:0 0 auto;z-index:5;display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding:calc(24px + env(safe-area-inset-top)) calc(28px + env(safe-area-inset-right)) 30px calc(28px + env(safe-area-inset-left));background:linear-gradient(#030d18a8,transparent);pointer-events:none}
+.temple-hud-chapter{display:flex;align-items:center;gap:14px;text-shadow:0 2px 10px #000;min-width:0}
+.temple-hud-chapter>span{font-size:26px;line-height:1;color:#e2cc9f;font-weight:300;letter-spacing:1px;white-space:nowrap}
+.temple-hud-chapter>span i{font-size:10px;font-style:normal;color:#bccdc4;opacity:.75}
+.temple-hud-chapter h1{font-size:clamp(14px,1.25vw,19px);font-weight:450;letter-spacing:3px;margin:0 0 7px;color:#e2e9dd;white-space:nowrap}
+.temple-hud-chapter small{font-size:10px;letter-spacing:1px;color:#c3d5c6;opacity:.72}
+.temple-hud-actions{display:flex;gap:7px;pointer-events:auto}
+.temple-hud-actions button{display:grid;place-items:center;gap:5px;min-width:44px;min-height:54px;background:#07172175;border:1px solid #d8e8d41a;color:#d7e3d1;border-radius:6px;padding:8px;backdrop-filter:blur(8px);cursor:pointer;transition:background .2s,border-color .2s}
+.temple-hud-actions button:hover{background:#173b40dd;border-color:#e6d19d80}
+.temple-game-shell kbd{font-family:inherit;font-size:9px;letter-spacing:1px;color:#c1cfbc}
+.temple-game-shell button:focus-visible,.temple-game-shell a:focus-visible,.temple-game-shell summary:focus-visible{outline:2px solid #e8d4a3;outline-offset:3px}
+.temple-game-shell .temple-view-controls{top:auto;left:calc(28px + env(safe-area-inset-left));bottom:calc(24px + env(safe-area-inset-bottom))}
+.temple-game-shell .temple-view-controls button{min-height:40px;background:#08172280;opacity:.7}
+.temple-game-shell .temple-view-controls button:hover{opacity:1}
+.temple-game-shell .temple-near-interaction{bottom:calc(32px + env(safe-area-inset-bottom));max-width:calc(100% - 40px);min-height:46px;box-sizing:border-box;white-space:normal;text-align:center;justify-content:center}
+.temple-game-toast{position:absolute;z-index:4;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,8px);display:flex;align-items:center;gap:12px;max-width:min(600px,calc(100% - 50px));width:max-content;box-sizing:border-box;background:#071724ba;backdrop-filter:blur(10px);border:1px solid #d7d9b530;border-radius:6px;padding:12px 18px;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;color:#d9e4d3}
+.temple-game-toast.is-visible{opacity:1;transform:translate(-50%,0)}
+.temple-game-toast svg{flex:none;color:#d4c394}
+.temple-game-toast p{margin:0;font-size:12px;line-height:1.8;text-align:center}
+.temple-game-transition{position:absolute;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;gap:20px;background:#050f20d9;color:#d5d9c3;font-size:13px;letter-spacing:3px}
+.temple-game-shell .temple-save-warning{position:absolute;z-index:7;top:calc(100px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);margin:0;max-width:calc(100% - 40px);box-sizing:border-box;font-size:12px}
+.temple-game-shell .temple-dialog{max-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overscroll-behavior:contain;box-sizing:border-box;border-color:#d4c39740;background:linear-gradient(135deg,#142a32f5,#08131df8);box-shadow:0 30px 120px #000c}
+.temple-game-shell .temple-dialog::backdrop{background:#030a14a8;backdrop-filter:blur(9px)}
+.temple-guide-panel{display:grid;gap:20px}
+.temple-guide-panel .temple-objective,.temple-guide-panel .temple-hint{padding:0;border:0;background:none}
+.temple-guide-panel h3{font-weight:450;font-size:17px;margin:7px 0 12px;color:#e4d1a3}
+.temple-guide-panel p,.temple-guide-routes p,.temple-controls-help p{font-size:12px;line-height:1.9;color:#b9cec7}
+.temple-guide-panel .temple-step-track{margin-top:16px}
+.temple-guide-panel .temple-explore-list{margin:14px 0;display:flex;flex-wrap:wrap;gap:8px}
+.temple-guide-panel .temple-explore-list button{min-height:44px;flex:1 1 42%;justify-content:flex-start}
+.temple-guide-destinations{display:flex;gap:10px;flex-wrap:wrap}
+.temple-guide-destinations button{flex:1 1 45%}
+.temple-guide-routes,.temple-controls-help{border-top:1px solid #c3d8c62a;padding-top:16px}
+.temple-game-shell summary{cursor:pointer;color:#d4dfc9;font-size:12px;min-height:30px}
+.temple-panel-key-note{margin:0;text-align:center;opacity:.65}
+.temple-pause-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.temple-pause-panels button{display:flex;align-items:center;gap:9px;min-height:46px;background:#89b8b60c;color:#d4e0d1;border:1px solid #b8d9c22a;border-radius:5px;padding:10px 12px;font-size:12px;cursor:pointer}
+.temple-pause-panels kbd{margin-left:auto}
+.temple-controls-help dl{display:grid;grid-template-columns:1fr 1.7fr;gap:12px;font-size:12px;line-height:1.65;padding:10px 0}
+.temple-controls-help dt{color:#e3d3ac}.temple-controls-help dd{margin:0;color:#b9cec7}
+.temple-game-shell .temple-visual-settings{margin-top:18px}
+@media(pointer:coarse),(max-width:760px){
+  .temple-game-shell .temple-game-hud{padding:calc(15px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 25px calc(16px + env(safe-area-inset-left));gap:12px}
+  .temple-hud-chapter{gap:9px}.temple-hud-chapter>span{font-size:21px}.temple-hud-chapter>span i{font-size:8px}.temple-hud-chapter h1{font-size:14px;letter-spacing:2px;margin-bottom:5px}.temple-hud-chapter small{font-size:9px;display:block;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .temple-hud-actions button:not(:last-child){display:none}.temple-hud-actions button{min-height:44px;min-width:44px}.temple-hud-actions kbd{display:none}
+  .temple-game-shell .temple-view-controls{display:none}
+  .temple-game-shell .temple-touch-pad{left:calc(16px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px)}
+  .temple-game-shell .temple-guide-panel .temple-step-track button{min-height:44px}
+  .temple-game-shell .temple-touch-pad button{width:46px;height:46px}
+  .temple-game-shell .temple-near-interaction{bottom:calc(26px + env(safe-area-inset-bottom));left:auto;right:calc(16px + env(safe-area-inset-right));transform:none;max-width:calc(100% - 190px);padding:10px 13px;min-height:48px;font-size:11px}
+  .temple-game-shell .temple-near-interaction kbd{display:none}
+  .temple-game-toast{bottom:calc(190px + env(safe-area-inset-bottom));max-width:calc(100% - 36px);padding:10px 13px}
+  .temple-game-toast p{font-size:11px}
+  .temple-game-shell .temple-dialog{padding:20px;width:calc(100% - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  .temple-game-shell .temple-title-bottom{bottom:calc(25px + env(safe-area-inset-bottom))}
+}
+@media(max-height:500px){.temple-game-shell .temple-game-hud{padding-top:calc(10px + env(safe-area-inset-top))}.temple-hud-chapter small{display:none}.temple-hud-actions button{min-height:44px}.temple-hud-actions kbd{display:none}.temple-game-toast{bottom:calc(155px + env(safe-area-inset-bottom))}.temple-game-shell .temple-title-copy{padding-top:40px}.temple-game-shell .temple-title-bottom{display:none}.temple-game-shell .temple-title-copy h1{font-size:46px}.temple-game-shell .temple-title-copy p{margin-bottom:20px}}
+@media(prefers-reduced-motion:reduce){.temple-game-toast,.temple-hud-actions button{transition:none}}
+.temple-game-shell.is-reduced-motion .temple-game-toast{transition:none}

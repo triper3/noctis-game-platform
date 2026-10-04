@@ -6,7 +6,6 @@ import {
   Backpack,
   BookOpen,
   Check,
-  ChevronRight,
   Compass,
   DoorOpen,
   Eye,
@@ -15,6 +14,8 @@ import {
   KeyRound,
   LockKeyhole,
   Map,
+  Maximize,
+  Minimize,
   Music2,
   RotateCcw,
   Settings2,
@@ -42,9 +43,11 @@ import { MUSIC_CREDITS } from "./music-tracks";
 import { TempleScene } from "./three/TempleScene";
 import type { TempleSceneHandle } from "./three/TempleScene";
 import type { VfxQuality } from "./three/vfx";
+import { resolveGameShortcut } from "./game-shortcuts";
 import "./temple.css";
 import "./temple3d.css";
 import "./first-person-ui.css";
+import "./mini-game-ui.css";
 
 const asset = (path: string) =>
   `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
@@ -56,6 +59,7 @@ type Overlay =
   | { kind: "map" }
   | { kind: "pause" }
   | { kind: "audio" }
+  | { kind: "hint" }
   | null;
 
 function TempleDialog({
@@ -83,7 +87,7 @@ function TempleDialog({
       className="temple-dialog"
       ref={ref}
       aria-label={title}
-      onCancel={onClose}
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -108,7 +112,9 @@ export default function TempleGame() {
   const saveRef = useRef(loaded.save);
   const [started, setStarted] = useState(false);
   const [overlay, setOverlay] = useState<Overlay>(null);
-  const [message, setMessage] = useState("观察神庙，寻找被遗忘的线索。");
+  const [feedback, setFeedback] = useState({ text: '观察神庙，寻找被遗忘的线索。', sequence: 0 });
+  const message = feedback.text;
+  const setMessage = (text: string) => setFeedback(previous => ({ text, sequence: previous.sequence + 1 }));
   const [saveError, setSaveError] = useState(loaded.warning || "");
   const [showMarkers, setShowMarkers] = useState(true);
   const [transition, setTransition] = useState(false);
@@ -124,6 +130,15 @@ export default function TempleGame() {
   });
   const scene3DRef = useRef<TempleSceneHandle>(null);
   const sceneRef = useRef<HTMLElement>(null);
+  const appRef = useRef<HTMLDivElement>(null);
+  const overlayBack = useRef<Overlay>(null);
+  const approach = useRef<string | null>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  const intentionalFullscreenExit = useRef(false);
+  const [toastVisible, setToastVisible] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
+  const latestView = useRef({ started, overlay, transition, showEnding });
+  latestView.current = { started, overlay, transition, showEnding };
   const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const level = TEMPLE_LEVELS[save.currentLevel - 1];
   const room = getLevelState(save);
@@ -137,7 +152,8 @@ export default function TempleGame() {
   const mechanism = level.mechanism;
   const inspected = level.hotspots.filter((h) => room.inspected.includes(h.id));
   const sceneProgress = getSceneProgress(save);
-  const music = useTempleMusic(level.id, started, overlay?.kind === "pause");
+  const menuPaused = overlay?.kind === 'pause' || overlayBack.current?.kind === 'pause';
+  const music = useTempleMusic(level.id, started, menuPaused);
   const musicAudible = music.state.status === "playing" && !music.state.muted && music.state.volume > 0;
 
   useEffect(() => {
@@ -149,9 +165,54 @@ export default function TempleGame() {
   }, []);
   useEffect(() => { try { localStorage.setItem('noctis.temple.visual.v1', JSON.stringify({quality,reducedMotion})); } catch { /* Does not block gameplay. */ } }, [quality,reducedMotion]);
   useEffect(() => {
-    const key = (event: KeyboardEvent) => { if (event.key === 'Escape' && started && !overlay) { cancelTransition(); setOverlay({kind:'pause'}); } };
-    window.addEventListener('keydown',key); return () => window.removeEventListener('keydown',key);
-  }, [started,overlay]);
+    const key = (event: KeyboardEvent) => {
+      const editing = event.target instanceof Element && Boolean(event.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])'));
+      const command = resolveGameShortcut(event, { started, overlay: overlay?.kind ?? null, ending: showEnding, transitioning: transition, editing });
+      if (!command) return;
+      event.preventDefault(); event.stopPropagation();
+      if (command.type === 'fullscreen') toggleFullscreen();
+      else if (command.type === 'close') closeOverlay();
+      else openOverlay({ kind: command.kind });
+    };
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
+  }, [started, overlay, showEnding, transition]);
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const app = appRef.current;
+    let wasFullscreen = document.fullscreenElement === app;
+    const changed = () => {
+      const active = document.fullscreenElement === app;
+      setFullscreen(active);
+      const view = latestView.current;
+      if (wasFullscreen && !active && !intentionalFullscreenExit.current && view.started && !view.overlay && !view.transition && !view.showEnding) {
+        overlayBack.current = null; setOverlay({ kind: 'pause' });
+      }
+      if (!active) intentionalFullscreenExit.current = false;
+      wasFullscreen = active;
+    };
+    document.addEventListener('fullscreenchange', changed);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('fullscreenchange', changed);
+      if (document.fullscreenElement === app) void document.exitFullscreen().catch(() => {});
+    };
+  }, []);
+  useEffect(() => {
+    if (!started) return;
+    setToastVisible(true);
+    const timer = setTimeout(() => setToastVisible(false), 6500);
+    return () => clearTimeout(timer);
+  }, [feedback.sequence, started]);
+  useEffect(() => {
+    if (!started || overlay || transition || showEnding) return;
+    const frame = requestAnimationFrame(() => {
+      scene3DRef.current?.focus();
+      if (approach.current) { scene3DRef.current?.goTo(approach.current); approach.current = null; }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [started, overlay, transition, showEnding]);
   useEffect(() => {
     if (started) sceneRef.current?.focus({ preventScroll: true });
   }, [started, save.currentLevel]);
@@ -181,7 +242,29 @@ export default function TempleGame() {
   }
   function closeOverlay() {
     if (overlay?.kind === "pause") void music.startMusic();
+    setOverlay(overlayBack.current);
+    overlayBack.current = null;
+  }
+  function openOverlay(next: Exclude<Overlay, null>, fromPause = false) {
+    overlayBack.current = fromPause ? { kind: 'pause' } : null;
+    setConfirmReset(false);
+    setOverlay(next);
+  }
+  function walkTo(id: string) {
+    approach.current = id;
+    overlayBack.current = null;
     setOverlay(null);
+    void music.startMusic();
+  }
+  function toggleFullscreen() {
+    const app = appRef.current;
+    if (!app) return;
+    if (document.fullscreenElement === app) {
+      intentionalFullscreenExit.current = true;
+      void document.exitFullscreen().catch(() => { intentionalFullscreenExit.current = false; setMessage('暂时无法退出全屏，可使用浏览器的 Esc 键。'); });
+    } else if (app.requestFullscreen) {
+      void app.requestFullscreen().catch(() => setMessage('当前浏览器未允许全屏；游戏仍会铺满窗口。'));
+    } else setMessage('当前浏览器未提供全屏功能；游戏仍会铺满窗口。');
   }
   function cancelTransition() {
     if (transitionTimer.current !== null) {
@@ -192,6 +275,7 @@ export default function TempleGame() {
   }
   function enter(id: number) {
     cancelTransition();
+    overlayBack.current = null;
     setOverlay(null);
     setTransition(true);
     transitionTimer.current = setTimeout(
@@ -204,10 +288,13 @@ export default function TempleGame() {
     );
   }
   function begin() {
+    if (!document.fullscreenElement && appRef.current?.requestFullscreen) {
+      void appRef.current.requestFullscreen().catch(() => setMessage('游戏已铺满窗口。可按 F 再尝试浏览器全屏。'));
+    }
     void music.startMusic();
     setStarted(true);
     setShowEnding(complete && level.id === 10 && room.cleared);
-    setMessage(level.story);
+    setMessage('WASD 行走 · 拖动环顾 · E 探索。H 提示 · B 背包 · J 手记 · M 地图 · Esc 暂停。');
   }
   function openDoor() {
     const result = act({ type: "openDoor" });
@@ -221,8 +308,8 @@ export default function TempleGame() {
   };
 
   return (
-    <div className={`temple-app ${transition ? "is-transitioning" : ""} ${reducedMotion ? "is-reduced-motion" : ""}`}>
-      <header className="temple-header">
+    <div ref={appRef} className={`temple-app temple-game-shell ${started ? 'is-playing' : ''} ${transition ? "is-transitioning" : ""} ${reducedMotion ? "is-reduced-motion" : ""}`}>
+      {!started && <header className="temple-header">
         <a
           href={import.meta.env.BASE_URL}
           className="temple-brand"
@@ -241,33 +328,15 @@ export default function TempleGame() {
           古庙之门
         </div>
         <div className="temple-header-actions">
-          {started && <>
-            <button className="temple-icon" aria-label="打开随身背包" title="随身背包" onClick={() => setOverlay({kind:'inventory'})}><Backpack size={18}/></button>
-            <button className="temple-icon" aria-label="打开探索手记" title="探索手记" onClick={() => setOverlay({kind:'journal'})}><BookOpen size={18}/></button>
-          </>}
           <button className="temple-icon temple-music-icon" aria-label="音乐设置" onClick={() => setOverlay({ kind: "audio" })}>
             {musicAudible ? <Volume2 size={18} /> : <VolumeX size={18} />}
           </button>
-        {started ? (
-          <button
-            className="temple-icon"
-            aria-label="打开暂停菜单"
-            onClick={() => {
-              cancelTransition();
-              setConfirmReset(false);
-              setOverlay({ kind: "pause" });
-            }}
-          >
-            <Settings2 size={19} />
-          </button>
-        ) : (
           <a href={import.meta.env.BASE_URL} className="temple-back">
             <ArrowLeft size={15} />
             返回大厅
           </a>
-        )}
         </div>
-      </header>
+      </header>}
       {!started ? (
         <main className="temple-title-screen">
           <img
@@ -315,165 +384,26 @@ export default function TempleGame() {
           </div>
         </main>
       ) : (
-        <main className="temple-play">
-          <div className="temple-chapter-line">
-            <div>
-              <span className="temple-eyebrow">
-                CHAPTER {String(level.id).padStart(2, "0")} / 10
-              </span>
-              <h1>{level.title}</h1>
+        <main className="temple-play temple-game-stage">
+          <section className="temple-scene" ref={sceneRef} tabIndex={-1} aria-label={`第${level.id}关探索场景：${level.title}`}>
+            <TempleScene ref={scene3DRef} level={level} room={room} paused={menuPaused} inputEnabled={!overlay && !transition && !showEnding} quality={quality} reducedMotion={reducedMotion} markers={showMarkers} onReady={setSceneReady} onFeedback={setMessage} onPause={() => openOverlay({ kind: 'pause' })} onInteract={id => { if(id==='@exit')openDoor();else if(id==='@mechanism')openOverlay({kind:'mechanism'});else inspect(id); }} />
+            <div className="temple-scene-vignette" />
+          </section>
+          <div className="temple-game-hud" aria-label="游戏状态">
+            <div className="temple-hud-chapter">
+              <span>{String(level.id).padStart(2, '0')} <i>/ 10</i></span>
+              <div><h1>{level.title}</h1><small>{room.solved ? '通路已开启' : level.subtitle}</small></div>
             </div>
-            <button
-              className="temple-map-button"
-              aria-label="神庙地图"
-              onClick={() => {
-                cancelTransition();
-                setOverlay({ kind: "map" });
-              }}
-            >
-              <Map size={16} />
-              <span>神庙地图</span>
-              <b>{completed} / 10</b>
-            </button>
+            <nav className="temple-hud-actions" aria-label="游戏面板">
+              <button aria-label="探索指引（H）" title="探索指引 H" onClick={() => openOverlay({kind:'hint'})}><HelpCircle size={18}/><kbd>H</kbd></button>
+              <button aria-label="随身背包（B）" title="随身背包 B" onClick={() => openOverlay({kind:'inventory'})}><Backpack size={18}/><kbd>B</kbd></button>
+              <button aria-label="探索手记（J）" title="探索手记 J" onClick={() => openOverlay({kind:'journal'})}><BookOpen size={18}/><kbd>J</kbd></button>
+              <button aria-label="神庙地图（M）" title="神庙地图 M" onClick={() => openOverlay({kind:'map'})}><Map size={18}/><kbd>M</kbd></button>
+              <button aria-label="暂停菜单（Esc）" title="暂停 Esc" onClick={() => openOverlay({kind:'pause'})}><Settings2 size={18}/><kbd>Esc</kbd></button>
+            </nav>
           </div>
-          <div className="temple-layout">
-            <div className="temple-scene-column">
-              <section
-                className="temple-scene"
-                ref={sceneRef}
-                tabIndex={-1}
-                aria-label={`第${level.id}关探索场景：${level.title}`}
-              >
-                <TempleScene ref={scene3DRef} level={level} room={room} paused={overlay?.kind === 'pause'} inputEnabled={!overlay && !transition && !showEnding} quality={quality} reducedMotion={reducedMotion} markers={showMarkers} onFeedback={setMessage} onInteract={id => { if(id==='@exit')openDoor();else if(id==='@mechanism')setOverlay({kind:'mechanism'});else inspect(id); }} />
-                <div className="temple-scene-vignette" />
-                <div className="temple-scene-caption">
-                  <span>{level.subtitle}</span>
-                  <button
-                    onClick={() => setShowMarkers((v) => !v)}
-                    className="temple-marker-switch"
-                    aria-pressed={showMarkers}
-                  >
-                    <Eye size={15} />
-                    {showMarkers ? "标记已显示" : "显示探索点"}
-                  </button>
-                </div>
-                <div className="temple-world-actions"><button className={room.solved?'solved':''} onClick={() => scene3DRef.current?.goTo('@mechanism')}><Sparkles size={16}/>{room.solved?'机关已解开':'靠近机关'}</button><button onClick={() => scene3DRef.current?.goTo('@exit')}><DoorOpen size={16}/>{room.solved?'走向通路':'靠近封印之门'}</button></div>
-              </section>
-              <div className="temple-explore-list" aria-label="本关探索点">
-                {level.hotspots.map((h, index) => (
-                  <button key={h.id} aria-label={`探索：${h.label}`} onClick={() => scene3DRef.current?.goTo(h.id)}>
-                    <span>{String(index + 1).padStart(2, "0")}</span>
-                    {h.label}
-                    {room.inspected.includes(h.id) && <Check size={12} />}
-                  </button>
-                ))}
-              </div>
-              <div className="temple-message" role="status">
-                <span>
-                  <Compass size={18} />
-                </span>
-                <p>{message}</p>
-              </div>
-            </div>
-            <aside className="temple-sidebar">
-              <div className="temple-traveler"><img src={asset('images/temple/items/traveler-portrait.png')} alt="旅人，身着蓝色披风与兜帽，携带探索背包"/><div><span>星渊旅人</span><b>寻找失落的回响</b><small>第 {level.id} 殿 · {sceneProgress.completed}/{sceneProgress.total} 装置已响应</small></div></div>
-              <div className="temple-objective">
-                <span className="temple-eyebrow">YOUR NEXT STEP</span>
-                <h2>本关目标</h2>
-                <p>{level.objective}</p>
-                <div className="temple-objective-progress">
-                  <span>
-                    {room.solved ? (
-                      <Check size={14} />
-                    ) : (
-                      <LockKeyhole size={14} />
-                    )}
-                    {room.solved ? "门的封印已解除" : "封印尚未解除"}
-                  </span>
-                  <b>
-                    {room.inspected.length} / {level.hotspots.length} 探索点
-                  </b>
-                </div>
-                <div className="temple-step-track">{level.sceneInteractions.map((step,index) => <button key={step.id} className={room.sceneSteps.includes(step.id)?'done':''} onClick={()=>scene3DRef.current?.goTo(step.hotspotId)}><span>{room.sceneSteps.includes(step.id)?<Check size={12}/>:index+1}</span><b>{step.label}</b></button>)}</div>
-              </div>
-              <div className="temple-inventory">
-                <div className="temple-panel-heading">
-                  <h2>
-                    <img className="temple-bag-icon" src={asset('images/temple/items/backpack.png')} alt="探索背包" />
-                    随身遗物
-                  </h2>
-                  <span>{inventory.length}</span>
-                </div>
-                {inventory.length ? (
-                  <div className="temple-items">
-                    {inventory.map((item) => (
-                      <div key={item.id} className="temple-item">
-                        <img className="temple-key-inventory" src={asset(`images/temple/items/${item.id}.png`)} alt={item.name} />
-                        <span>{item.name}</span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="temple-empty-bag">
-                    <img src={asset('images/temple/items/backpack.png')} alt="空的探索背包" />
-                    <span>背包还是空的</span>
-                    <small>走近场景中的物件，收取遗物。</small>
-                  </div>
-                )}
-              </div>
-              <button
-                className="temple-journal-button"
-                onClick={() => setOverlay({ kind: "journal" })}
-              >
-                <BookOpen size={19} />
-                <span>
-                  探索手记<small>{inspected.length} 条本关记录</small>
-                </span>
-                <ChevronRight size={17} />
-              </button>
-              <div className="temple-hint">
-                <div>
-                  <HelpCircle size={17} />
-                  <h2>需要一点指引？</h2>
-                </div>
-                <p>
-                  {room.hintsUsed
-                    ? level.hints[
-                        Math.min(room.hintsUsed, level.hints.length) - 1
-                      ]
-                    : "线索藏在你身边。先观察碑文、陈设和遗留的物品。"}
-                </p>
-                <button onClick={() => act({ type: "hint" })}>
-                  {room.hintsUsed ? "再给一点提示" : "获取一条提示"}
-                  <ArrowRight size={14} />
-                </button>
-              </div>
-              <p className="temple-save-label">
-                {saveError ? "进度暂未保存" : "进度自动保存在此浏览器"}
-              </p>
-              <div className="temple-music-strip">
-                <Music2 size={15} />
-                <span>{musicAudible ? "神庙的声音" : "音乐已静默"}<small>{music.state.title}</small></span>
-                <button aria-label={musicAudible ? "静音背景音乐" : "开启背景音乐"} onClick={music.toggleMusic}>
-                  {musicAudible ? <Volume2 size={16} /> : <VolumeX size={16} />}
-                </button>
-              </div>
-              {music.state.error && <p className="temple-audio-note" role="status">{music.state.error}</p>}
-            </aside>
-          </div>
-          <div className="temple-depth">
-            <span>外庭</span>
-            <div>
-              {TEMPLE_LEVELS.map((l) => (
-                <i
-                  key={l.id}
-                  className={`${l.id === level.id ? "current" : ""} ${l.id <= completed ? "passed" : ""}`}
-                  title={l.title}
-                />
-              ))}
-            </div>
-            <span>星渊之心</span>
-          </div>
+          <div className={`temple-game-toast ${toastVisible && !overlay && !showEnding ? 'is-visible' : ''}`} role="status" aria-live="polite"><Compass size={16}/><p>{message}</p></div>
+          {transition && <div className="temple-game-transition" role="status"><span className="temple-loading-orbit"/><p>走向神庙深处…</p></div>}
         </main>
       )}
       {saveError && (
@@ -483,6 +413,7 @@ export default function TempleGame() {
       )}
       {overlay && (
         <TempleDialog
+          key={overlay.kind}
           title={
             overlay.kind === "object"
               ? selectedObject?.label || "观察"
@@ -494,12 +425,30 @@ export default function TempleGame() {
                     ? "探索手记"
                     : overlay.kind === "inventory"
                       ? "随身背包"
+                    : overlay.kind === "hint"
+                      ? "探索指引"
                     : overlay.kind === "audio"
                       ? "神庙的声音"
                     : "旅途稍歇"
           }
           onClose={closeOverlay}
         >
+          {overlay.kind === 'hint' && <div className="temple-guide-panel">
+            <div className="temple-objective">
+              <span className="temple-eyebrow">YOUR NEXT STEP · H</span>
+              <h3>{level.title}</h3><p>{level.objective}</p>
+              <div className="temple-objective-progress"><span>{room.solved ? <Check size={14}/> : <LockKeyhole size={14}/>}{room.solved ? '封印已解除' : '封印尚未解除'}</span><b>{sceneProgress.completed} / {sceneProgress.total} 装置</b></div>
+              <div className="temple-step-track">{level.sceneInteractions.map((step,index) => <button key={step.id} disabled={!sceneReady} className={room.sceneSteps.includes(step.id)?'done':''} onClick={() => walkTo(step.hotspotId)}><span>{room.sceneSteps.includes(step.id)?<Check size={12}/>:index+1}</span><b>{step.label}</b></button>)}</div>
+            </div>
+            <div className="temple-hint"><div><HelpCircle size={17}/><h3>需要一点指引？</h3></div><p>{room.hintsUsed ? level.hints[Math.min(room.hintsUsed, level.hints.length)-1] : '线索藏在你身边。先观察碑文、陈设和遗留的物品。'}</p><button onClick={() => act({type:'hint'})}>{room.hintsUsed ? '再给一点提示' : '获取一条提示'}<ArrowRight size={14}/></button></div>
+            <details className="temple-guide-routes"><summary>探索点与辅助步行</summary><p>选择一个地点，收起面板后沿实际路径步行靠近。手动行走或转头可随时取消引导。</p>
+              {!sceneReady && <p role="status">场景正在加载，完成后即可选择辅助步行。</p>}
+              <div className="temple-explore-list" aria-label="本关探索点">{level.hotspots.map((h,index) => <button key={h.id} disabled={!sceneReady} aria-label={`探索：${h.label}`} onClick={() => walkTo(h.id)}><span>{String(index+1).padStart(2,'0')}</span>{h.label}{room.inspected.includes(h.id)&&<Check size={12}/>}</button>)}</div>
+              <div className="temple-guide-destinations"><button className="temple-button temple-secondary" disabled={!sceneReady} onClick={() => walkTo('@mechanism')}><Sparkles size={16}/>靠近机关</button><button className="temple-button temple-secondary" disabled={!sceneReady} onClick={() => walkTo('@exit')}><DoorOpen size={16}/>靠近封印之门</button></div>
+            </details>
+            <button className="temple-button temple-secondary" aria-pressed={showMarkers} onClick={() => setShowMarkers(v => !v)}><Eye size={16}/>{showMarkers ? '隐藏探索标记' : '显示探索标记'}</button>
+            <p className="temple-panel-key-note">再按 H 收起指引，继续寻找身边的线索。</p>
+          </div>}
           {overlay.kind === "object" && selectedObject && (
             <div className="temple-object-detail">
               <div className="temple-object-emblem">
@@ -655,8 +604,7 @@ export default function TempleGame() {
                   className="temple-button temple-primary"
                   onClick={() => {
                     if (act({ type: "solve" }).ok) {
-                      setOverlay(null);
-                      sceneRef.current?.scrollIntoView({ block: "center", behavior: reducedMotion ? "instant" : "smooth" });
+                      closeOverlay();
                     }
                   }}
                   disabled={room.solved}
@@ -747,7 +695,16 @@ export default function TempleGame() {
           )}
           {overlay.kind === "pause" && (
             <div className="temple-pause">
-              <div className="temple-visual-settings"><label>场景与特效品质<select value={quality} aria-label="场景与特效品质" onChange={e=>setQuality(e.target.value as VfxQuality)}><option value="low">流畅</option><option value="medium">均衡</option><option value="high">华丽</option></select></label><label className="temple-motion-option"><input type="checkbox" checked={reducedMotion} onChange={e=>setReducedMotion(e.target.checked)}/>减弱动态效果</label><small>第一人称：WASD行走，拖动场景或锁定鼠标环顾，E探索准星指向的物件。Esc释放鼠标，暂停菜单可暂歇旅程。触屏：左侧方向按钮行走，滑动场景环顾。下方探索点可引导你步行靠近物件。</small></div>
+              <div className="temple-pause-panels">
+                <button onClick={() => openOverlay({kind:'hint'},true)}><HelpCircle size={18}/>探索指引<kbd>H</kbd></button>
+                <button onClick={() => openOverlay({kind:'inventory'},true)}><Backpack size={18}/>随身背包<kbd>B</kbd></button>
+                <button onClick={() => openOverlay({kind:'journal'},true)}><BookOpen size={18}/>探索手记<kbd>J</kbd></button>
+                <button onClick={() => openOverlay({kind:'map'},true)}><Map size={18}/>神庙地图<kbd>M</kbd></button>
+                <button onClick={() => openOverlay({kind:'audio'},true)}><Music2 size={18}/>音乐设置</button>
+                <button aria-pressed={fullscreen} onClick={toggleFullscreen}>{fullscreen ? <Minimize size={18}/> : <Maximize size={18}/>}{fullscreen ? '退出浏览器全屏' : '浏览器全屏'}<kbd>F</kbd></button>
+              </div>
+              <details className="temple-controls-help"><summary>操作说明</summary><dl><dt>WASD / 方向键</dt><dd>随视线方向行走</dd><dt>鼠标拖动 / 自由环顾</dt><dd>观察四周；锁定时 Esc 释放鼠标并暂停</dd><dt>E / 点击物件</dt><dd>探索准星附近的实物</dd><dt>H · B · J · M</dt><dd>提示、背包、手记、地图；同键收起面板</dd><dt>F · Esc</dt><dd>浏览器全屏、关闭面板或暂停</dd></dl><p>触屏：左手按方向按钮，右手滑动环顾。右上角菜单提供所有面板入口。探索指引内也可选择地点辅助步行。</p></details>
+              <div className="temple-visual-settings"><label>场景与特效品质<select value={quality} aria-label="场景与特效品质" onChange={e=>setQuality(e.target.value as VfxQuality)}><option value="low">流畅</option><option value="medium">均衡</option><option value="high">华丽</option></select></label><label className="temple-motion-option"><input type="checkbox" checked={reducedMotion} onChange={e=>setReducedMotion(e.target.checked)}/>减弱动态效果</label></div>
               <p>你的旅程已走过 {completed} 道门。进度会保存在当前浏览器。</p>
               <button
                 className="temple-button temple-primary"

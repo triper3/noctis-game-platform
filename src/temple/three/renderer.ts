@@ -27,7 +27,7 @@ import { TempleOcclusionPass } from './temple-occlusion-pass';
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`;
 interface Options { paused: boolean; inputEnabled: boolean; quality: VfxQuality; reducedMotion: boolean; markers: boolean }
-interface Callbacks { onInteract(id: string): void; onFeedback(message: string): void; onNear(label: string): void; onProgress(message: string): void; onPointerLock(locked: boolean): void }
+interface Callbacks { onInteract(id: string): void; onFeedback(message: string): void; onNear(label: string): void; onProgress(message: string): void; onPointerLock(locked: boolean): void; onPointerUnlock(): void }
 interface Anchor { id: string; label: string; position: THREE.Vector3; focus: THREE.Vector3; group: THREE.Group; marker: THREE.Sprite; item?: string }
 const point = (p: readonly number[]) => new THREE.Vector3(p[0], p[1], p[2]);
 
@@ -39,6 +39,7 @@ export class TempleRenderer {
   private drag: { id: number; x: number; y: number; startX: number; startY: number; moved: boolean } | null = null;
   private lastFocus = 0;
   private interactionBusy = false;
+  private intentionalUnlock = false;
   private interactionUntil = 0;
   private composer: EffectComposer;
   private bloom: UnrealBloomPass;
@@ -350,7 +351,7 @@ export class TempleRenderer {
       if (this.disposed || !this.options.inputEnabled || this.options.paused) this.releasePointerLook();
     } catch { if(!this.disposed)this.callbacks.onFeedback('鼠标锁定未开启；按住画面拖动环顾，或再次点击“自由环顾”。'); }
   }
-  releasePointerLook() { if(document.pointerLockElement===this.renderer.domElement) document.exitPointerLock(); }
+  releasePointerLook() { if(document.pointerLockElement===this.renderer.domElement) { this.intentionalUnlock = true; document.exitPointerLock(); } }
   getPointerLocked() { return document.pointerLockElement===this.renderer.domElement; }
   private clearInput() { this.keys.clear(); this.stick={x:0,z:0}; this.path=[]; this.pending=''; this.triedApproaches.clear(); this.drag=null; }
   private setNear(id: string) { if(id!==this.near){this.near=id;this.callbacks.onNear(this.anchors.get(id)?.label??'');} }
@@ -513,21 +514,26 @@ export class TempleRenderer {
   private bindInput() {
     const listen=(target:EventTarget,name:string,fn:EventListener)=>{target.addEventListener(name,fn);this.disposers.push(()=>target.removeEventListener(name,fn));};
     const enabled=()=>this.options.inputEnabled&&!this.options.paused&&!this.interactionBusy&&!document.hidden&&!document.querySelector('dialog[open]');
-    listen(window,'keydown',(event)=>{ const e=event as KeyboardEvent;if(!enabled()||e.altKey||e.ctrlKey||e.metaKey)return;if(e.target instanceof HTMLElement&&e.target.matches('input,textarea,select,button,a,[contenteditable=true]'))return;const key=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','e'].includes(key)){e.preventDefault();if(key==='e'&&!e.repeat)this.interactNearby();else this.keys.add(key);} });
+    listen(window,'keydown',(event)=>{ const e=event as KeyboardEvent;if(!enabled()||e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;if(e.target instanceof Element&&e.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;const key=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','e'].includes(key)){e.preventDefault();if(key==='e'){if(!e.repeat)this.interactNearby();}else this.keys.add(key);} });
     listen(window,'keyup',event=>this.keys.delete((event as KeyboardEvent).key.toLowerCase()));
     listen(window,'blur',()=>{this.clearInput();this.releasePointerLook();});
     listen(document,'visibilitychange',()=>{if(document.hidden){this.clearInput();this.releasePointerLook();}this.last=0;});
+    let wasLocked = false;
     listen(document,'pointerlockchange',()=>{
       const locked=this.getPointerLocked();
       if(locked&&!enabled()){this.releasePointerLook();return;}
       if(!locked){this.keys.clear();this.stick={x:0,z:0};this.drag=null;}
       this.callbacks.onPointerLock(locked);
+      if (wasLocked && !locked && !this.intentionalUnlock && enabled()) this.callbacks.onPointerUnlock();
+      if (!locked) this.intentionalUnlock = false;
+      wasLocked = locked;
       if(locked)this.host.focus({preventScroll:true});
     });
     listen(document,'pointerlockerror',()=>{if(!this.disposed)this.callbacks.onFeedback('可以按住画面拖动环顾；浏览器允许后可再次开启自由环顾。');});
     listen(document,'mousemove',event=>{
       if(!enabled()||!this.getPointerLocked())return;
       const e=event as MouseEvent;this.look=applyFirstPersonLook(this.look,e.movementX,e.movementY);
+      if (e.movementX || e.movementY) { this.path.length = 0; this.pending = ''; }
     });
     listen(this.host,'contextmenu',e=>e.preventDefault());
     listen(this.renderer.domElement,'pointerdown',event=>{
