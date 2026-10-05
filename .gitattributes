@@ -8,3 +8,4 @@
 *.glb binary
 *.png binary
 *.webp binary
+*.part binary

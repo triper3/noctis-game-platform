@@ -17,12 +17,12 @@
       "id": "forest-letters",
       "title": "林间来信",
       "subtitle": "LET THE WORLD SLOW DOWN",
-      "description": "为未来的休闲治愈游戏预留的作品位。暂未提供游戏内容，等待一个适合慢慢展开的故事。",
+      "description": "走进六百米森林，以第一人称认识旅行家、渔夫和林间小动物。拆开不必急着回复的信，听风、看水，让风景随来信轻轻改变。Windows 独立游戏。",
       "genre": "休闲治愈",
-      "status": "planned",
+      "status": "ready",
       "theme": "emerald",
       "cover": "images/covers/forest-letters.webp",
-      "launchUrl": "",
+      "launchUrl": "./#/games/forest-letters",
       "featured": false
     },
     {

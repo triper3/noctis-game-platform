@@ -56,7 +56,8 @@ beforeEach(() => {
 });
 
 test("old built-in slots upgrade without replacing user edits or added games", () => {
-  const old = DEFAULT_GAMES.map((entry, index) => ({ ...entry, status: "planned" as const, cover: "", launchUrl: "", ...(index === 0 ? { description: "为未来的探索冒险游戏预留的作品位。这里将承载下一段旅程，具体内容与上线时间待定。" } : {}) }));
+  const descriptions = ["为未来的探索冒险游戏预留的作品位。这里将承载下一段旅程，具体内容与上线时间待定。", "为未来的休闲治愈游戏预留的作品位。暂未提供游戏内容，等待一个适合慢慢展开的故事。", "为未来的策略模拟游戏预留的作品位。玩法与制作计划尚待确定，目前不可游玩。"];
+  const old = DEFAULT_GAMES.map((entry, index) => ({ ...entry, status: "planned" as const, cover: "", launchUrl: "", description: descriptions[index] }));
   const all = upgradeBundledCatalog(old);
   assert.equal(all.updated, 3);
   assert.deepEqual(all.games, DEFAULT_GAMES);
@@ -79,7 +80,7 @@ function game(overrides: Partial<GameSlot> = {}): GameSlot {
   return { ...DEFAULT_GAMES[0], ...overrides };
 }
 
-test("shipped catalog and fallback agree, with one playable adventure and two planned slots", () => {
+test("shipped catalog and fallback agree, with an adventure and native forest entry", () => {
   const file = readFileSync(
     new URL("../public/data/games.json", import.meta.url),
     "utf8",
@@ -88,10 +89,19 @@ test("shipped catalog and fallback agree, with one playable adventure and two pl
   assert.equal(DEFAULT_GAMES.length, 3);
   assert.equal(DEFAULT_GAMES[0].status, "ready");
   assert.equal(DEFAULT_GAMES[0].launchUrl, "./#/play/stellar-echo");
-  assert.ok(DEFAULT_GAMES.slice(1).every(entry => entry.status === "planned" && entry.launchUrl === ""));
+  assert.equal(DEFAULT_GAMES[1].launchUrl, "./#/games/forest-letters");
+  assert.equal(DEFAULT_GAMES[1].status, "ready");
+  assert.equal(DEFAULT_GAMES[2].status, "planned");
+  assert.equal(DEFAULT_GAMES[2].launchUrl, "");
   assert.equal(new Set(DEFAULT_GAMES.map(entry => entry.cover)).size, 3);
   assert.ok(DEFAULT_GAMES.every(entry => entry.cover.endsWith(".webp")));
   assert.deepEqual(parseCatalog(exportCatalog(DEFAULT_GAMES)), DEFAULT_GAMES);
+});
+
+test("the untouched 0.7 forest slot upgrades while personally edited forest slots survive", () => {
+  const old = { ...DEFAULT_GAMES[1], description: "为未来的休闲治愈游戏预留的作品位。暂未提供游戏内容，等待一个适合慢慢展开的故事。", status: "planned" as const, launchUrl: "" };
+  const edited = { ...old, title: "我的林间作品" };
+  assert.deepEqual(upgradeBundledCatalog([old, edited]), { games: [DEFAULT_GAMES[1], edited], updated: 1 });
 });
 
 test("URLs reject unsafe schemes and browser slash ambiguities for links and covers", () => {

@@ -985,7 +985,7 @@ export default function App() {
               </div>
             )}
             <div className="detail-actions">
-              {detail.status === "ready" && detail.launchUrl ? (
+              {(detail.status === "ready" || detail.id === "forest-letters") && detail.launchUrl ? (
                 <a
                   href={detail.launchUrl}
                   target="_blank"
@@ -993,7 +993,7 @@ export default function App() {
                   className="button primary"
                 >
                   <Gamepad2 size={18} />
-                  开始游戏
+                  {detail.id === "forest-letters" ? "查看 Windows 游戏" : "开始游戏"}
                   <ExternalLink size={14} />
                 </a>
               ) : (

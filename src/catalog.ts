@@ -54,12 +54,12 @@ export const DEFAULT_GAMES: GameSlot[] = [
     title: "林间来信",
     subtitle: "LET THE WORLD SLOW DOWN",
     description:
-      "为未来的休闲治愈游戏预留的作品位。暂未提供游戏内容，等待一个适合慢慢展开的故事。",
+      "走进六百米森林，以第一人称认识旅行家、渔夫和林间小动物。拆开不必急着回复的信，听风、看水，让风景随来信轻轻改变。Windows 独立游戏。",
     genre: "休闲治愈",
-    status: "planned",
+    status: "ready",
     theme: "emerald",
     cover: "images/covers/forest-letters.webp",
-    launchUrl: "",
+    launchUrl: "./#/games/forest-letters",
     featured: false,
   },
   {
@@ -98,17 +98,25 @@ const GAME_FIELDS = new Set([
 
 // Upgrade only byte-for-byte equivalent old built-ins; user edits and added slots stay intact.
 export function upgradeBundledCatalog(games: GameSlot[]): { games: GameSlot[]; updated: number } {
+  const originalDescriptions = [
+    "为未来的探索冒险游戏预留的作品位。这里将承载下一段旅程，具体内容与上线时间待定。",
+    "为未来的休闲治愈游戏预留的作品位。暂未提供游戏内容，等待一个适合慢慢展开的故事。",
+    "为未来的策略模拟游戏预留的作品位。玩法与制作计划尚待确定，目前不可游玩。",
+  ];
   const legacy = DEFAULT_GAMES.map((entry, index) => ({
     ...entry,
     status: "planned" as const,
     cover: "",
     launchUrl: "",
-    ...(index === 0 ? { description: "为未来的探索冒险游戏预留的作品位。这里将承载下一段旅程，具体内容与上线时间待定。" } : {}),
+    description: originalDescriptions[index],
   }));
+  const previousForest = { ...legacy[1], cover: "images/covers/forest-letters.webp" };
   let updated = 0;
   return { games: games.map(entry => {
     const index = legacy.findIndex(old => old.id === entry.id);
-    if (index < 0 || !Object.keys(legacy[index]).every(key => entry[key as keyof GameSlot] === legacy[index][key as keyof GameSlot])) return entry;
+    if (index < 0) return entry;
+    const originals = index === 1 ? [legacy[index], previousForest] : [legacy[index]];
+    if (!originals.some(old => Object.keys(old).every(key => entry[key as keyof GameSlot] === old[key as keyof GameSlot]))) return entry;
     updated++;
     return { ...DEFAULT_GAMES[index] };
   }), updated };
@@ -287,7 +295,7 @@ export async function loadCatalog(): Promise<{
     if (stored !== null) {
       try {
         const migrated = upgradeBundledCatalog(parseCatalog(stored));
-        return { games: migrated.games, ...(migrated.updated ? { warning: "内置作品已更新：星渊回响现可游玩，三个封面已升级。你修改过的槽位和新增作品均已保留。" } : {}) };
+        return { games: migrated.games, ...(migrated.updated ? { warning: "内置作品已更新。你修改过的槽位和新增作品均已保留。" } : {}) };
       } catch (error) {
         const detail =
           error instanceof Error ? error.message : "数据格式不正确。";

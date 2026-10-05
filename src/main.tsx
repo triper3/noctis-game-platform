@@ -4,6 +4,7 @@ import App from "./App";
 import "./styles.css";
 
 const TempleGame = lazy(() => import("./temple/TempleGame"));
+const ForestLanding = lazy(() => import("./forest/ForestLanding"));
 function Root() {
   const [hash, setHash] = useState(window.location.hash);
   useEffect(() => {
@@ -11,6 +12,7 @@ function Root() {
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
+  if (hash === "#/games/forest-letters") return <Suspense fallback={<div className="game-loading" role="status">正在展开林间来信…</div>}><ForestLanding /></Suspense>;
   return hash === "#/play/stellar-echo" ? (
     <Suspense
       fallback={
