@@ -25,20 +25,21 @@ export function validateForestManifest(input: unknown): ForestDownloadManifest {
   if (!Array.isArray(value.parts) || value.parts.length < 1 || value.parts.length > 999) throw new Error("下载片段清单不正确。");
   let sum = 0;
   const entries = value.parts;
+  const usesVolumes = entries.some((entry) => entry && typeof entry === "object" && (entry as Record<string, unknown>).volume !== undefined);
   const parts: ForestDownloadPart[] = entries.map((entry: unknown, ordinal: number) => {
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error("下载片段格式不正确。");
     const part = entry as Record<string, unknown>;
     const index = ordinal + 1;
     const expected = `${DOWNLOAD_ROOT}${value.fileName}.part${String(index).padStart(3, "0")}`;
     if (part.index !== index || part.path !== expected) throw new Error("下载片段顺序或路径不正确。");
-    if (part.volume !== undefined && part.volume !== (index <= 13 ? "a" : "b")) throw new Error("下载文件卷不正确。");
-    if (part.volume !== undefined && (value.version !== "0.1.0" || entries.length !== 25)) throw new Error("下载文件卷版本不正确。");
+    const expectedVolume = index <= 12 ? "a" : index === 13 ? undefined : "b";
+    if (usesVolumes && part.volume !== expectedVolume) throw new Error("下载文件卷不正确。");
+    if (usesVolumes && (value.version !== "0.1.0" || entries.length !== 25)) throw new Error("下载文件卷版本不正确。");
     if (!Number.isSafeInteger(part.bytes) || (part.bytes as number) <= 0 || (part.bytes as number) > PART_LIMIT) throw new Error("单个下载片段超过允许大小。");
     if (typeof part.sha256 !== "string" || !SHA_PATTERN.test(part.sha256)) throw new Error("下载片段校验信息缺失。");
     sum += part.bytes as number;
     return { index, path: expected, bytes: part.bytes as number, sha256: part.sha256.toLowerCase(), ...(part.volume === undefined ? {} : { volume: part.volume as "a" | "b" }) };
   });
-  if (parts.some((part) => part.volume !== undefined) && parts.some((part) => part.volume === undefined)) throw new Error("下载文件卷清单不完整。");
   if (sum !== value.totalBytes) throw new Error("下载片段总大小与正式包不一致。");
   return { schema: 1, status: "ready", version: value.version, fileName: value.fileName, totalBytes: sum, sha256: value.sha256.toLowerCase(), parts };
 }

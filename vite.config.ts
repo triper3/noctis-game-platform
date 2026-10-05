@@ -16,7 +16,7 @@ export default defineConfig(({ command }) => ({
           const name = prefix + entry.name;
           const file = resolve(directory, entry.name);
           if (entry.isDirectory()) visit(file, name + "/");
-          else if (entry.isFile() && !/^downloads\/forest-letters\/ForestLetters-Windows-v\d+\.\d+\.\d+\.zip\.part\d{3}$/.test(name)) {
+          else if (entry.isFile() && (!/^downloads\/forest-letters\/ForestLetters-Windows-v\d+\.\d+\.\d+\.zip\.part\d{3}$/.test(name) || name === "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part013")) {
             this.emitFile({ type: "asset", fileName: name, source: readFileSync(file) });
           }
         }

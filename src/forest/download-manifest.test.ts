@@ -113,13 +113,14 @@ test("all parts and the combined archive require a complete hexadecimal SHA256",
 
 test("distribution volumes are fixed to the published release and cannot introduce arbitrary origins", () => {
   const release = manifest(Array.from({ length: 25 }, () => 1));
-  release.parts.forEach((part) => { part.volume = part.index <= 13 ? "a" : "b"; });
-  assert.deepEqual(validateForestManifest(release).parts.map((part) => part.volume), [...Array(13).fill("a"), ...Array(12).fill("b")]);
+  release.parts.forEach((part) => { if (part.index !== 13) part.volume = part.index <= 12 ? "a" : "b"; });
+  assert.deepEqual(validateForestManifest(release).parts.map((part) => part.volume), [...Array(12).fill("a"), undefined, ...Array(12).fill("b")]);
   for (const volume of ["c", "https://evil.example", "a/../b", null, 1, ""]) {
     const invalid = structuredClone(release);Reflect.set(invalid.parts[0], "volume", volume);
     assert.throws(() => validateForestManifest(invalid));
   }
   const wrongVolume = structuredClone(release);wrongVolume.parts[13].volume = "a";assert.throws(() => validateForestManifest(wrongVolume));
+  const wrongLocal = structuredClone(release);wrongLocal.parts[12].volume = "a";assert.throws(() => validateForestManifest(wrongLocal));
   const mixed = structuredClone(release);delete mixed.parts[0].volume;assert.throws(() => validateForestManifest(mixed));
   const otherVersion = structuredClone(release);otherVersion.version = "0.2.0";otherVersion.fileName = "ForestLetters-Windows-v0.2.0.zip";
   otherVersion.parts.forEach((part) => { part.path = part.path.replace("v0.1.0", "v0.2.0"); });
