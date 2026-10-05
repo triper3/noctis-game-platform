@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowUpRight, BookOpen, Check, Compass, Download, Feather, H
 import "./forest.css";
 import { DOWNLOAD_ROOT, MANIFEST_LIMIT, MEMORY_LIMIT, validateForestManifest } from "./download-manifest.ts";
 import type { ForestDownloadManifest } from "./download-manifest.ts";
+import { createForestDownloadBridge } from "./download-bridge.ts";
 export { validateForestManifest } from "./download-manifest.ts";
 export type { ForestDownloadPart, ForestDownloadManifest } from "./download-manifest.ts";
 const BASE = import.meta.env.BASE_URL;
@@ -120,6 +121,7 @@ export default function ForestLanding() {
     if (!manifest || controller.current) return;
     if (!crypto?.subtle) { setTransfer({ ...INITIAL, phase: "error", message: "此页面需要 HTTPS 和支持文件校验的浏览器。" }); return; }
     const abort = new AbortController(); controller.current = abort;
+    const bridge = createForestDownloadBridge(abort.signal);
     let writer: SaveWriter | null = null;
     const blocks: ArrayBuffer[] = [];
     const update = (next: TransferState) => { if (alive.current) setTransfer(next); };
@@ -136,8 +138,7 @@ export default function ForestLanding() {
       for (const part of manifest.parts) {
         if (abort.signal.aborted) throw new DOMException("Cancelled", "AbortError");
         update({ phase: "downloading", completed, total: manifest.totalBytes, part: part.index, message: `正在下载 ${part.index} / ${manifest.parts.length}，可随时取消。` });
-        const response = await fetch(trustedUrl(part.path), { signal: abort.signal, cache: "no-store", credentials: "same-origin", redirect: "error" });
-        const bytes = await readBounded(response, part.bytes, abort.signal, true);
+        const bytes = part.volume ? await bridge.readPart(part) : await readBounded(await fetch(trustedUrl(part.path), { signal: abort.signal, cache: "no-store", credentials: "same-origin", redirect: "error" }), part.bytes, abort.signal, true);
         update({ phase: "verifying", completed, total: manifest.totalBytes, part: part.index, message: `正在校验第 ${part.index} 个片段。` });
         const digest = hex(await crypto.subtle.digest("SHA-256", bytes));
         if (abort.signal.aborted) throw new DOMException("Cancelled", "AbortError");
@@ -164,7 +165,7 @@ export default function ForestLanding() {
       if (writer) { try { await writer.abort(error); } catch { /* Browser owns the temporary write; preserve the original failure. */ } }
       const cancelled = abort.signal.aborted || (error instanceof DOMException && error.name === "AbortError");
       update({ ...INITIAL, phase: cancelled ? "cancelled" : "error", total: manifest.totalBytes, message: cancelled ? "已取消。未完成的片段没有作为游戏包保存，可以重新开始。" : error instanceof Error ? error.message : "没有完成下载，请稍后重试。" });
-    } finally { blocks.length = 0; if (controller.current === abort) controller.current = null; }
+    } finally { bridge.close(); blocks.length = 0; if (controller.current === abort) controller.current = null; }
   }
 
   return (

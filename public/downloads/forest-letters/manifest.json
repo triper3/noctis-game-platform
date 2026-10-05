@@ -10,151 +10,176 @@
       "index": 1,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part001",
       "bytes": 20971520,
-      "sha256": "289310185e50cb7d0bf3adbb28bb0241970b718dcf585854c9ce9adf3d144765"
+      "sha256": "289310185e50cb7d0bf3adbb28bb0241970b718dcf585854c9ce9adf3d144765",
+      "volume": "a"
     },
     {
       "index": 2,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part002",
       "bytes": 20971520,
-      "sha256": "b13c027105d0005e7e41d9dde5cf1ed90e2e8ba46c75803eae0583ed60cfe1b5"
+      "sha256": "b13c027105d0005e7e41d9dde5cf1ed90e2e8ba46c75803eae0583ed60cfe1b5",
+      "volume": "a"
     },
     {
       "index": 3,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part003",
       "bytes": 20971520,
-      "sha256": "3fb423d71823a1da09763c3ad243ed6e3c8c81ab0a50de3284a8ee642a7dcb5c"
+      "sha256": "3fb423d71823a1da09763c3ad243ed6e3c8c81ab0a50de3284a8ee642a7dcb5c",
+      "volume": "a"
     },
     {
       "index": 4,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part004",
       "bytes": 20971520,
-      "sha256": "1c01da4e4bd114778424d62580a1e299eec30bbbb3da99bb394aed3987a3d281"
+      "sha256": "1c01da4e4bd114778424d62580a1e299eec30bbbb3da99bb394aed3987a3d281",
+      "volume": "a"
     },
     {
       "index": 5,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part005",
       "bytes": 20971520,
-      "sha256": "fba16091d064e671825a3a4ccc79b4cc1108e7023b7a39f250eed90ad6cc67be"
+      "sha256": "fba16091d064e671825a3a4ccc79b4cc1108e7023b7a39f250eed90ad6cc67be",
+      "volume": "a"
     },
     {
       "index": 6,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part006",
       "bytes": 20971520,
-      "sha256": "dd6a7ebaa6c933aeeed7bc585009087aed6283a808003ea3e54235d535f6e951"
+      "sha256": "dd6a7ebaa6c933aeeed7bc585009087aed6283a808003ea3e54235d535f6e951",
+      "volume": "a"
     },
     {
       "index": 7,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part007",
       "bytes": 20971520,
-      "sha256": "a16b50be833222945615565c56736399e7c583b4f3ea4df96cffc560a81b640f"
+      "sha256": "a16b50be833222945615565c56736399e7c583b4f3ea4df96cffc560a81b640f",
+      "volume": "a"
     },
     {
       "index": 8,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part008",
       "bytes": 20971520,
-      "sha256": "b883759d8fbd376ccd8d34d309626910197d76fb5dbdaeeccd98a4e9403c1f27"
+      "sha256": "b883759d8fbd376ccd8d34d309626910197d76fb5dbdaeeccd98a4e9403c1f27",
+      "volume": "a"
     },
     {
       "index": 9,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part009",
       "bytes": 20971520,
-      "sha256": "0b8ccfc7b1d8993f35e7ffbdbbcb38b65fac2a17e07ad355661aa523ab3851ef"
+      "sha256": "0b8ccfc7b1d8993f35e7ffbdbbcb38b65fac2a17e07ad355661aa523ab3851ef",
+      "volume": "a"
     },
     {
       "index": 10,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part010",
       "bytes": 20971520,
-      "sha256": "657350363d28e1e1bfa19ea4e67ea3f42565797f405e2ebde5f83a44fd27313e"
+      "sha256": "657350363d28e1e1bfa19ea4e67ea3f42565797f405e2ebde5f83a44fd27313e",
+      "volume": "a"
     },
     {
       "index": 11,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part011",
       "bytes": 20971520,
-      "sha256": "1945baf2faf4905e713ab8b36d6bfd05be38543041f58621561d771fe70599d3"
+      "sha256": "1945baf2faf4905e713ab8b36d6bfd05be38543041f58621561d771fe70599d3",
+      "volume": "a"
     },
     {
       "index": 12,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part012",
       "bytes": 20971520,
-      "sha256": "652203a191d675167af4a1ca22e961d4f37ff7b12566d58747b79310c07e580a"
+      "sha256": "652203a191d675167af4a1ca22e961d4f37ff7b12566d58747b79310c07e580a",
+      "volume": "a"
     },
     {
       "index": 13,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part013",
       "bytes": 20971520,
-      "sha256": "167abc0b564ad3a4ab5e854adbb2b292d3a8b3f209170707f8319a9066b6640a"
+      "sha256": "167abc0b564ad3a4ab5e854adbb2b292d3a8b3f209170707f8319a9066b6640a",
+      "volume": "a"
     },
     {
       "index": 14,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part014",
       "bytes": 20971520,
-      "sha256": "5e124483095040b604eace5d273a8f1baaa334423c67da6df9c5ef59d8afaadb"
+      "sha256": "5e124483095040b604eace5d273a8f1baaa334423c67da6df9c5ef59d8afaadb",
+      "volume": "b"
     },
     {
       "index": 15,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part015",
       "bytes": 20971520,
-      "sha256": "afaaf31f0b75bfbc7d786ead9b443447338162d4cf714640f2f953c7389a0119"
+      "sha256": "afaaf31f0b75bfbc7d786ead9b443447338162d4cf714640f2f953c7389a0119",
+      "volume": "b"
     },
     {
       "index": 16,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part016",
       "bytes": 20971520,
-      "sha256": "cb42e6d0a4fd64eb03ecb4f3b761b0de82adcbdfdbf911adb0e444698a1ceacc"
+      "sha256": "cb42e6d0a4fd64eb03ecb4f3b761b0de82adcbdfdbf911adb0e444698a1ceacc",
+      "volume": "b"
     },
     {
       "index": 17,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part017",
       "bytes": 20971520,
-      "sha256": "673d8a0b58af9617609b020cdaa2657400e15e16feb271a9298a2b6a2cf91e01"
+      "sha256": "673d8a0b58af9617609b020cdaa2657400e15e16feb271a9298a2b6a2cf91e01",
+      "volume": "b"
     },
     {
       "index": 18,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part018",
       "bytes": 20971520,
-      "sha256": "3503d821436835d794148b5274ac5ed6431b51b1248a12bcebdad0039873e41d"
+      "sha256": "3503d821436835d794148b5274ac5ed6431b51b1248a12bcebdad0039873e41d",
+      "volume": "b"
     },
     {
       "index": 19,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part019",
       "bytes": 20971520,
-      "sha256": "72503656be302131009dd9a68b066abcb1fb762156bc45cffc3c80181ac4b138"
+      "sha256": "72503656be302131009dd9a68b066abcb1fb762156bc45cffc3c80181ac4b138",
+      "volume": "b"
     },
     {
       "index": 20,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part020",
       "bytes": 20971520,
-      "sha256": "c1177104918a6435fae498a38b28c655b2a8cea4ad2c7e3445495e74b4e9b32f"
+      "sha256": "c1177104918a6435fae498a38b28c655b2a8cea4ad2c7e3445495e74b4e9b32f",
+      "volume": "b"
     },
     {
       "index": 21,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part021",
       "bytes": 20971520,
-      "sha256": "748aadfe51ccb5909ddd06739955a928c5f54514d3ee4c50ba2b0f3e6cf84618"
+      "sha256": "748aadfe51ccb5909ddd06739955a928c5f54514d3ee4c50ba2b0f3e6cf84618",
+      "volume": "b"
     },
     {
       "index": 22,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part022",
       "bytes": 20971520,
-      "sha256": "a4ee5b5d2f8705c238a36645a079f78b60651b60da188acc7378e44b708effe2"
+      "sha256": "a4ee5b5d2f8705c238a36645a079f78b60651b60da188acc7378e44b708effe2",
+      "volume": "b"
     },
     {
       "index": 23,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part023",
       "bytes": 20971520,
-      "sha256": "7a9f53da86813fdf0958e1747d6e9c1f3b2b62dc61e87b3ffe35ce5b48f8ebb3"
+      "sha256": "7a9f53da86813fdf0958e1747d6e9c1f3b2b62dc61e87b3ffe35ce5b48f8ebb3",
+      "volume": "b"
     },
     {
       "index": 24,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part024",
       "bytes": 20971520,
-      "sha256": "23d5913f1ffc2f87f392bc85e7d2fb1876b7328296369228d3aa7ff6993de5c6"
+      "sha256": "23d5913f1ffc2f87f392bc85e7d2fb1876b7328296369228d3aa7ff6993de5c6",
+      "volume": "b"
     },
     {
       "index": 25,
       "path": "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part025",
       "bytes": 17662201,
-      "sha256": "6f46575b9466ed9e09e33f95672ac9699257aaf30c47d14db4b3aede5531a9f8"
+      "sha256": "6f46575b9466ed9e09e33f95672ac9699257aaf30c47d14db4b3aede5531a9f8",
+      "volume": "b"
     }
   ]
 }

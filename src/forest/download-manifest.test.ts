@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createReadStream, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { DOWNLOAD_ROOT, MANIFEST_LIMIT, MEMORY_LIMIT, PART_LIMIT, validateForestManifest } from "./download-manifest.ts";
+import { DOWNLOAD_ROOT, DOWNLOAD_VOLUMES, MANIFEST_LIMIT, MEMORY_LIMIT, PART_LIMIT, validateForestManifest } from "./download-manifest.ts";
 import type { ForestDownloadManifest } from "./download-manifest.ts";
 
 const HASH = "aB".repeat(32);
@@ -109,4 +109,22 @@ test("all parts and the combined archive require a complete hexadecimal SHA256",
     assert.throws(() => validateForestManifest({ ...manifest(), sha256 }));
     const source = manifest();Reflect.set(source.parts[0], "sha256", sha256);assert.throws(() => validateForestManifest(source));
   }
+});
+
+test("distribution volumes are fixed to the published release and cannot introduce arbitrary origins", () => {
+  const release = manifest(Array.from({ length: 25 }, () => 1));
+  release.parts.forEach((part) => { part.volume = part.index <= 13 ? "a" : "b"; });
+  assert.deepEqual(validateForestManifest(release).parts.map((part) => part.volume), [...Array(13).fill("a"), ...Array(12).fill("b")]);
+  for (const volume of ["c", "https://evil.example", "a/../b", null, 1, ""]) {
+    const invalid = structuredClone(release);Reflect.set(invalid.parts[0], "volume", volume);
+    assert.throws(() => validateForestManifest(invalid));
+  }
+  const wrongVolume = structuredClone(release);wrongVolume.parts[13].volume = "a";assert.throws(() => validateForestManifest(wrongVolume));
+  const mixed = structuredClone(release);delete mixed.parts[0].volume;assert.throws(() => validateForestManifest(mixed));
+  const otherVersion = structuredClone(release);otherVersion.version = "0.2.0";otherVersion.fileName = "ForestLetters-Windows-v0.2.0.zip";
+  otherVersion.parts.forEach((part) => { part.path = part.path.replace("v0.1.0", "v0.2.0"); });
+  assert.throws(() => validateForestManifest(otherVersion));
+  const tooFew = manifest([1]);tooFew.parts[0].volume = "a";assert.throws(() => validateForestManifest(tooFew));
+  assert.deepEqual(DOWNLOAD_VOLUMES.map((volume) => volume.origin), ["https://noctis-forest-download-a.xiaoandy16.chatgpt.site", "https://noctis-forest-download-b.xiaoandy16.chatgpt.site"]);
+  assert.ok(DOWNLOAD_VOLUMES.every((volume) => volume.bridgePath === "/download-bridge.html"));
 });
