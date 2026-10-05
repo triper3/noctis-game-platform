@@ -7,7 +7,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --experimental-strip-types --test src/catalog.test.ts src/temple/model.test.ts src/temple/audio.test.ts src/temple/spatial-levels.test.ts src/temple/three/navigation.test.ts src/temple/three/vfx.test.ts src/temple/three/first-person.test.ts src/temple/three/cinematic-config.test.ts src/temple/three/cinematic-architecture.test.ts src/temple/three/raycast-acceleration.test.ts src/temple/game-shortcuts.test.ts src/temple/three/mechanics-state.test.ts src/temple/three/mechanical-stage.test.ts src/temple/three/mechanical-assets.test.ts src/forest/download-manifest.test.ts",
+    "test": "node --experimental-strip-types --test src/catalog.test.ts src/temple/model.test.ts src/temple/audio.test.ts src/temple/spatial-levels.test.ts src/temple/three/navigation.test.ts src/temple/three/vfx.test.ts src/temple/three/first-person.test.ts src/temple/three/cinematic-config.test.ts src/temple/three/cinematic-architecture.test.ts src/temple/three/raycast-acceleration.test.ts src/temple/game-shortcuts.test.ts src/temple/three/mechanics-state.test.ts src/temple/three/mechanical-stage.test.ts src/temple/three/mechanical-assets.test.ts src/forest/download-manifest.test.ts src/forest/launcher-client.test.ts",
     "blender:build": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/blender/run-blender.ps1 -Mode Build",
     "blender:validate": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/blender/run-blender.ps1 -Mode Validate",
     "creative:status": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/creative/run-creative.ps1 -Mode Status",

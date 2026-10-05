@@ -20,3 +20,29 @@
 @media(max-width:1000px){.forest-screenshot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.forest-screenshot:last-child{grid-column:1/-1;max-width:calc(50% - 10px)}}
 @media(max-width:680px){.forest-screenshots{padding-bottom:10px}.forest-screenshot-grid{grid-template-columns:1fr;gap:22px}.forest-screenshot:last-child{grid-column:auto;max-width:none}.forest-screenshot figcaption{padding:16px 18px}.forest-screenshot-open{opacity:1}}
 @media(prefers-reduced-motion:reduce){.forest-screenshot-open{transition:none}}
+
+.forest-review-banner{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 5.5%;background:#ece0b4;color:#213b2b;border-bottom:1px solid #b69d62;box-shadow:0 3px 16px #08150f40;line-height:1.6}
+.forest-review-banner strong{font-size:13px;letter-spacing:.04em;flex-shrink:0}
+.forest-review-banner span{font-size:11px;text-align:right}
+.forest-launcher-card h3{line-height:1.65}
+.forest-launcher-size{font-size:11px!important;color:#a9bf9e!important}
+.forest-launcher-steps{list-style:none;padding:0;margin:22px 0 25px;display:grid;gap:13px}
+.forest-launcher-steps li{display:flex;align-items:center;gap:12px;color:#c3d2b6;font-size:12px;line-height:1.8}
+.forest-launcher-steps span{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex-shrink:0;border:1px solid #536645;border-radius:50%;font-size:9px;letter-spacing:.03em;color:#d8c48f}
+.forest-launcher-actions{display:grid;gap:12px;margin:24px 0 18px}
+.forest-launcher-actions .forest-primary{margin:0;width:100%}
+.forest-launcher-actions .forest-secondary{width:100%;background:#263f2a;border-color:#6d845c}
+.forest-launch-request{font-size:12px!important;line-height:1.9!important;color:#d8e9bc!important;padding:15px 17px;margin:20px 0;border-left:2px solid #aec780;background:#102417}
+.forest-launcher-help p{font-size:11px;line-height:1.9;color:#b6c8a7;margin:12px 0}
+.forest-backup-download{border-top:1px solid #405439;padding-top:17px;margin-top:25px!important}
+.forest-backup-download>summary{font-size:12px;color:#ccd8bf;line-height:1.8}
+.forest-backup-content{padding:10px 0 0}
+.forest-backup-content h3{font-size:19px;margin:15px 0 8px}
+.forest-backup-content h3 small{font-size:10px}
+.forest-backup-content>p{font-size:12px;line-height:1.9;color:#b0c4a4}
+.forest-backup-content code{font-family:inherit;overflow-wrap:anywhere;color:#ded8bb}
+.forest-mobile-introduction>svg{color:#bdcf9f}
+.forest-mobile-introduction h3{font-family:"Noto Serif SC","Noto Sans SC",serif;font-size:25px;line-height:1.6}
+.forest-mobile-introduction p{font-size:13px;color:#b5c8a7;line-height:2;margin-bottom:25px}
+.forest-mobile-introduction .forest-secondary{width:100%}
+@media(max-width:680px){.forest-review-banner{flex-direction:column;align-items:flex-start;gap:3px;padding:12px 20px}.forest-review-banner strong{font-size:12px}.forest-review-banner span{font-size:10px;text-align:left}.forest-launcher-card h3 small{display:block;margin-left:0;margin-top:4px}.forest-launcher-actions>*{min-height:52px}.forest-backup-content h3 small{display:inline;margin-left:8px}}

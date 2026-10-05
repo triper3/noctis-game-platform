@@ -4,6 +4,8 @@ import "./forest.css";
 import { DOWNLOAD_ROOT, MANIFEST_LIMIT, MEMORY_LIMIT, validateForestManifest } from "./download-manifest.ts";
 import type { ForestDownloadManifest } from "./download-manifest.ts";
 import { createForestDownloadBridge } from "./download-bridge.ts";
+import { FOREST_LAUNCH_URI, isLocalLauncherReview, isWindowsDesktopClient, launcherAssetUrl, prepareLauncher, readAndVerifyLauncher } from "./launcher-client.ts";
+import type { LauncherManifest } from "./launcher-client.ts";
 export { validateForestManifest } from "./download-manifest.ts";
 export type { ForestDownloadPart, ForestDownloadManifest } from "./download-manifest.ts";
 const BASE = import.meta.env.BASE_URL;
@@ -12,9 +14,11 @@ type SaveWriter = { write(data: ArrayBuffer): Promise<void>; close(): Promise<vo
 type SaveHandle = { createWritable(): Promise<SaveWriter> };
 type PickerWindow = Window & { showSaveFilePicker?: (options: { suggestedName: string; id: string; types: { description: string; accept: Record<string, string[]> }[] }) => Promise<SaveHandle> };
 type TransferState = { phase: "idle" | "choosing" | "downloading" | "verifying" | "done" | "cancelled" | "error"; completed: number; total: number; part: number; message: string };
+type InstallerState = { phase: "idle" | "downloading" | "done" | "cancelled" | "error"; message: string };
 const INITIAL: TransferState = { phase: "idle", completed: 0, total: 0, part: 0, message: "" };
 const busyPhase = (phase: TransferState["phase"]) => ["choosing", "downloading", "verifying"].includes(phase);
 const sizeLabel = (bytes: number) => `${(bytes / 1024 ** 2).toFixed(bytes < 10 * 1024 ** 2 ? 1 : 0)} MB`;
+const launcherSizeLabel = (bytes: number) => bytes < 1024 ** 2 ? `${Math.ceil(bytes / 1024)} KB` : sizeLabel(bytes);
 const hex = (buffer: ArrayBuffer) => Array.from(new Uint8Array(buffer), (n) => n.toString(16).padStart(2, "0")).join("");
 
 function scrollToForestSection(event: { preventDefault(): void }, id: string) {
@@ -93,14 +97,23 @@ function ForestScreenshot({ name, file, index }: { name: string; file: string; i
 }
 
 export default function ForestLanding() {
+  const [launcher, setLauncher] = useState<LauncherManifest | null>(null);
+  const [launcherState, setLauncherState] = useState<"checking" | "ready" | "preparing">("checking");
+  const [installer, setInstaller] = useState<InstallerState>({ phase: "idle", message: "" });
+  const [launchMessage, setLaunchMessage] = useState("");
   const [manifest, setManifest] = useState<ForestDownloadManifest | null>(null);
   const [manifestState, setManifestState] = useState<"checking" | "ready" | "preparing">("checking");
   const [transfer, setTransfer] = useState<TransferState>(INITIAL);
   const controller = useRef<AbortController | null>(null);
+  const installerController = useRef<AbortController | null>(null);
   const alive = useRef(true);
   const objectUrls = useRef(new Set<string>());
   const supportsStreamingSave = typeof window !== "undefined" && typeof (window as PickerWindow).showSaveFilePicker === "function";
   const busy = busyPhase(transfer.phase);
+  const installerBusy = installer.phase === "downloading";
+  const review = isLocalLauncherReview(import.meta.env.VITE_LOCAL_REVIEW, window.location.hostname);
+  const browserMobile = (navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData?.mobile ?? false;
+  const windowsClient = isWindowsDesktopClient(navigator.userAgent, browserMobile);
 
   useEffect(() => {
     alive.current = true;
@@ -113,9 +126,38 @@ export default function ForestLanding() {
         if (alive.current) { setManifest(checked); setManifestState("ready"); }
       } catch { if (alive.current && !abort.signal.aborted) { setManifest(null); setManifestState("preparing"); } }
     }
+    async function loadLauncher() {
+      if (!windowsClient) { setLauncherState("preparing"); return; }
+      try {
+        const checked = await prepareLauncher(BASE, window.location.href, abort.signal);
+        if (alive.current && !abort.signal.aborted) { setLauncher(checked); setLauncherState("ready"); }
+      } catch { if (alive.current && !abort.signal.aborted) { setLauncher(null); setLauncherState("preparing"); } }
+    }
     void loadManifest();
-    return () => { alive.current = false; abort.abort(); controller.current?.abort(); for (const url of objectUrls.current) URL.revokeObjectURL(url); objectUrls.current.clear(); };
-  }, []);
+    void loadLauncher();
+    return () => { alive.current = false; abort.abort(); controller.current?.abort(); installerController.current?.abort(); for (const url of objectUrls.current) URL.revokeObjectURL(url); objectUrls.current.clear(); };
+  }, [windowsClient]);
+
+  async function downloadLauncher() {
+    if (!launcher || !windowsClient || installerController.current) return;
+    if (!crypto?.subtle) { setInstaller({ phase: "error", message: "请使用 HTTPS 页面及支持文件校验的近期版本 Edge 或 Chrome。" }); return; }
+    const abort = new AbortController(); installerController.current = abort;
+    setInstaller({ phase: "downloading", message: "正在核对最新启动器并准备下载，可随时取消。" });
+    try {
+      const latest = await prepareLauncher(BASE, window.location.href, abort.signal);
+      if (alive.current && !abort.signal.aborted) { setLauncher(latest); setLauncherState("ready"); }
+      const response = await fetch(launcherAssetUrl(BASE, window.location.href, "installer"), { signal: abort.signal, cache: "no-store", credentials: "same-origin", redirect: "error" });
+      const bytes = await readAndVerifyLauncher(response, latest, abort.signal, crypto.subtle);
+      if (abort.signal.aborted) throw new DOMException("Cancelled", "AbortError");
+      const url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" })); objectUrls.current.add(url);
+      const link = document.createElement("a"); link.href = url; link.download = latest.fileName; link.hidden = true; document.body.append(link); link.click(); link.remove();
+      window.setTimeout(() => { URL.revokeObjectURL(url); objectUrls.current.delete(url); }, 60_000);
+      if (alive.current) setInstaller({ phase: "done", message: "启动器文件已校验，浏览器已开始保存。请运行下载的安装程序，再返回这里启动游戏。" });
+    } catch (error) {
+      const cancelled = abort.signal.aborted || (error instanceof DOMException && error.name === "AbortError");
+      if (alive.current) setInstaller({ phase: cancelled ? "cancelled" : "error", message: cancelled ? "已取消启动器下载，可以重新开始。" : error instanceof Error ? error.message : "启动器下载未完成，请稍后重试。" });
+    } finally { if (installerController.current === abort) installerController.current = null; }
+  }
 
   async function download(useMemory = false) {
     if (!manifest || controller.current) return;
@@ -170,24 +212,68 @@ export default function ForestLanding() {
 
   return (
     <main className="forest-landing">
+      {review && <aside className="forest-review-banner" aria-label="本地候选预览"><strong>本地候选预览 · 尚未发布</strong><span>启动器入口正在本机验收。需要预览确认后，才会推送和发布。</span></aside>}
       <section className="forest-hero" aria-labelledby="forest-title">
         <img className="forest-cover" src={`${BASE}images/covers/forest-letters.webp`} alt="林间阳光透过树冠，森林小屋与宁静小径相伴" />
         <div className="forest-hero-shade" />
         <nav className="forest-topbar"><a href="#/" className="forest-back"><ArrowLeft size={17} /> 返回夜航</a><span>NOCTIS / FOREST LETTERS</span><a href="#/games/forest-letters" onClick={(event) => scrollToForestSection(event, "forest-download")}>Windows 首版 <ArrowUpRight size={16} /></a></nav>
-        <div className="forest-hero-copy"><p className="forest-kicker"><Leaf size={16} /> 一封来信，一片慢慢改变的森林</p><h1 id="forest-title">林间来信</h1><p className="forest-subtitle">把脚步放慢一点。</p><p className="forest-intro">沿树影走进森林，和陌生的邻居共享一壶茶。<br />信会到来，风景会改变。没有必须赶赴的约定。</p><div className="forest-hero-actions"><a className="forest-primary" href="#/games/forest-letters" onClick={(event) => scrollToForestSection(event, "forest-download")}><Download size={18} /> Windows 游戏包</a><a className="forest-secondary" href="#/games/forest-letters" onClick={(event) => scrollToForestSection(event, "forest-world")}><Compass size={18} /> 看看这片森林</a></div><p className="forest-art-note">封面是森林主题插画。实际游玩为 UE5.8 第一人称三维场景。</p></div>
+        <div className="forest-hero-copy"><p className="forest-kicker"><Leaf size={16} /> 一封来信，一片慢慢改变的森林</p><h1 id="forest-title">林间来信</h1><p className="forest-subtitle">把脚步放慢一点。</p><p className="forest-intro">沿树影走进森林，和陌生的邻居共享一壶茶。<br />信会到来，风景会改变。没有必须赶赴的约定。</p><div className="forest-hero-actions"><a className="forest-primary" href="#/games/forest-letters" onClick={(event) => scrollToForestSection(event, windowsClient ? "forest-download" : "forest-screenshots")}><Monitor size={18} />{windowsClient ? "在 Windows 游玩" : "看看实机画面"}</a><a className="forest-secondary" href="#/games/forest-letters" onClick={(event) => scrollToForestSection(event, "forest-world")}><Compass size={18} /> 看看这片森林</a></div><p className="forest-art-note">封面是森林主题插画。实际游玩为 UE5.8 第一人称三维场景。</p></div>
         <div className="forest-stats"><span><strong>8</strong> 林间区域</span><span><strong>4</strong> 位伙伴</span><span><strong>6</strong> 类小居民</span><span><strong>3</strong> 段温柔故事</span></div>
       </section>
-      <section className="forest-section forest-screenshots" aria-labelledby="forest-screenshots-title">
+      <section className="forest-section forest-screenshots" id="forest-screenshots" tabIndex={-1} aria-labelledby="forest-screenshots-title">
         <div className="forest-section-heading"><p className="forest-kicker">IN-GAME CAPTURES / UE5.8 实机截图 · 首版</p><h2 id="forest-screenshots-title">看看森林真实的样子。</h2><p>来自首版验收的游戏原图。打开图片可以查看完整画面。</p></div>
         <div className="forest-screenshot-grid">{screenshots.map((shot, index) => <ForestScreenshot key={shot.file} {...shot} index={index} />)}</div>
       </section>
       <section className="forest-section forest-world" id="forest-world" tabIndex={-1}><div className="forest-section-heading"><p className="forest-kicker">A PLACE TO TAKE YOUR TIME</p><h2>走到哪里，都能停一会儿。</h2><p>约 600 × 600 米的森林，把湖湾、溪流、营地和林间邮屋连成一段步行旅程。所有区域都可以自由到访。</p></div><div className="forest-place-grid">{places.map(({ name, detail, icon: Icon }, index) => <article className="forest-place" key={name}><div className="forest-place-top"><Icon size={26} /><span>0{index + 1}</span></div><h3>{name}</h3><p>{detail}</p></article>)}</div></section>
       <section className="forest-letter-section"><div className="forest-letter"><p className="forest-letter-date">林间邮屋 · 第一封来信</p><h2>给新来的邻居</h2><p>门廊的椅子给你留着。</p><p>这里没有必须做完的清单。若想认识邻居，沿橡树小径去看看；若不想说话，先听一会儿风也好。</p><p>空白纸和铅笔在桌上。愿意的话，留一句今天的心情给这片森林。</p><p className="forest-letter-sign">—— 林恩</p></div><div className="forest-letter-copy"><p className="forest-kicker">LETTERS CHANGE THE WORLD</p><h2>变化会留下来。<br />来信不会过期。</h2><p>旅人的帐篷搭起来了，野鸭来到湖湾，雨后的蕨谷长出蘑菇。鸟儿落上栖架，橡树草地的暖灯亮起。</p><ul><li><Pause size={18} /> 来信按实际游玩时间到达，菜单和后台暂停计时。</li><li><Mail size={18} /> 六封主信永久保留，离线不会挤来一大堆通知。</li><li><Heart size={18} /> 修好栏绳、挂一串风铃，或只是陪朋友坐坐。</li></ul></div></section>
       <section className="forest-section"><div className="forest-section-heading"><p className="forest-kicker">NEIGHBOURS, NOT QUEST MARKERS</p><h2>森林里，有人等你认识。</h2><p>他们有自己的停留，也会为你留一小段安静的时光。</p></div><div className="forest-friend-grid">{companions.map((friend) => <article className="forest-friend" key={friend.name}><span className="forest-friend-initial">{friend.name.slice(0, 1)}</span><p>{friend.role}</p><h3>{friend.name}</h3><blockquote>{friend.words}</blockquote></article>)}</div><div className="forest-animal-strip"><Feather size={23} /><div><h3>林鹿、赤狐、野兔、松鼠、绿头鸭与鸣禽</h3><p>轻声招呼，慢慢观察，把一次相遇留进图册。没有捕获、投喂或战斗任务。</p></div><BookOpen size={24} /></div></section>
-      <section className="forest-download-section" id="forest-download" tabIndex={-1} aria-labelledby="forest-download-title"><div className="forest-download-copy"><p className="forest-kicker"><Monitor size={16} /> WINDOWS · UNREAL ENGINE 5.8</p><h2 id="forest-download-title">把森林带到自己的电脑。</h2><p>这是 Windows 64 位独立游戏。建议将 ZIP 完整解压到 E 盘，再双击包内 <code>开始林间来信.cmd</code>；此入口会把来信与旅程保存到随游戏的 <code>UserData</code> 文件夹。不需要安装 Unreal 编辑器或启动个人服务器。</p><p>游玩采用第一人称鼠标和键盘；手机浏览器可以阅读介绍，无法运行 Windows 游戏。也可直接运行 <code>ForestLetters.exe</code>，这时存档默认保存在本机用户目录。尚无跨设备云存档。</p><div className="forest-feature-pills"><span><TreePine size={15} /> 具体三维森林</span><span><Music2 size={15} /> 原创舒缓音景</span><span><PackageOpen size={15} /> 具体道具与挎包</span></div></div><div className="forest-download-card">
-        {manifestState === "ready" && manifest ? <><span className="forest-release"><Check size={15} /> 正式下载清单已核对</span><h3>Windows 首版 <small>v{manifest.version}</small></h3><p>{sizeLabel(manifest.totalBytes)} · ZIP · {manifest.parts.length} 个已编号片段</p><button className="forest-primary" type="button" disabled={busy} onClick={() => void download()}><Download size={18} />{busy ? "正在准备你的森林…" : "下载并保存完整游戏"}</button>{supportsStreamingSave && manifest.totalBytes <= MEMORY_LIMIT && <button className="forest-plain-button" type="button" disabled={busy} onClick={() => void download(true)}>使用浏览器普通下载</button>}<p className="forest-download-note">每个片段核对大小与 SHA256 后才合成。支持的 Edge / Chrome 可选择位置并逐片写入磁盘；普通下载会使用浏览器内存。</p><details><summary>查看打包文件 SHA256</summary><code className="forest-hash">{manifest.sha256}</code></details></> : <><span className="forest-release forest-preparing"><Leaf size={15} />{manifestState === "checking" ? "正在核对正式包" : "Windows 首版制作中"}</span><h3>先让森林长好。</h3><p>正式清单与完整游戏包准备好后，这里才会出现真实下载入口。</p><p className="forest-download-note">当前介绍不代表游戏已经在线运行。不会提供空链接或把封面插画当作实机画面。</p></>}
-        {transfer.phase !== "idle" && <div className={`forest-transfer is-${transfer.phase}`} role="status" aria-live="polite"><p>{transfer.message}</p>{busy && <><progress max={transfer.total || 1} value={transfer.completed} aria-label="已校验的游戏包下载进度" /><div><span>{sizeLabel(transfer.completed)} / {sizeLabel(transfer.total)}</span><button type="button" onClick={() => controller.current?.abort()}><X size={15} /> 取消</button></div></>}</div>}
-      </div></section>
+      <section className="forest-download-section" id="forest-download" tabIndex={-1} aria-labelledby="forest-download-title">
+        <div className="forest-download-copy">
+          <p className="forest-kicker"><Monitor size={16} /> WINDOWS · UNREAL ENGINE 5.8</p>
+          <h2 id="forest-download-title">从网页，走进森林。</h2>
+          <p>首次安装一次免费的夜航启动器，之后可以从这里打开《林间来信》。启动器会在本机准备并打开游戏，不需要安装 Unreal 编辑器或启动个人服务器。</p>
+          <p>游戏在自己的 Windows 电脑运行，采用第一人称鼠标和键盘。浏览器首次可能询问是否打开启动器；确认后请查看本机窗口。手机可阅读介绍，无法运行 Windows 游戏。</p>
+          <p>来信与旅程保存在本机，尚无跨设备云存档。</p>
+          <div className="forest-feature-pills"><span><TreePine size={15} /> 具体三维森林</span><span><Music2 size={15} /> 原创舒缓音景</span><span><PackageOpen size={15} /> 具体道具与挎包</span></div>
+        </div>
+        <div className="forest-download-card forest-launcher-card">
+          {windowsClient ? <>
+            {launcherState === "ready" && launcher ? <>
+              <span className="forest-release"><Check size={15} />{review ? "候选启动器入口已准备" : "启动器入口已准备"}</span>
+              <h3>下一步，听见林间的风。<small>v{launcher.version}</small></h3>
+              <p className="forest-launcher-size">免费 Windows 启动器 · {launcherSizeLabel(launcher.bytes)}</p>
+              <ol className="forest-launcher-steps"><li><span>01</span>下载启动器</li><li><span>02</span>完成一次安装</li><li><span>03</span>返回这里，启动游戏</li></ol>
+              <div className="forest-launcher-actions">
+                <button className="forest-primary" type="button" disabled={installerBusy} onClick={() => void downloadLauncher()}><Download size={18} />{installerBusy ? "正在获取启动器…" : "下载启动器"}</button>
+                <a className="forest-secondary" href={FOREST_LAUNCH_URI} onClick={() => setLaunchMessage("已向浏览器发出打开本机游戏的请求。若出现确认，请选择打开；是否启动请查看启动器窗口。")}><ArrowUpRight size={18} /> 已安装，启动游戏</a>
+              </div>
+              <p className="forest-download-note">仅首次安装启动器。大型游戏资源由启动器在本机准备，第一次需要等待下载。</p>
+              <p className="forest-download-note">请在完成安装后点击启动。网页无法判断是否已安装或启动成功，请以本机启动器窗口为准。</p>
+              {launchMessage && <p className="forest-launch-request" role="status">{launchMessage}</p>}
+              {installer.phase !== "idle" && <div className={`forest-transfer is-${installer.phase}`} role="status" aria-live="polite"><p>{installer.message}</p>{installerBusy && <button type="button" onClick={() => installerController.current?.abort()}><X size={15} />取消启动器下载</button>}</div>}
+              <details className="forest-launcher-help"><summary>没有弹出启动器？</summary><p>先运行已下载的安装程序，再返回此页点击“已安装，启动游戏”。如果浏览器弹出打开应用确认，请选择打开；也可从本机启动器入口游玩。</p></details>
+              <details><summary>查看启动器文件校验值</summary><code className="forest-hash">{launcher.sha256}</code></details>
+            </> : <>
+              <span className="forest-release forest-preparing"><Leaf size={15} />{launcherState === "checking" ? "正在核对启动器文件" : "启动器入口准备中"}</span>
+              <h3>让出发更轻松一点。</h3>
+              <p>安装文件与清单准备好后，这里会出现真实的下载安装入口。</p>
+              <p className="forest-download-note">{review ? "这是尚未发布的本地候选页面，启动器还在验收。" : "现在也可以使用下方完整游戏包游玩。"}</p>
+            </>}
+            <details className="forest-backup-download"><summary>备用方式：下载完整游戏包</summary>
+              <div className="forest-backup-content">
+                {manifestState === "ready" && manifest ? <>
+                  <h3>Windows 完整游戏包<small>v{manifest.version}</small></h3><p>{sizeLabel(manifest.totalBytes)} · ZIP</p>
+                  <p>建议完整解压到 E 盘，双击包内 <code>开始林间来信.cmd</code>。此入口把存档保存在随游戏的 <code>UserData</code> 文件夹；直接运行 <code>ForestLetters.exe</code> 时，存档默认保存在本机用户目录。</p>
+                  <button className="forest-primary" type="button" disabled={busy} onClick={() => void download()}><Download size={18} />{busy ? "正在准备你的森林…" : "下载并保存完整游戏"}</button>
+                  {supportsStreamingSave && manifest.totalBytes <= MEMORY_LIMIT && <button className="forest-plain-button" type="button" disabled={busy} onClick={() => void download(true)}>使用浏览器普通下载</button>}
+                  <details><summary>完整游戏包校验与下载说明</summary><p className="forest-download-note">{manifest.parts.length} 个传输片段逐个核对大小与 SHA256 后合成。支持的 Edge / Chrome 可选择位置并写入磁盘；普通下载使用浏览器内存。</p><code className="forest-hash">{manifest.sha256}</code></details>
+                </> : <p>{manifestState === "checking" ? "正在核对完整游戏包。" : "完整游戏包暂时不可用，请稍后重试。"}</p>}
+                {transfer.phase !== "idle" && <div className={`forest-transfer is-${transfer.phase}`} role="status" aria-live="polite"><p>{transfer.message}</p>{busy && <><progress max={transfer.total || 1} value={transfer.completed} aria-label="已校验的游戏包下载进度" /><div><span>{sizeLabel(transfer.completed)} / {sizeLabel(transfer.total)}</span><button type="button" onClick={() => controller.current?.abort()}><X size={15} /> 取消</button></div></>}</div>}
+              </div>
+            </details>
+          </> : <div className="forest-mobile-introduction"><Leaf size={26} /><h3>先把森林留在心里。</h3><p>这里可以浏览森林介绍和真实游戏截图。请在 Windows 电脑打开此页面，再下载启动器游玩。</p><a className="forest-secondary" href="#/games/forest-letters" onClick={(event) => scrollToForestSection(event, "forest-world")}><Compass size={17} />继续看看这片森林</a></div>}
+        </div>
+      </section>
       <footer className="forest-footer"><span>林间来信 / FOREST LETTERS</span><p>你可以只是路过。门廊的椅子会一直留着。</p><a href="#/">回到夜航 <ArrowUpRight size={15} /></a></footer>
     </main>
   );
