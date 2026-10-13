@@ -54,7 +54,7 @@ export const DEFAULT_GAMES: GameSlot[] = [
     title: "林间来信",
     subtitle: "LET THE WORLD SLOW DOWN",
     description:
-      "走进六百米森林，以第一人称认识旅行家、渔夫和林间小动物。拆开不必急着回复的信，听风、看水，让风景随来信轻轻改变。Windows 独立游戏。",
+      "走进六百米森林，认识伙伴与林间小动物。v0.2 可坐下交谈、沿溪涉水、驾驶快艇穿过湖面，在昼夜与天气变化中拆开来信。Windows 第一人称独立游戏。",
     genre: "休闲治愈",
     status: "ready",
     theme: "emerald",
@@ -111,11 +111,12 @@ export function upgradeBundledCatalog(games: GameSlot[]): { games: GameSlot[]; u
     description: originalDescriptions[index],
   }));
   const previousForest = { ...legacy[1], cover: "images/covers/forest-letters.webp" };
+  const forest01 = { ...DEFAULT_GAMES[1], description: "走进六百米森林，以第一人称认识旅行家、渔夫和林间小动物。拆开不必急着回复的信，听风、看水，让风景随来信轻轻改变。Windows 独立游戏。" };
   let updated = 0;
   return { games: games.map(entry => {
     const index = legacy.findIndex(old => old.id === entry.id);
     if (index < 0) return entry;
-    const originals = index === 1 ? [legacy[index], previousForest] : [legacy[index]];
+    const originals = index === 1 ? [legacy[index], previousForest, forest01] : [legacy[index]];
     if (!originals.some(old => Object.keys(old).every(key => entry[key as keyof GameSlot] === old[key as keyof GameSlot]))) return entry;
     updated++;
     return { ...DEFAULT_GAMES[index] };

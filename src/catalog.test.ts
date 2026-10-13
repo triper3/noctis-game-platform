@@ -104,6 +104,14 @@ test("the untouched 0.7 forest slot upgrades while personally edited forest slot
   assert.deepEqual(upgradeBundledCatalog([old, edited]), { games: [DEFAULT_GAMES[1], edited], updated: 1 });
 });
 
+test("the untouched 0.8 forest description upgrades to 0.2 while personal changes survive", () => {
+  const forest01 = { ...DEFAULT_GAMES[1], description: "走进六百米森林，以第一人称认识旅行家、渔夫和林间小动物。拆开不必急着回复的信，听风、看水，让风景随来信轻轻改变。Windows 独立游戏。" };
+  const edited = { ...forest01, description: forest01.description + " 我的收藏。" };
+  const renamed = { ...forest01, title: "我的森林" };
+  const extra = { ...forest01, id: "my-forest" };
+  assert.deepEqual(upgradeBundledCatalog([forest01, edited, renamed, extra]), { games: [DEFAULT_GAMES[1], edited, renamed, extra], updated: 1 });
+});
+
 test("URLs reject unsafe schemes and browser slash ambiguities for links and covers", () => {
   const rejected = [
     "javascript:alert(1)",

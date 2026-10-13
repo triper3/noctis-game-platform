@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createReadStream, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { DOWNLOAD_ROOT, DOWNLOAD_VOLUMES, MANIFEST_LIMIT, MEMORY_LIMIT, PART_LIMIT, validateForestManifest } from "./download-manifest.ts";
+import { DOWNLOAD_ROOT, DOWNLOAD_VOLUMES, FOREST_MANIFEST_PATH, forestPartPath, MANIFEST_LIMIT, MEMORY_LIMIT, PART_LIMIT, validateForestManifest } from "./download-manifest.ts";
 import type { ForestDownloadManifest } from "./download-manifest.ts";
 
 const HASH = "aB".repeat(32);
@@ -126,6 +126,49 @@ test("distribution volumes are fixed to the published release and cannot introdu
   otherVersion.parts.forEach((part) => { part.path = part.path.replace("v0.1.0", "v0.2.0"); });
   assert.throws(() => validateForestManifest(otherVersion));
   const tooFew = manifest([1]);tooFew.parts[0].volume = "a";assert.throws(() => validateForestManifest(tooFew));
-  assert.deepEqual(DOWNLOAD_VOLUMES.map((volume) => volume.origin), ["https://noctis-forest-download-a.xiaoandy16.chatgpt.site", "https://noctis-forest-download-b.xiaoandy16.chatgpt.site"]);
+  assert.deepEqual(DOWNLOAD_VOLUMES.filter(volume => ["a", "b"].includes(volume.id)).map((volume) => volume.origin), ["https://noctis-forest-download-a.xiaoandy16.chatgpt.site", "https://noctis-forest-download-b.xiaoandy16.chatgpt.site"]);
   assert.ok(DOWNLOAD_VOLUMES.every((volume) => volume.bridgePath === "/download-bridge.html"));
+});
+
+test("0.2 artifacts have an independent immutable release path, without replacing legacy 0.1", () => {
+  assert.equal(FOREST_MANIFEST_PATH, "downloads/forest-letters/releases/v0.2.0/manifest.json");
+  assert.equal(forestPartPath("0.1.0", 13), "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part013");
+  assert.equal(forestPartPath("0.2.0", 13), "downloads/forest-letters/releases/v0.2.0/ForestLetters-Windows-v0.2.0.zip.part013");
+  const current = manifest([1]);
+  current.version = "0.2.0"; current.fileName = "ForestLetters-Windows-v0.2.0.zip";
+  assert.throws(() => validateForestManifest(current));
+  current.parts[0].path = forestPartPath(current.version, 1);
+  assert.equal(validateForestManifest(current).version, "0.2.0");
+});
+
+test("0.2 release pins the real ZIP contract and independently checks the primary last part", async () => {
+  const publicRoot = new URL("../../public/", import.meta.url);
+  const release = validateForestManifest(JSON.parse(readFileSync(new URL(FOREST_MANIFEST_PATH, publicRoot), "utf8")));
+  assert.equal(release.version, "0.2.0");
+  assert.equal(release.fileName, "ForestLetters-Windows-v0.2.0.zip");
+  assert.equal(release.totalBytes, 767505477);
+  assert.equal(release.sha256, "96b40890911ef2d8f014d2291d3b8cca1ff65c340345a82c3fb8918901af9ecf");
+  assert.equal(release.parts.length, 37);
+  assert.deepEqual(release.parts.map(part => part.volume), [...Array(12).fill("c"), ...Array(12).fill("d"), ...Array(12).fill("e"), undefined]);
+  assert.ok(release.parts.slice(0, 36).every(part => part.bytes === PART_LIMIT));
+  const last = release.parts[36];
+  assert.equal(last.bytes, 12530757);
+  const hash = createHash("sha256"); let size = 0;
+  for await (const chunk of createReadStream(new URL(last.path, publicRoot))) { hash.update(chunk); size += chunk.length; }
+  assert.equal(size, last.bytes);
+  assert.equal(hash.digest("hex"), last.sha256);
+});
+
+test("0.2 remote volumes and the primary last part cannot be reassigned by a manifest", () => {
+  const publicRoot = new URL("../../public/", import.meta.url);
+  const release = validateForestManifest(JSON.parse(readFileSync(new URL(FOREST_MANIFEST_PATH, publicRoot), "utf8")));
+  const origins = DOWNLOAD_VOLUMES.filter(volume => ["c", "d", "e"].includes(volume.id)).map(volume => volume.origin);
+  assert.deepEqual(origins, ["https://noctis-forest-download-c.xiaoandy16.chatgpt.site", "https://noctis-forest-download-d.xiaoandy16.chatgpt.site", "https://noctis-forest-download-e.xiaoandy16.chatgpt.site"]);
+  for (const [index, volume] of [[0, "a"], [12, "c"], [24, "d"], [36, "e"], [0, undefined], [0, "https://evil.example"]] as const) {
+    const invalid = structuredClone(release);
+    if (volume === undefined) delete invalid.parts[index].volume; else invalid.parts[index].volume = volume;
+    assert.throws(() => validateForestManifest(invalid));
+  }
+  const fewer = structuredClone(release); fewer.parts.pop(); fewer.totalBytes -= 12530757;
+  assert.throws(() => validateForestManifest(fewer));
 });

@@ -1,4 +1,4 @@
-export type ForestDownloadPart = { index: number; path: string; bytes: number; sha256: string; volume?: "a" | "b" };
+export type ForestDownloadPart = { index: number; path: string; bytes: number; sha256: string; volume?: string };
 export type ForestDownloadManifest = { schema: 1; status: "ready"; version: string; fileName: string; totalBytes: number; sha256: string; parts: ForestDownloadPart[] };
 
 export const PART_LIMIT = 20 * 1024 * 1024;
@@ -6,12 +6,41 @@ export const MEMORY_LIMIT = 512 * 1024 * 1024;
 export const MANIFEST_LIMIT = 256 * 1024;
 export const SHA_PATTERN = /^[a-f0-9]{64}$/i;
 export const DOWNLOAD_ROOT = "downloads/forest-letters/";
-// These are the two public distribution volumes for the private-source game.
+export const FOREST_RELEASE_ROOT = `${DOWNLOAD_ROOT}releases/v0.2.0/`;
+export const FOREST_MANIFEST_PATH = `${FOREST_RELEASE_ROOT}manifest.json`;
+
+export function forestPartPath(version: string, index: number): string {
+  const root = version === "0.2.0" ? FOREST_RELEASE_ROOT : DOWNLOAD_ROOT;
+  return `${root}ForestLetters-Windows-v${version}.zip.part${String(index).padStart(3, "0")}`;
+}
+// These fixed distribution origins serve the private-source game releases.
 // A manifest cannot supply its own origin or bridge URL.
 export const DOWNLOAD_VOLUMES = [
   { id: "a", origin: "https://noctis-forest-download-a.xiaoandy16.chatgpt.site", bridgePath: "/download-bridge.html" },
   { id: "b", origin: "https://noctis-forest-download-b.xiaoandy16.chatgpt.site", bridgePath: "/download-bridge.html" },
+  { id: "c", origin: "https://noctis-forest-download-c.xiaoandy16.chatgpt.site", bridgePath: "/download-bridge.html" },
+  { id: "d", origin: "https://noctis-forest-download-d.xiaoandy16.chatgpt.site", bridgePath: "/download-bridge.html" },
+  { id: "e", origin: "https://noctis-forest-download-e.xiaoandy16.chatgpt.site", bridgePath: "/download-bridge.html" },
 ] as const;
+
+// Compiled release routing, independent of manifest-supplied data. New releases
+// are registered only after their actual part count and Sites origins exist.
+export const DOWNLOAD_RELEASE_LAYOUTS: Readonly<Record<string, {
+  partCount: number;
+  ranges: readonly { first: number; last: number; volume?: string }[];
+}>> = {
+  "0.1.0": { partCount: 25, ranges: [
+    { first: 1, last: 12, volume: "a" },
+    { first: 13, last: 13 },
+    { first: 14, last: 25, volume: "b" },
+  ] },
+  "0.2.0": { partCount: 37, ranges: [
+    { first: 1, last: 12, volume: "c" },
+    { first: 13, last: 24, volume: "d" },
+    { first: 25, last: 36, volume: "e" },
+    { first: 37, last: 37 },
+  ] },
+};
 
 /** Reject arbitrary URLs, traversal, reordered/missing parts and unreasonable allocation sizes. */
 export function validateForestManifest(input: unknown): ForestDownloadManifest {
@@ -26,19 +55,21 @@ export function validateForestManifest(input: unknown): ForestDownloadManifest {
   let sum = 0;
   const entries = value.parts;
   const usesVolumes = entries.some((entry) => entry && typeof entry === "object" && (entry as Record<string, unknown>).volume !== undefined);
+  const layout = DOWNLOAD_RELEASE_LAYOUTS[value.version];
+  if (usesVolumes && (!layout || entries.length !== layout.partCount)) throw new Error("下载文件卷版本不正确。");
   const parts: ForestDownloadPart[] = entries.map((entry: unknown, ordinal: number) => {
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error("下载片段格式不正确。");
     const part = entry as Record<string, unknown>;
     const index = ordinal + 1;
-    const expected = `${DOWNLOAD_ROOT}${value.fileName}.part${String(index).padStart(3, "0")}`;
+    const expected = forestPartPath(value.version as string, index);
     if (part.index !== index || part.path !== expected) throw new Error("下载片段顺序或路径不正确。");
-    const expectedVolume = index <= 12 ? "a" : index === 13 ? undefined : "b";
-    if (usesVolumes && part.volume !== expectedVolume) throw new Error("下载文件卷不正确。");
-    if (usesVolumes && (value.version !== "0.1.0" || entries.length !== 25)) throw new Error("下载文件卷版本不正确。");
+    const range = layout?.ranges.find(entry => index >= entry.first && index <= entry.last);
+    if (usesVolumes && (!range || part.volume !== range.volume ||
+        (range.volume !== undefined && !DOWNLOAD_VOLUMES.some(volume => volume.id === range.volume)))) throw new Error("下载文件卷不正确。");
     if (!Number.isSafeInteger(part.bytes) || (part.bytes as number) <= 0 || (part.bytes as number) > PART_LIMIT) throw new Error("单个下载片段超过允许大小。");
     if (typeof part.sha256 !== "string" || !SHA_PATTERN.test(part.sha256)) throw new Error("下载片段校验信息缺失。");
     sum += part.bytes as number;
-    return { index, path: expected, bytes: part.bytes as number, sha256: part.sha256.toLowerCase(), ...(part.volume === undefined ? {} : { volume: part.volume as "a" | "b" }) };
+    return { index, path: expected, bytes: part.bytes as number, sha256: part.sha256.toLowerCase(), ...(part.volume === undefined ? {} : { volume: part.volume as string }) };
   });
   if (sum !== value.totalBytes) throw new Error("下载片段总大小与正式包不一致。");
   return { schema: 1, status: "ready", version: value.version, fileName: value.fileName, totalBytes: sum, sha256: value.sha256.toLowerCase(), parts };

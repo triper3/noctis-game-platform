@@ -1,5 +1,7 @@
 # 林间来信：Windows下载分发
 
+本文保留0.1发行架构与失败历史。v0.2采用独立版本目录、C/D/E新卷与主站037，见 [v0.2发行契约](FOREST_V02_RELEASE.md)；实际线上状态以PROJECT_STATUS与发行证据为准。旧0.1及A/B不覆盖。
+
 记录时间：2026-10-05，Asia/Shanghai。本文描述现有三个Sites的修复架构：A001–012、主平台同源013、B014–025。B版本1已发布成功；旧A13片archive保存失败且未创建版本，新A12片与主14候选需要保存/发布并另做云端验收。每轮实际云端版本与结果以本地 PROJECT_STATUS.md、output/deployment/forest-live-proof.json 和浏览器报告为准；本文不作为实时部署台账，不预测即将提交的SHA。原生游戏为独立Windows成品，网页提供介绍与下载，不在浏览器运行UE，也不是云端串流。
 
 ## 产物和站点

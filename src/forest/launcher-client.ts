@@ -1,7 +1,8 @@
 /** Fixed native entry and bounded same-origin installer delivery. No installation probe. */
-export const FOREST_LAUNCH_URI = "noctis-games://launch/forest-letters";
-export const LAUNCHER_MANIFEST_PATH = "downloads/noctis/launcher-manifest.json";
-export const LAUNCHER_FILE_PATH = "downloads/noctis/NoctisLauncherSetup.exe";
+export const FOREST_LAUNCH_URI = "noctis-games://launch/forest-letters?version=0.2.0";
+export const LAUNCHER_VERSION = "0.2.0";
+export const LAUNCHER_MANIFEST_PATH = "downloads/noctis/releases/v0.2.0/launcher-manifest.json";
+export const LAUNCHER_FILE_PATH = "downloads/noctis/releases/v0.2.0/NoctisLauncherSetup.exe";
 export const LAUNCHER_FILE_NAME = "NoctisLauncherSetup.exe";
 export const LAUNCHER_LIMIT = 64 * 1024 * 1024;
 export const LAUNCHER_MANIFEST_LIMIT = 16 * 1024;
@@ -30,7 +31,7 @@ export function validateLauncherManifest(value: unknown): LauncherManifest {
   const manifest = value as Record<string, unknown>;
   if (manifest.schemaVersion !== 1 || manifest.status !== "ready" ||
       manifest.fileName !== LAUNCHER_FILE_NAME || manifest.path !== LAUNCHER_FILE_PATH ||
-      typeof manifest.version !== "string" || manifest.version.trim() !== manifest.version || !/^\d+\.\d+\.\d+$/.test(manifest.version) ||
+      typeof manifest.version !== "string" || manifest.version !== LAUNCHER_VERSION ||
       typeof manifest.bytes !== "number" || !Number.isSafeInteger(manifest.bytes) || manifest.bytes < 2 || manifest.bytes > LAUNCHER_LIMIT ||
       typeof manifest.sha256 !== "string" || manifest.sha256.length !== 64 || !/^[a-f\d]{64}$/i.test(manifest.sha256)) {
     throw new Error("启动器清单尚未准备好。");

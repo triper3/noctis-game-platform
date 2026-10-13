@@ -1,4 +1,4 @@
-import { DOWNLOAD_ROOT, DOWNLOAD_VOLUMES, PART_LIMIT } from "./download-manifest.ts";
+import { DOWNLOAD_ROOT, DOWNLOAD_VOLUMES, PART_LIMIT, forestPartPath } from "./download-manifest.ts";
 import type { ForestDownloadPart } from "./download-manifest.ts";
 
 /** Original implementation; design references only (no copied dependency):
@@ -165,8 +165,8 @@ export function createForestDownloadBridge(signal: AbortSignal) {
     async readPart(part: ForestDownloadPart): Promise<ArrayBuffer> {
       if (closed || signal.aborted) throw cancelled();
       const volume = DOWNLOAD_VOLUMES.find(entry => entry.id === part.volume);
-      const match = /^downloads\/forest-letters\/ForestLetters-Windows-v\d+\.\d+\.\d+\.zip\.part(\d{3})$/.exec(part.path);
-      if (!volume || !part.path.startsWith(DOWNLOAD_ROOT) || !match || !Number.isSafeInteger(part.index) || part.index < 1 || part.index > 999 || Number(match[1]) !== part.index || !Number.isSafeInteger(part.bytes) || part.bytes < 1 || part.bytes > PART_LIMIT) throw new Error("下载片段来源或大小不正确。");
+      const match = /^downloads\/forest-letters\/(?:releases\/v0\.2\.0\/)?ForestLetters-Windows-v(\d+\.\d+\.\d+)\.zip\.part(\d{3})$/.exec(part.path);
+      if (!volume || !part.path.startsWith(DOWNLOAD_ROOT) || !match || !Number.isSafeInteger(part.index) || part.index < 1 || part.index > 999 || Number(match[2]) !== part.index || part.path !== forestPartPath(match[1], part.index) || !Number.isSafeInteger(part.bytes) || part.bytes < 1 || part.bytes > PART_LIMIT) throw new Error("下载片段来源或大小不正确。");
       let session = sessions.get(volume.id);
       if (!session) { session = volumeSession(volume, signal); sessions.set(volume.id, session); }
       return session.read(part);

@@ -15,3 +15,7 @@ AGENTS.md
 .sites-runtime/
 .sites-checkout/
 .sites-checkout-*/
+
+# Bulk v0.2 fragments live in dedicated Sites; only primary part037 is retained in source Git.
+public/downloads/forest-letters/releases/v0.2.0/*.part*
+!public/downloads/forest-letters/releases/v0.2.0/ForestLetters-Windows-v0.2.0.zip.part037

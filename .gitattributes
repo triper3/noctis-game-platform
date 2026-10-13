@@ -9,3 +9,10 @@
 *.png binary
 *.webp binary
 *.part binary
+
+# Windows double-click entry points require CRLF in the working tree.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Preserve the verified original download bridge template byte-for-byte.
+tools/distribution/bridge-template.js -text
