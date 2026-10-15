@@ -1,14 +1,16 @@
 # NOCTIS 夜航
 
-**《林间来信》v0.2 湖岸更新：** 平台应用为0.9.0，原生游戏为0.2.0，两者版本分开记录。新版启动器与游戏包使用独立版本目录；旧版玩家需要安装v0.2启动器，再从网页启动游戏。旧0.1下载与原云端资源卷保留。实际推送、云端发布和公开下载验证结果以本地 `PROJECT_STATUS.md` 为准，不把源码准备或CI成功写成已上线。发行契约见 [v0.2发行说明](docs/FOREST_V02_RELEASE.md)。
+**《边境纪元》聚落公开预览版已发布：** 平台应用为 **0.10.0 / Sites16**，边境纪元成品仍为受测的 **0.2.0-preview.1**。从[正式介绍与下载页](https://games.soldavia-demo.com/#/games/frontier-era)下载Windows ZIP，完整解压后运行「开始边境纪元.cmd」；无需Godot、Blender或林间来信启动器。正式浏览器已接收全部三片、核对完整SHA256及14成员CRC。准确版本、来源与验证边界见 [边境纪元发行记录](docs/FRONTIER_RELEASE.md)。
+
+**《林间来信》v0.2 湖岸更新保持：** 原生游戏仍为0.2.0，启动器与游戏包使用独立版本目录；旧版玩家需要安装v0.2启动器，再从网页启动游戏。旧0.1下载与原云端资源卷保留。2026-10-15河岸、月相与四季是原生工程的另一个本地候选，本次未发布其成品，也未更换森林下载或启动器。发行契约见 [v0.2发行说明](docs/FOREST_V02_RELEASE.md)。
 
 深色风格的个人游戏平台，预留游戏作品位，随时添加自己的新世界。
 
-第一个游戏 **《星渊回响 · 古庙之门》** 沿用 **0.7.0** 的满窗口第一人称探索：以旅人的视线走进十座古庙，观察雕花柱廊、藤蔓、月光水景与星云穹幕，寻找实体遗物、完成分阶段机关并穿过十道门。机关使用 Blender 制作的独立活动部件，十道门完全让开后才可通行。第二款 **《林间来信》** 为独立 UE5.8 Windows 游戏，平台 **0.9.0** 提供v0.2介绍、三张已预览原型实机原图、启动器和经过 SHA256 校验的下载流程；“边境纪元”保留规划槽位。三款作品各有独立 imagegen 场景封面。
+第一个游戏 **《星渊回响 · 古庙之门》** 沿用 **0.7.0** 的满窗口第一人称探索：以旅人的视线走进十座古庙，观察雕花柱廊、藤蔓、月光水景与星云穹幕，寻找实体遗物、完成分阶段机关并穿过十道门。机关使用 Blender 制作的独立活动部件，十道门完全让开后才可通行。第二款 **《林间来信》** 为独立 UE5.8 Windows 游戏，保留v0.2介绍、原型实机原图、专用启动器和经过 SHA256 校验的下载流程。第三款 **《边境纪元》** 为独立Godot Windows单人文明拓荒游戏，平台提供聚落样片实机截图、介绍和独立三片下载。前两款保留主题插画封面，边境纪元当前封面由实机截图裁剪，历史插画文件仍保留；两个Windows游戏都在玩家电脑运行，网站不提供云GPU串流。
 
 正式游戏入口：https://games.soldavia-demo.com/#/play/stellar-echo 。操作与关卡说明见 [古庙探索指南](docs/TEMPLE_GUIDE.md)，GitHub 工程借鉴记录见 [参考说明](docs/REFERENCE_NOTES.md)。
 
-**当前源码版本0.9.0。** 本轮137项主检查和4项独立素材工作台检查通过。主检查覆盖平台目录、古庙存档与实体机关、森林下载清单和启动器安全契约；素材工作台单独验证。古庙机械游戏及既有实际GLB检查保留。森林游戏在Windows本机运行，平台仅提供介绍、启动与下载；新旧版本使用独立清单和固定下载来源。桥接安全规则与历史0.1分发见 [森林下载说明](docs/FOREST_DOWNLOAD.md)。
+**当前正式平台版本0.10.0 / Sites16。** 发行源码为 `819f85e654b8b104142ad545cc1417b27b227d54`，对应[GitHub CI #26](https://github.com/triper3/noctis-game-platform/actions/runs/38689087227)的主测试、主构建和独立素材工作台检查/构建均成功；GitHub源码和CI不等于网站自动部署。正式边境纪元浏览器专项16/16通过，未重玩古庙十关或下载森林整包。新旧Windows版本使用独立清单和固定下载来源，既有森林下载与古庙模型保持。桥接安全规则与历史0.1分发见 [森林下载说明](docs/FOREST_DOWNLOAD.md)。后续仅文档提交不会改变该发行源码或重新发布Sites。
 
 《林间来信》入口 `https://games.soldavia-demo.com/#/games/forest-letters`。v0.2在原600×600米森林、八地点、四伙伴、六动物和六封主信的基础上，加入连续昼夜天气、观察邀约与真实地图、活动对话和坐姿、跳跃、涉水浮游、约202×224米主湖与Blender原创可驾驶快艇。人物和动物仍是持续开发的原型；树冠疏密、水岸高光和码头边缘仍有已记录的限制，不承诺3A画质或稳定60FPS。页面截图来自v0.2 Windows成品的自动夹具实机抓图，保留原始画面与界面；不是人工全程试玩或影片。
 
@@ -78,6 +80,7 @@ npm run preview # 预览 dist，需要先停止占用 4173 的开发服务
 
 - 独立网页游戏：填写 `https://...` 完整地址。
 - 同一项目中的静态游戏：放入 `public/games/<slug>/`，启动地址填写 `games/<slug>/index.html`。
+- 独立Windows游戏：通过本平台的作品介绍页提供固定版本下载；边境纪元使用ZIP与CMD，林间来信使用自己的专用启动器，不能互换。
 
 ## 工程与 GitHub
 
@@ -102,6 +105,7 @@ npm run preview # 预览 dist，需要先停止占用 4173 的开发服务
 - `assets/blender/temple-mechanics/`、`tools/blender/build_temple_mechanics.py`：独立可编辑机械源和重复制作脚本；`public/models/temple-mechanics/`保存72根模板GLB，`public/images/temple-mechanics/items/`为本轮16件升级遗物的透明渲染图。保留原物品ID、schema2与旧源。
 - `public/images/covers/` 与 `public/images/temple/`：三张独立封面和十张关卡背景；精确提示词与元数据见 [外庭素材](docs/ARTWORK_OUTER.md) 和 [内殿素材](docs/ARTWORK_INNER.md)。
 - `public/images/noctis-portal.png`：内置 imagegen 生成的背景，提示词见 [素材记录](docs/ARTWORK.md)。
+- `src/frontier/`：边境纪元介绍页、固定预览版清单与独立下载逻辑；`public/downloads/frontier-era/releases/v0.2.0-preview.1/manifest.json`为同源清单，三片成品由独立Sites资源卷F提供。
 - `.github/workflows/ci.yml`：提交和 PR 自动运行测试、类型检查与构建。
 - 私有源码仓库：https://github.com/triper3/noctis-game-platform
 
