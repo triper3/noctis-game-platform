@@ -67,12 +67,12 @@ export const DEFAULT_GAMES: GameSlot[] = [
     title: "边境纪元",
     subtitle: "BUILD YOUR OWN WORLD",
     description:
-      "为未来的策略模拟游戏预留的作品位。玩法与制作计划尚待确定，目前不可游玩。",
+      "从一座营地出发，在四阵营与三个AI之间经营边境。建设聚落、调度生产、研究科技，也能用地图与规则创作台构筑自己的世界。Windows 策略游戏，精修聚落预览版。",
     genre: "策略模拟",
-    status: "planned",
+    status: "ready",
     theme: "amber",
-    cover: "images/covers/frontier-era.webp",
-    launchUrl: "",
+    cover: "images/frontier/settlement-cover.webp",
+    launchUrl: "./#/games/frontier-era",
     featured: false,
   },
 ];
@@ -111,12 +111,13 @@ export function upgradeBundledCatalog(games: GameSlot[]): { games: GameSlot[]; u
     description: originalDescriptions[index],
   }));
   const previousForest = { ...legacy[1], cover: "images/covers/forest-letters.webp" };
+  const previousFrontier = { ...legacy[2], cover: "images/covers/frontier-era.webp" };
   const forest01 = { ...DEFAULT_GAMES[1], description: "走进六百米森林，以第一人称认识旅行家、渔夫和林间小动物。拆开不必急着回复的信，听风、看水，让风景随来信轻轻改变。Windows 独立游戏。" };
   let updated = 0;
   return { games: games.map(entry => {
     const index = legacy.findIndex(old => old.id === entry.id);
     if (index < 0) return entry;
-    const originals = index === 1 ? [legacy[index], previousForest, forest01] : [legacy[index]];
+    const originals = index === 1 ? [legacy[index], previousForest, forest01] : index === 2 ? [legacy[index], previousFrontier] : [legacy[index]];
     if (!originals.some(old => Object.keys(old).every(key => entry[key as keyof GameSlot] === old[key as keyof GameSlot]))) return entry;
     updated++;
     return { ...DEFAULT_GAMES[index] };

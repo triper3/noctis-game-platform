@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "status": "ready",
+  "version": "0.2.0-preview.1",
+  "fileName": "FrontierEra-0.2.0-preview.1-Windows.zip",
+  "totalBytes": 56694332,
+  "sha256": "15a4d2b222a987a1313f96a51fc9cea14f9fef74d363cd7ad25b5f03bcd99391",
+  "parts": [
+    {
+      "index": 1,
+      "path": "downloads/frontier-era/releases/v0.2.0-preview.1/FrontierEra-0.2.0-preview.1-Windows.zip.part001",
+      "bytes": 20971520,
+      "sha256": "978b683ca8c8147c6b22a1679a401ce292b891e1a512af12012220da92f3fcc9",
+      "volume": "f"
+    },
+    {
+      "index": 2,
+      "path": "downloads/frontier-era/releases/v0.2.0-preview.1/FrontierEra-0.2.0-preview.1-Windows.zip.part002",
+      "bytes": 20971520,
+      "sha256": "f23bbfa0c6a277f80f3767ff927e62b02ad6b5ebae8d9c4353b3561b4c99309c",
+      "volume": "f"
+    },
+    {
+      "index": 3,
+      "path": "downloads/frontier-era/releases/v0.2.0-preview.1/FrontierEra-0.2.0-preview.1-Windows.zip.part003",
+      "bytes": 14751292,
+      "sha256": "d86630b20edec153d835c17ff0e172e2fe3463a4f09f44a5a677455b500e026c",
+      "volume": "f"
+    }
+  ]
+}

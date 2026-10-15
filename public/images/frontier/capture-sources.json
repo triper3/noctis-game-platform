@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "captures": [
+    {
+      "file": "settlement.png",
+      "source_project": "FrontierEra",
+      "source": "output/upgrade02/release-upgrade02-final/upgrade02-house-stage-4.png",
+      "source_sha256": "267324019d07f034e1b78d5e8c3bd2630fe250c18417e853091f959c3566a253",
+      "sha256": "267324019d07f034e1b78d5e8c3bd2630fe250c18417e853091f959c3566a253",
+      "changes": "none; original engine PNG"
+    },
+    {
+      "file": "construction.png",
+      "source_project": "FrontierEra",
+      "source": "output/upgrade02/release-upgrade02-final/upgrade02-farm-stage-3.png",
+      "source_sha256": "4add8dc40135a69e0e1afbf501a479f8d243e4e5c3b4973991221f257e6f2f21",
+      "sha256": "4add8dc40135a69e0e1afbf501a479f8d243e4e5c3b4973991221f257e6f2f21",
+      "changes": "none; original engine PNG"
+    },
+    {
+      "file": "creator.png",
+      "source_project": "FrontierEra",
+      "source": "output/upgrade02/creator-gui-final2/01-creator-map.png",
+      "source_sha256": "8fc3a5bc71ac860f782ed506ed06515c003147cc956082f8ac18ba7fe492b480",
+      "sha256": "8fc3a5bc71ac860f782ed506ed06515c003147cc956082f8ac18ba7fe492b480",
+      "changes": "none; original engine PNG"
+    },
+    {
+      "file": "management.png",
+      "source_project": "FrontierEra",
+      "source": "output/upgrade02/release-upgrade02-final/upgrade02-05-management.png",
+      "source_sha256": "44264a87063ffcb08ad196ce8600de3111b4ce8010fb969f0e057eebe1b06193",
+      "sha256": "44264a87063ffcb08ad196ce8600de3111b4ce8010fb969f0e057eebe1b06193",
+      "changes": "none; original engine PNG"
+    },
+    {
+      "file": "settlement-cover.webp",
+      "source": "settlement.png",
+      "crop": [
+        410,
+        72,
+        1510,
+        733
+      ],
+      "sha256": "70da364d6a77d8a1bee7e78c85627321a1e5e3de52e0017a43d528aa7f3e947c",
+      "changes": "rectangular crop excluding HUD; WebP encoding only, no repaint/color replacement"
+    }
+  ]
+}

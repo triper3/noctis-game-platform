@@ -1,0 +1,12 @@
+边境纪元 / Frontier Era · Godot 4.7 实机截图
+
+settlement.png / construction.png / management.png 来自已验证的 Windows 成品自动输入测试；
+creator.png 来自 Godot 图形进程中的独立地图与规则创作台测试。
+原始PNG及真实UI保留，不是人工全程试玩的录像或AI生成画面。
+settlement-cover.webp 仅从 settlement.png 裁出游戏场景并转为WebP，无重绘或调色。
+来源和原始字节 SHA256 见 capture-sources.json，可用 tools/frontier/prepare-images.py 重新制作。
+
+游戏程序、人物适配与截图由本项目制作；住宅和玉米基础网格使用 Quaternius CC0素材并经 Blender 改造。
+Quaternius: https://quaternius.com/ · CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+中文字体 Noto Sans SC: SIL Open Font License 1.1。
+截图只用于展示真实当前版本。其他单位/建筑仍处于原型阶段，未宣称全内容同等精修。

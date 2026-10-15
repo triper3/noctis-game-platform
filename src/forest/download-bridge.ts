@@ -10,7 +10,14 @@ import type { ForestDownloadPart } from "./download-manifest.ts";
 export const FOREST_BRIDGE_PROTOCOL = "noctis-forest-download-v1";
 const HANDSHAKE_TIMEOUT = 30_000;
 const PART_TIMEOUT = 180_000;
-type Volume = (typeof DOWNLOAD_VOLUMES)[number];
+export type PinnedDownloadVolume = { readonly id: string; readonly origin: string; readonly bridgePath: string };
+export type PinnedDownloadProfile = {
+  readonly protocol: string;
+  readonly title: string;
+  readonly volumes: readonly PinnedDownloadVolume[];
+  readonly accepts: (part: ForestDownloadPart) => boolean;
+};
+type Volume = PinnedDownloadVolume;
 type PendingPart = {
   id: string;
   part: ForestDownloadPart;
@@ -30,13 +37,13 @@ function token(): string {
   return `${value.slice(0, 8)}-${value.slice(8, 12)}-${value.slice(12, 16)}-${value.slice(16, 20)}-${value.slice(20)}`;
 }
 
-function volumeSession(volume: Volume, signal: AbortSignal): VolumeSession {
+function volumeSession(volume: Volume, signal: AbortSignal, profile: PinnedDownloadProfile): VolumeSession {
   const origin = new URL(volume.origin);
   if (origin.protocol !== "https:" || origin.origin !== volume.origin || origin.pathname !== "/" || origin.search || origin.hash || origin.username || origin.password || volume.bridgePath !== "/download-bridge.html") throw new Error("下载站配置不正确。");
   const frame = document.createElement("iframe");
   frame.hidden = true;
   frame.tabIndex = -1;
-  frame.title = "林间来信下载连接";
+  frame.title = profile.title;
   frame.setAttribute("aria-hidden", "true");
   frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
   frame.referrerPolicy = "no-referrer";
@@ -55,7 +62,7 @@ function volumeSession(volume: Volume, signal: AbortSignal): VolumeSession {
   function send(type: string, requestId: string, extra: Record<string, unknown> = {}) {
     const target = frame.contentWindow;
     if (!target) throw new Error("下载连接已经关闭，请重新开始。");
-    target.postMessage({ ...extra, protocol: FOREST_BRIDGE_PROTOCOL, type, nonce, requestId, volume: volume.id }, volume.origin);
+    target.postMessage({ ...extra, protocol: profile.protocol, type, nonce, requestId, volume: volume.id }, volume.origin);
   }
 
   function close(reason: Error) {
@@ -95,7 +102,7 @@ function volumeSession(volume: Volume, signal: AbortSignal): VolumeSession {
     const data: unknown = event.data;
     if (!data || typeof data !== "object" || Array.isArray(data)) return;
     const message = data as Record<string, unknown>;
-    if (message.protocol !== FOREST_BRIDGE_PROTOCOL || message.nonce !== nonce || message.volume !== volume.id) return;
+    if (message.protocol !== profile.protocol || message.nonce !== nonce || message.volume !== volume.id) return;
     if (message.type === "ready" && message.requestId === helloId) {
       if (!connected) { connected = true; window.clearTimeout(handshakeTimer); resolveReady(); }
       return;
@@ -149,7 +156,7 @@ function volumeSession(volume: Volume, signal: AbortSignal): VolumeSession {
 /** One isolated session per user download, reused across its sequential parts.
  * Calling close or aborting removes all frames, timers and message listeners.
  */
-export function createForestDownloadBridge(signal: AbortSignal) {
+export function createPinnedDownloadBridge(signal: AbortSignal, profile: PinnedDownloadProfile) {
   const sessions = new Map<string, VolumeSession>();
   let closed = false;
   function close() {
@@ -164,13 +171,25 @@ export function createForestDownloadBridge(signal: AbortSignal) {
   return {
     async readPart(part: ForestDownloadPart): Promise<ArrayBuffer> {
       if (closed || signal.aborted) throw cancelled();
-      const volume = DOWNLOAD_VOLUMES.find(entry => entry.id === part.volume);
-      const match = /^downloads\/forest-letters\/(?:releases\/v0\.2\.0\/)?ForestLetters-Windows-v(\d+\.\d+\.\d+)\.zip\.part(\d{3})$/.exec(part.path);
-      if (!volume || !part.path.startsWith(DOWNLOAD_ROOT) || !match || !Number.isSafeInteger(part.index) || part.index < 1 || part.index > 999 || Number(match[2]) !== part.index || part.path !== forestPartPath(match[1], part.index) || !Number.isSafeInteger(part.bytes) || part.bytes < 1 || part.bytes > PART_LIMIT) throw new Error("下载片段来源或大小不正确。");
+      const volume = profile.volumes.find(entry => entry.id === part.volume);
+      if (!volume || !profile.accepts(part) || !Number.isSafeInteger(part.bytes) || part.bytes < 1 || part.bytes > PART_LIMIT) throw new Error("下载片段来源或大小不正确。");
       let session = sessions.get(volume.id);
-      if (!session) { session = volumeSession(volume, signal); sessions.set(volume.id, session); }
+      if (!session) { session = volumeSession(volume, signal, profile); sessions.set(volume.id, session); }
       return session.read(part);
     },
     close,
   };
+}
+
+/** Existing Forest protocol, fixed origins and exact path rules remain pinned. */
+export function createForestDownloadBridge(signal: AbortSignal) {
+  return createPinnedDownloadBridge(signal, {
+    protocol: FOREST_BRIDGE_PROTOCOL,
+    title: "林间来信下载连接",
+    volumes: DOWNLOAD_VOLUMES,
+    accepts(part) {
+      const match = /^downloads\/forest-letters\/(?:releases\/v0\.2\.0\/)?ForestLetters-Windows-v(\d+\.\d+\.\d+)\.zip\.part(\d{3})$/.exec(part.path);
+      return part.path.startsWith(DOWNLOAD_ROOT) && !!match && Number.isSafeInteger(part.index) && part.index >= 1 && part.index <= 999 && Number(match[2]) === part.index && part.path === forestPartPath(match[1], part.index);
+    },
+  });
 }

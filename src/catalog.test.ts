@@ -80,7 +80,7 @@ function game(overrides: Partial<GameSlot> = {}): GameSlot {
   return { ...DEFAULT_GAMES[0], ...overrides };
 }
 
-test("shipped catalog and fallback agree, with an adventure and native forest entry", () => {
+test("shipped catalog and fallback agree, with adventure and two native entries", () => {
   const file = readFileSync(
     new URL("../public/data/games.json", import.meta.url),
     "utf8",
@@ -91,11 +91,19 @@ test("shipped catalog and fallback agree, with an adventure and native forest en
   assert.equal(DEFAULT_GAMES[0].launchUrl, "./#/play/stellar-echo");
   assert.equal(DEFAULT_GAMES[1].launchUrl, "./#/games/forest-letters");
   assert.equal(DEFAULT_GAMES[1].status, "ready");
-  assert.equal(DEFAULT_GAMES[2].status, "planned");
-  assert.equal(DEFAULT_GAMES[2].launchUrl, "");
+  assert.equal(DEFAULT_GAMES[2].status, "ready");
+  assert.equal(DEFAULT_GAMES[2].launchUrl, "./#/games/frontier-era");
   assert.equal(new Set(DEFAULT_GAMES.map(entry => entry.cover)).size, 3);
   assert.ok(DEFAULT_GAMES.every(entry => entry.cover.endsWith(".webp")));
   assert.deepEqual(parseCatalog(exportCatalog(DEFAULT_GAMES)), DEFAULT_GAMES);
+});
+
+test("untouched frontier placeholder upgrades while personal edits and added slots survive", () => {
+  const old = { ...DEFAULT_GAMES[2], description: "为未来的策略模拟游戏预留的作品位。玩法与制作计划尚待确定，目前不可游玩。", status: "planned" as const, cover: "images/covers/frontier-era.webp", launchUrl: "" };
+  const renamed = { ...old, title: "我的边境" };
+  const edited = { ...old, launchUrl: "./my-game.html" };
+  const extra = { ...old, id: "my-frontier" };
+  assert.deepEqual(upgradeBundledCatalog([old, renamed, edited, extra]), { games: [DEFAULT_GAMES[2], renamed, edited, extra], updated: 1 });
 });
 
 test("the untouched 0.7 forest slot upgrades while personally edited forest slots survive", () => {

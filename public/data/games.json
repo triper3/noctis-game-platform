@@ -29,12 +29,12 @@
       "id": "frontier-era",
       "title": "边境纪元",
       "subtitle": "BUILD YOUR OWN WORLD",
-      "description": "为未来的策略模拟游戏预留的作品位。玩法与制作计划尚待确定，目前不可游玩。",
+      "description": "从一座营地出发，在四阵营与三个AI之间经营边境。建设聚落、调度生产、研究科技，也能用地图与规则创作台构筑自己的世界。Windows 策略游戏，精修聚落预览版。",
       "genre": "策略模拟",
-      "status": "planned",
+      "status": "ready",
       "theme": "amber",
-      "cover": "images/covers/frontier-era.webp",
-      "launchUrl": "",
+      "cover": "images/frontier/settlement-cover.webp",
+      "launchUrl": "./#/games/frontier-era",
       "featured": false
     }
   ]
