@@ -1,0 +1,638 @@
+{
+  "schema": 1,
+  "status": "verified",
+  "verifiedAt": "2026-10-20T14:59:25.389923+00:00",
+  "game": {
+    "version": "0.4.0",
+    "bytes": 2139911630,
+    "sha256": "59a0b07ee459e2074618e1056f1d777780b3040b7089d290a42f9f8ba9b27099",
+    "parts": 103,
+    "files": 67,
+    "inventorySHA": "36a0a2288708c818908e2a2e8607762eb0af2e3cf60a9bf78c8f8b65b622a286"
+  },
+  "delta": {
+    "bytes": 2061037711,
+    "sha256": "35faaac375c7b12c85d0f1b8f850a81a1a21c951ebb8775e7ca9c930009c8bad",
+    "parts": 99,
+    "sharedFullParts": 98,
+    "additionalBytes": 5828751,
+    "changedFiles": 13,
+    "reusedFiles": 54
+  },
+  "launcher": {
+    "version": "0.5.0",
+    "bytes": 2438144,
+    "sha256": "df8d66bb13bf258385a858d12d968ed4839f52e50a1dd04b549fb4bf77ec1685"
+  },
+  "releaseReferences": {
+    "native": {
+      "tag": "v0.4.0",
+      "source": "704348d4ecbd8176dc790f9d7f03d2764348e4d1",
+      "ci": 13,
+      "runId": 39437139943,
+      "conclusion": "success"
+    },
+    "platform": {
+      "tag": "v0.12.0-publish",
+      "source": "50552441b41e636fe7c574e81fafbd8bcca8ea24",
+      "ci": 32,
+      "runId": 39441813752,
+      "conclusion": "success"
+    }
+  },
+  "githubReleases": [
+    {
+      "repository": "triper3/forest-letters",
+      "private": true,
+      "id": 418525045,
+      "tag": "v0.4.0",
+      "source": "704348d4ecbd8176dc790f9d7f03d2764348e4d1",
+      "url": "https://github.com/triper3/forest-letters/releases/tag/v0.4.0",
+      "publishedAt": "2026-10-20T14:55:56Z",
+      "assets": 0
+    },
+    {
+      "repository": "triper3/noctis-game-platform",
+      "private": true,
+      "id": 418525075,
+      "tag": "v0.12.0-publish",
+      "source": "50552441b41e636fe7c574e81fafbd8bcca8ea24",
+      "url": "https://github.com/triper3/noctis-game-platform/releases/tag/v0.12.0-publish",
+      "publishedAt": "2026-10-20T14:55:58Z",
+      "assets": 0
+    }
+  ],
+  "main": {
+    "source": {
+      "project_id": "appgprj_6abf9b28123c8191b75bb8e1b9c59dcd",
+      "checkout_path": "E:\\休闲\\noctis-game-platform",
+      "commit_sha": "50552441b41e636fe7c574e81fafbd8bcca8ea24",
+      "archive": "E:\\休闲\\noctis-game-platform\\output\\release04\\main-0.12-byte-pinned.tar.gz"
+    },
+    "saved": {
+      "id": "appgprj_6abf9b28123c8191b75bb8e1b9c59dcd~appgver_00c255875b3c8191823496b1faa6038d",
+      "project_id": "appgprj_6abf9b28123c8191b75bb8e1b9c59dcd",
+      "version_number": 19,
+      "source": {
+        "commit_sha": "50552441b41e636fe7c574e81fafbd8bcca8ea24"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_00000000d3e081f4b451824802a9e756",
+        "content_hash": "sha256:752e24c6520c26cc282bfc0ca2ca26647da40b276b41c6032cafdb531b9926b7",
+        "size_bytes": 134461440,
+        "file_count": 125
+      },
+      "deployment_id": null
+    },
+    "deployment": {
+      "id": "appgdep_6ad77ff7d3248191aa80317adfac428a",
+      "project_id": "appgprj_6abf9b28123c8191b75bb8e1b9c59dcd",
+      "title": "NOCTIS 夜航 · 游戏空间",
+      "version_id": "appgprj_6abf9b28123c8191b75bb8e1b9c59dcd~appgver_00c255875b3c8191823496b1faa6038d",
+      "type": "publish",
+      "status": "succeeded",
+      "url": "https://noctis-games.xiaoandy16.chatgpt.site",
+      "has_mcp": false,
+      "screenshot_asset_pointer": null,
+      "provider_deployment_id": "site---6abf9b28123c8191b75bb8e1b9c59dcd",
+      "failure_message": null,
+      "env_set_revision": 0,
+      "updated_at": "2026-10-20T14:51:59.214446+00:00"
+    }
+  },
+  "signing": {
+    "service": {
+      "project_id": "appgprj_6ad728699fd88191997729e8e1fe5e79",
+      "origin": "https://noctis-game-updates.xiaoandy16.chatgpt.site",
+      "publicFingerprint": "a778a53e69ce65a5b3509088459486bc8782db75905a4aea222b6ca87aa4e4db",
+      "secretRevision": 1,
+      "deployed": true,
+      "access": "public"
+    },
+    "source": {
+      "project_id": "appgprj_6ad728699fd88191997729e8e1fe5e79",
+      "checkout_path": "E:\\休闲\\noctis-game-platform\\output\\update-service-host",
+      "commit_sha": "1242673d49bfdcdc884ea4f84ba7c650a198a349",
+      "archive": "E:\\休闲\\noctis-game-platform\\output\\release04\\update-service-production.tar.gz"
+    },
+    "saved": {
+      "id": "appgprj_6ad728699fd88191997729e8e1fe5e79~appgver_b5e40dd1148081919ed57ea5503207f3",
+      "project_id": "appgprj_6ad728699fd88191997729e8e1fe5e79",
+      "version_number": 1,
+      "source": {
+        "commit_sha": "1242673d49bfdcdc884ea4f84ba7c650a198a349"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_000000001864820e84e5e54ac0693fcd",
+        "content_hash": "sha256:fb7ae363a89840d4278d95ca61620530525ca830059f516ad09e551293e2ea1b",
+        "size_bytes": 81920,
+        "file_count": 2
+      },
+      "deployment_id": null
+    },
+    "deployment": {
+      "id": "appgdep_6ad77b0206ec81919132c01e100eaee5",
+      "project_id": "appgprj_6ad728699fd88191997729e8e1fe5e79",
+      "title": "NOCTIS 游戏更新服务",
+      "version_id": "appgprj_6ad728699fd88191997729e8e1fe5e79~appgver_b5e40dd1148081919ed57ea5503207f3",
+      "type": "publish",
+      "status": "succeeded",
+      "url": "https://noctis-game-updates.xiaoandy16.chatgpt.site",
+      "has_mcp": false,
+      "screenshot_asset_pointer": null,
+      "provider_deployment_id": "site---6ad728699fd88191997729e8e1fe5e79",
+      "failure_message": null,
+      "env_set_revision": 1,
+      "updated_at": "2026-10-20T14:30:35.661442+00:00"
+    }
+  },
+  "volumes": [
+    {
+      "id": "p",
+      "project_id": "appgprj_6ad72b6bd8608191b40673d0690c9e44",
+      "origin": "https://noctis-forest-download-p.xiaoandy16.chatgpt.site",
+      "access": "public",
+      "authoringRoot": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\volume-p",
+      "publishRoot": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\publish-p",
+      "source": {
+        "project_id": "appgprj_6ad72b6bd8608191b40673d0690c9e44",
+        "checkout_path": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\publish-p",
+        "commit_sha": "1ec98b503f30d1fd0a1aea8cee354fe7de83d678",
+        "archive": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\archives\\p-final.tar.gz"
+      },
+      "version": {
+        "id": "appgprj_6ad72b6bd8608191b40673d0690c9e44~appgver_cb88612daa5c8191996c0458b003bf94",
+        "project_id": "appgprj_6ad72b6bd8608191b40673d0690c9e44",
+        "version_number": 1,
+        "source": {
+          "commit_sha": "1ec98b503f30d1fd0a1aea8cee354fe7de83d678"
+        },
+        "archive_storage": {
+          "archive_format": "tar",
+          "sediment_file_id": "file_000000000dd081f89856ea87635e3c89",
+          "content_hash": "sha256:5d66cc8979faba5694a60ba36acfc9f93082592a81b53d6b39560b5cf1c0a29c",
+          "size_bytes": 251688960,
+          "file_count": 17
+        },
+        "deployment_id": "appgdep_6ad773eb93f88191b64f02ab8826c935"
+      },
+      "deployment": {
+        "id": "appgdep_6ad773eb93f88191b64f02ab8826c935",
+        "project_id": "appgprj_6ad72b6bd8608191b40673d0690c9e44",
+        "title": "林间来信 · 下载资源 P",
+        "version_id": "appgprj_6ad72b6bd8608191b40673d0690c9e44~appgver_cb88612daa5c8191996c0458b003bf94",
+        "type": "publish",
+        "status": "succeeded",
+        "url": "https://noctis-forest-download-p.xiaoandy16.chatgpt.site",
+        "has_mcp": false,
+        "screenshot_asset_pointer": null,
+        "provider_deployment_id": "site---6ad72b6bd8608191b40673d0690c9e44",
+        "failure_message": null,
+        "env_set_revision": 0,
+        "updated_at": "2026-10-20T14:03:58.608415+00:00"
+      }
+    },
+    {
+      "id": "q",
+      "project_id": "appgprj_6ad72b749e948191a12aadca293b4aba",
+      "origin": "https://noctis-forest-download-q.xiaoandy16.chatgpt.site",
+      "access": "public",
+      "authoringRoot": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\volume-q",
+      "publishRoot": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\publish-q",
+      "source": {
+        "project_id": "appgprj_6ad72b749e948191a12aadca293b4aba",
+        "checkout_path": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\publish-q",
+        "commit_sha": "8527723bc1bf7f2be0e04a2f79d884cfceca95e2",
+        "archive": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\archives\\q-final.tar.gz"
+      },
+      "version": {
+        "id": "appgprj_6ad72b749e948191a12aadca293b4aba~appgver_6d02e390e58c8191b9ae8cd531c8f405",
+        "project_id": "appgprj_6ad72b749e948191a12aadca293b4aba",
+        "version_number": 1,
+        "source": {
+          "commit_sha": "8527723bc1bf7f2be0e04a2f79d884cfceca95e2"
+        },
+        "archive_storage": {
+          "archive_format": "tar",
+          "sediment_file_id": "file_0000000091bc81f78ee57255afe44267",
+          "content_hash": "sha256:52badd13d01cd65189ef4d219f2b12617b0000a7b161c8a85aba209ccc881d39",
+          "size_bytes": 251688960,
+          "file_count": 17
+        },
+        "deployment_id": "appgdep_6ad773ee24a4819195ef7114de3f3eea"
+      },
+      "deployment": {
+        "id": "appgdep_6ad773ee24a4819195ef7114de3f3eea",
+        "project_id": "appgprj_6ad72b749e948191a12aadca293b4aba",
+        "title": "林间来信 · 下载资源 Q",
+        "version_id": "appgprj_6ad72b749e948191a12aadca293b4aba~appgver_6d02e390e58c8191b9ae8cd531c8f405",
+        "type": "publish",
+        "status": "succeeded",
+        "url": "https://noctis-forest-download-q.xiaoandy16.chatgpt.site",
+        "has_mcp": false,
+        "screenshot_asset_pointer": "sediment://file_00000000fc8481f79b4475703be2870b",
+        "provider_deployment_id": "site---6ad72b749e948191a12aadca293b4aba",
+        "failure_message": null,
+        "env_set_revision": 0,
+        "updated_at": "2026-10-20T14:03:58.794703+00:00"
+      }
+    },
+    {
+      "id": "r",
+      "project_id": "appgprj_6ad72b7d2ad08191994ee7d1eb9cd5e6",
+      "origin": "https://noctis-forest-download-r.xiaoandy16.chatgpt.site",
+      "access": "public",
+      "authoringRoot": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\volume-r",
+      "publishRoot": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\publish-r",
+      "source": {
+        "project_id": "appgprj_6ad72b7d2ad08191994ee7d1eb9cd5e6",
+        "checkout_path": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\publish-r",
+        "commit_sha": "a74d54d2b2213225870913d526bebed127fca098",
+        "archive": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\archives\\r-final.tar.gz"
+      },
+      "version": {
+        "id": "appgprj_6ad72b7d2ad08191994ee7d1eb9cd5e6~appgver_8bbbb6e90c0081918e38f2369e307d4c",
+        "project_id": "appgprj_6ad72b7d2ad08191994ee7d1eb9cd5e6",
+        "version_number": 1,
+        "source": {
+          "commit_sha": "a74d54d2b2213225870913d526bebed127fca098"
+        },
+        "archive_storage": {
+          "archive_format": "tar",
+          "sediment_file_id": "file_00000000753881f7b819f34d1f7336d3",
+          "content_hash": "sha256:f41f99db6419445946f8267c3f66d6ec2e5894b31b9dd589cd9647a331be53bf",
+          "size_bytes": 251688960,
+          "file_count": 17
+        },
+        "deployment_id": "appgdep_6ad73cccdae881919bf28f3f74e6bdb0"
+      },
+      "deployment": {
+        "id": "appgdep_6ad73cccdae881919bf28f3f74e6bdb0",
+        "project_id": "appgprj_6ad72b7d2ad08191994ee7d1eb9cd5e6",
+        "title": "林间来信 · 下载资源 R",
+        "version_id": "appgprj_6ad72b7d2ad08191994ee7d1eb9cd5e6~appgver_8bbbb6e90c0081918e38f2369e307d4c",
+        "type": "publish",
+        "status": "succeeded",
+        "url": "https://noctis-forest-download-r.xiaoandy16.chatgpt.site",
+        "has_mcp": false,
+        "screenshot_asset_pointer": "sediment://file_00000000c83081f798c5b97979c520ba",
+        "provider_deployment_id": "site---6ad72b7d2ad08191994ee7d1eb9cd5e6",
+        "failure_message": null,
+        "env_set_revision": 0,
+        "updated_at": "2026-10-20T10:08:04.743926+00:00"
+      }
+    },
+    {
+      "id": "s",
+      "project_id": "appgprj_6ad72b85baf88191a3c3ce8c9fd59bcf",
+      "origin": "https://noctis-forest-download-s.xiaoandy16.chatgpt.site",
+      "access": "public",
+      "authoringRoot": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\volume-s",
+      "publishRoot": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\publish-s",
+      "source": {
+        "project_id": "appgprj_6ad72b85baf88191a3c3ce8c9fd59bcf",
+        "checkout_path": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\publish-s-bounded",
+        "commit_sha": "0080970bfc6bcd68781c360ff7a1c92392fc1ba9",
+        "archive": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\archives\\s-final-agent.tar.gz"
+      },
+      "version": {
+        "id": "appgprj_6ad72b85baf88191a3c3ce8c9fd59bcf~appgver_38a99a16f2888191a820fe60beef23a0",
+        "project_id": "appgprj_6ad72b85baf88191a3c3ce8c9fd59bcf",
+        "version_number": 1,
+        "source": {
+          "commit_sha": "0080970bfc6bcd68781c360ff7a1c92392fc1ba9"
+        },
+        "archive_storage": {
+          "archive_format": "tar",
+          "sediment_file_id": "file_000000005b7c81f88eff9793545f253a",
+          "content_hash": "sha256:5bbde64e0e93c6892d58842eb8927cfadf779a8fd8b6e52c0e937a467b9cc208",
+          "size_bytes": 251688960,
+          "file_count": 17
+        },
+        "deployment_id": "appgdep_6ad775ad10b081919b2f5079e5e09c01"
+      },
+      "deployment": {
+        "id": "appgdep_6ad775ad10b081919b2f5079e5e09c01",
+        "project_id": "appgprj_6ad72b85baf88191a3c3ce8c9fd59bcf",
+        "title": "林间来信 · 下载资源 S",
+        "version_id": "appgprj_6ad72b85baf88191a3c3ce8c9fd59bcf~appgver_38a99a16f2888191a820fe60beef23a0",
+        "type": "publish",
+        "status": "succeeded",
+        "url": "https://noctis-forest-download-s.xiaoandy16.chatgpt.site",
+        "has_mcp": false,
+        "screenshot_asset_pointer": "sediment://file_0000000088d081f8bb65dc8e77fcdfc2",
+        "provider_deployment_id": "site---6ad72b85baf88191a3c3ce8c9fd59bcf",
+        "failure_message": null,
+        "env_set_revision": 0,
+        "updated_at": "2026-10-20T14:11:31.964752+00:00"
+      }
+    },
+    {
+      "id": "t",
+      "project_id": "appgprj_6ad72bdc7cf081919362cf94ec5702b1",
+      "origin": "https://noctis-forest-download-t.xiaoandy16.chatgpt.site",
+      "access": "public",
+      "authoringRoot": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\volume-t",
+      "publishRoot": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\publish-t",
+      "source": {
+        "project_id": "appgprj_6ad72bdc7cf081919362cf94ec5702b1",
+        "checkout_path": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\publish-t-bounded",
+        "commit_sha": "8df1bc8887dd8f84f9d6def0876ce5fb667d942b",
+        "archive": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\archives\\t-final-agent.tar.gz"
+      },
+      "version": {
+        "id": "appgprj_6ad72bdc7cf081919362cf94ec5702b1~appgver_b47b2a8bb4f88191b9439f80c3fc53a9",
+        "project_id": "appgprj_6ad72bdc7cf081919362cf94ec5702b1",
+        "version_number": 1,
+        "source": {
+          "commit_sha": "8df1bc8887dd8f84f9d6def0876ce5fb667d942b"
+        },
+        "archive_storage": {
+          "archive_format": "tar",
+          "sediment_file_id": "file_00000000effc81f790e403432988aa89",
+          "content_hash": "sha256:ddb4d624b26ab8fc710c2b3d8b04b4154aa96fbacd55fa2f535bc6b7a60c9d0a",
+          "size_bytes": 251688960,
+          "file_count": 17
+        },
+        "deployment_id": "appgdep_6ad77816117481919f948b53ec2c997d"
+      },
+      "deployment": {
+        "id": "appgdep_6ad77816117481919f948b53ec2c997d",
+        "project_id": "appgprj_6ad72bdc7cf081919362cf94ec5702b1",
+        "title": "林间来信 · 下载资源 T",
+        "version_id": "appgprj_6ad72bdc7cf081919362cf94ec5702b1~appgver_b47b2a8bb4f88191b9439f80c3fc53a9",
+        "type": "publish",
+        "status": "succeeded",
+        "url": "https://noctis-forest-download-t.xiaoandy16.chatgpt.site",
+        "has_mcp": false,
+        "screenshot_asset_pointer": "sediment://file_00000000ef7881f79dc9a50688334b8c",
+        "provider_deployment_id": "site---6ad72bdc7cf081919362cf94ec5702b1",
+        "failure_message": null,
+        "env_set_revision": 0,
+        "updated_at": "2026-10-20T14:22:07.034033+00:00"
+      }
+    },
+    {
+      "id": "u",
+      "project_id": "appgprj_6ad72be6a22c81919799f119baef5126",
+      "origin": "https://noctis-forest-download-u.xiaoandy16.chatgpt.site",
+      "access": "public",
+      "authoringRoot": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\volume-u",
+      "publishRoot": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\publish-u",
+      "source": {
+        "project_id": "appgprj_6ad72be6a22c81919799f119baef5126",
+        "checkout_path": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\publish-u-bounded",
+        "commit_sha": "1f898cde8e0e84093f4a76d8c19eca2e03ffb6d3",
+        "archive": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\archives\\u-final-bounded.tar.gz"
+      },
+      "version": {
+        "id": "appgprj_6ad72be6a22c81919799f119baef5126~appgver_9fa186cd24488191962ed47d8e71023e",
+        "project_id": "appgprj_6ad72be6a22c81919799f119baef5126",
+        "version_number": 1,
+        "source": {
+          "commit_sha": "1f898cde8e0e84093f4a76d8c19eca2e03ffb6d3"
+        },
+        "archive_storage": {
+          "archive_format": "tar",
+          "sediment_file_id": "file_000000005a7081f7bf3c234d3fba2df6",
+          "content_hash": "sha256:bdafd1c31b38fd2b0873dce18758c8f2b90ce5571b43d4895ae4683bf39bec7a",
+          "size_bytes": 251688960,
+          "file_count": 17
+        },
+        "deployment_id": "appgdep_6ad77a0efdfc8191a2c36d8535c79aba"
+      },
+      "deployment": {
+        "id": "appgdep_6ad77a0efdfc8191a2c36d8535c79aba",
+        "project_id": "appgprj_6ad72be6a22c81919799f119baef5126",
+        "title": "林间来信 · 下载资源 U",
+        "version_id": "appgprj_6ad72be6a22c81919799f119baef5126~appgver_9fa186cd24488191962ed47d8e71023e",
+        "type": "publish",
+        "status": "succeeded",
+        "url": "https://noctis-forest-download-u.xiaoandy16.chatgpt.site",
+        "has_mcp": false,
+        "screenshot_asset_pointer": null,
+        "provider_deployment_id": "site---6ad72be6a22c81919799f119baef5126",
+        "failure_message": null,
+        "env_set_revision": 0,
+        "updated_at": "2026-10-20T14:29:22.428419+00:00"
+      }
+    },
+    {
+      "id": "v",
+      "project_id": "appgprj_6ad72bef6f788191b3c6890c573df28a",
+      "origin": "https://noctis-forest-download-v.xiaoandy16.chatgpt.site",
+      "access": "public",
+      "authoringRoot": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\volume-v",
+      "publishRoot": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\publish-v",
+      "source": {
+        "project_id": "appgprj_6ad72bef6f788191b3c6890c573df28a",
+        "checkout_path": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\publish-v-bounded",
+        "commit_sha": "ee191b9bc6cbd0f87bdac4942fe78ed73978425a",
+        "archive": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\archives\\v-final-agent.tar.gz"
+      },
+      "version": {
+        "id": "appgprj_6ad72bef6f788191b3c6890c573df28a~appgver_5ade0bcbc3308191a9c416258f12a88c",
+        "project_id": "appgprj_6ad72bef6f788191b3c6890c573df28a",
+        "version_number": 1,
+        "source": {
+          "commit_sha": "ee191b9bc6cbd0f87bdac4942fe78ed73978425a"
+        },
+        "archive_storage": {
+          "archive_format": "tar",
+          "sediment_file_id": "file_00000000830881f8bfbee203576714e6",
+          "content_hash": "sha256:cb8d0d49a35f8c621732d4830a3db1a4309df7eafb8512775d07975d665a9c44",
+          "size_bytes": 251688960,
+          "file_count": 17
+        },
+        "deployment_id": "appgdep_6ad77654aef08191a2597b8189d524c0"
+      },
+      "deployment": {
+        "id": "appgdep_6ad77654aef08191a2597b8189d524c0",
+        "project_id": "appgprj_6ad72bef6f788191b3c6890c573df28a",
+        "title": "林间来信 · 下载资源 V",
+        "version_id": "appgprj_6ad72bef6f788191b3c6890c573df28a~appgver_5ade0bcbc3308191a9c416258f12a88c",
+        "type": "publish",
+        "status": "succeeded",
+        "url": "https://noctis-forest-download-v.xiaoandy16.chatgpt.site",
+        "has_mcp": false,
+        "screenshot_asset_pointer": "sediment://file_000000002e4881f89209655333fb11ae",
+        "provider_deployment_id": "site---6ad72bef6f788191b3c6890c573df28a",
+        "failure_message": null,
+        "env_set_revision": 0,
+        "updated_at": "2026-10-20T14:14:48.084127+00:00"
+      }
+    },
+    {
+      "id": "w",
+      "project_id": "appgprj_6ad72bf928348191b3c554c2b77bb895",
+      "origin": "https://noctis-forest-download-w.xiaoandy16.chatgpt.site",
+      "access": "public",
+      "authoringRoot": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\volume-w",
+      "publishRoot": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\publish-w",
+      "source": {
+        "project_id": "appgprj_6ad72bf928348191b3c554c2b77bb895",
+        "checkout_path": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\publish-w-bounded",
+        "commit_sha": "d9baa075716c9f33e47b4c54050b405180bbe874",
+        "archive": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\archives\\w-final-agent.tar.gz"
+      },
+      "version": {
+        "id": "appgprj_6ad72bf928348191b3c554c2b77bb895~appgver_a0830b6989248191a61e1ea6a6b3662e",
+        "project_id": "appgprj_6ad72bf928348191b3c554c2b77bb895",
+        "version_number": 1,
+        "source": {
+          "commit_sha": "d9baa075716c9f33e47b4c54050b405180bbe874"
+        },
+        "archive_storage": {
+          "archive_format": "tar",
+          "sediment_file_id": "file_00000000961881f794f3a299af86aad4",
+          "content_hash": "sha256:46769b2f12cd018491bb0b449d83b03f8422f91dd4e272a6d976abc239ce7c62",
+          "size_bytes": 251688960,
+          "file_count": 17
+        },
+        "deployment_id": "appgdep_6ad7781c25b88191b030a49adc8c379c"
+      },
+      "deployment": {
+        "id": "appgdep_6ad7781c25b88191b030a49adc8c379c",
+        "project_id": "appgprj_6ad72bf928348191b3c554c2b77bb895",
+        "title": "林间来信 · 下载资源 W",
+        "version_id": "appgprj_6ad72bf928348191b3c554c2b77bb895~appgver_a0830b6989248191a61e1ea6a6b3662e",
+        "type": "publish",
+        "status": "succeeded",
+        "url": "https://noctis-forest-download-w.xiaoandy16.chatgpt.site",
+        "has_mcp": false,
+        "screenshot_asset_pointer": "sediment://file_00000000d85c81f79b554626b48c06c4",
+        "provider_deployment_id": "site---6ad72bf928348191b3c554c2b77bb895",
+        "failure_message": null,
+        "env_set_revision": 0,
+        "updated_at": "2026-10-20T14:22:04.446320+00:00"
+      }
+    },
+    {
+      "id": "x",
+      "project_id": "appgprj_6ad72c016d4c81919e8a915bd62fd30b",
+      "origin": "https://noctis-forest-download-x.xiaoandy16.chatgpt.site",
+      "access": "public",
+      "authoringRoot": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\volume-x",
+      "publishRoot": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\publish-x",
+      "source": {
+        "project_id": "appgprj_6ad72c016d4c81919e8a915bd62fd30b",
+        "checkout_path": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\publish-x-bounded",
+        "commit_sha": "7efea9997720d130de403f5d85e3f5ca32b6e6d3",
+        "archive": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.4.0\\archives\\x-final-bounded.tar.gz"
+      },
+      "version": {
+        "id": "appgprj_6ad72c016d4c81919e8a915bd62fd30b~appgver_508919f6935c8191a58642d073fb9ed6",
+        "project_id": "appgprj_6ad72c016d4c81919e8a915bd62fd30b",
+        "version_number": 1,
+        "source": {
+          "commit_sha": "7efea9997720d130de403f5d85e3f5ca32b6e6d3"
+        },
+        "archive_storage": {
+          "archive_format": "tar",
+          "sediment_file_id": "file_00000000721481f787d0003c7038319c",
+          "content_hash": "sha256:56e5c1c04114b3ab5f5a38a0f2c5006ccdff07348004f35cb8a145f6c5bbd7b3",
+          "size_bytes": 131686400,
+          "file_count": 13
+        },
+        "deployment_id": "appgdep_6ad7782246e88191b86baa5940cc653a"
+      },
+      "deployment": {
+        "id": "appgdep_6ad7782246e88191b86baa5940cc653a",
+        "project_id": "appgprj_6ad72c016d4c81919e8a915bd62fd30b",
+        "title": "林间来信 · 下载资源 X",
+        "version_id": "appgprj_6ad72c016d4c81919e8a915bd62fd30b~appgver_508919f6935c8191a58642d073fb9ed6",
+        "type": "publish",
+        "status": "succeeded",
+        "url": "https://noctis-forest-download-x.xiaoandy16.chatgpt.site",
+        "has_mcp": false,
+        "screenshot_asset_pointer": "sediment://file_00000000ebac81f7abe68db3387bb843",
+        "provider_deployment_id": "site---6ad72c016d4c81919e8a915bd62fd30b",
+        "failure_message": null,
+        "env_set_revision": 0,
+        "updated_at": "2026-10-20T14:21:18.234762+00:00"
+      }
+    }
+  ],
+  "verification": {
+    "voice": {
+      "run": "VoiceWildlife-Review-20261020-163916",
+      "checks": 20,
+      "failures": 0
+    },
+    "previewFunctional": {
+      "run": "FunctionalPreview-20261020-164158",
+      "checks": 65,
+      "failures": 0
+    },
+    "defaultFunctional": {
+      "run": "FunctionalPreview-20261020-170304",
+      "checks": 70,
+      "failures": 0
+    },
+    "publicFull": {
+      "status": "pass",
+      "bytes": 2139911630,
+      "sha256": "59a0b07ee459e2074618e1056f1d777780b3040b7089d290a42f9f8ba9b27099",
+      "parts": 103,
+      "sharedVerifiedCacheParts": 98,
+      "newGETs": 5,
+      "newGETBytes": 84702670,
+      "processExitCode": 0,
+      "proof": "Builds/R04QA/public-full-a/package-verify-20261020-225215-138ced2a.json",
+      "httpProvenance": "Saved/Reports/Release04-public-http-provenance.json"
+    },
+    "productionInstallation": {
+      "status": "pass",
+      "mode": "file-delta",
+      "from": "0.3.0",
+      "to": "0.4.0",
+      "installedMembersSHA": 67,
+      "reusedIndependentCopies": 54,
+      "oldSavesRetained": true,
+      "processExitCode": 0,
+      "proof": "Builds/R04QA/public-delta-a/production-install-20261020-223156-1b9a6656.json",
+      "scope": "Four native HTTP delta batches, cache revalidated against production signature before installation; no HKCU, desktop shortcut, real user install, or game launch."
+    },
+    "publicBrowser": {
+      "status": "pass",
+      "checks": 15,
+      "proof": "output/release04/browser-public-final/report.json",
+      "scope": "Actual Edge desktop/mobile layouts, Launcher05 download SHA, manifests and temple title canvas; no protocol activation."
+    },
+    "legacyPublic": {
+      "artifactContentRetained": 14,
+      "rawHTTPExact": 13,
+      "htmlCDNInsertion": 1,
+      "proof": "output/release04/public-final-qa.json",
+      "htmlDiff": "output/release04/legacy03-notices-cdn-diff.json"
+    },
+    "publicSignatureRenewal": {
+      "status": "pass",
+      "proof": "Saved/Reports/Release04-public-signing-service.json",
+      "privateKeyRead": false
+    },
+    "publicBridges": {
+      "status": "pass",
+      "representativeParts": 9,
+      "bytes": 188743680,
+      "proof": "output/release04/public-bridges/final-proof.json"
+    },
+    "localFullMembers": {
+      "status": "pass",
+      "members": 67,
+      "proof": "Saved/Reports/Release04-full-zip-members.json"
+    }
+  },
+  "scope": "Published Windows game0.4.0 / Launcher0.5.0 / platform0.12.0 (Sites19), fixed-release signing Worker1 and nine new resource volumes P–X. Source references and complete cloud archives retained. Public signed install, full ZIP SHA and UI checks passed; legacy HTTP review is separately recorded. No automatic publishing, atomic multi-site release or rollback is configured.",
+  "cleanup": {
+    "status": "verified",
+    "batch": "E:\\CleanupReady\\2026-10-20-225900-forest04-final-738461de",
+    "files": 92,
+    "bytes": 3952493248,
+    "freedBytes": 0,
+    "audit": "Saved/Reports/2026-10-20-225900-forest04-final-738461de-complete.json",
+    "policy": "Same-volume move; manual user deletion only. Current/old supported builds, source, licenses, saves and necessary QA/failure evidence preserved. Old main archive supplement retained."
+  }
+}
