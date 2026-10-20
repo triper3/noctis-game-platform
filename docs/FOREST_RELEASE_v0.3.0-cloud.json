@@ -1,0 +1,415 @@
+{
+  "schemaVersion": 1,
+  "status": "verified",
+  "recordedAt": "2026-10-20T03:52:05.249Z",
+  "game": {
+    "version": "0.3.0",
+    "sourceCommit": "61b9f4e817427df053a299fdb5f52be8c47e8e33",
+    "tag": "v0.3.0",
+    "bytes": 2138423307,
+    "sha256": "757e4a29c08863f3636ece6a601991a252778601761241a6e8cbf413d019431b",
+    "parts": 102,
+    "files": 64,
+    "launcherBytes": 2286080,
+    "launcherSHA256": "35c7298a3039b14943ce292ac32b01de92d03dda0442cadb50fd0ebac60e395e"
+  },
+  "platform": {
+    "version": "0.11.0",
+    "sourceCommit": "750f175ae67f6c9e7eed392546512ba5b86d4006",
+    "tag": "v0.11.0-publish",
+    "preparationTag": "v0.11.0",
+    "preparationSource": "84a89cbb9715700e1c0a5583b800e0625c8c3082"
+  },
+  "main": {
+    "packaged": {
+      "project_id": "appgprj_6abf9b28123c8191b75bb8e1b9c59dcd",
+      "checkout_path": "E:\\休闲\\noctis-game-platform",
+      "commit_sha": "750f175ae67f6c9e7eed392546512ba5b86d4006",
+      "archive": "E:/休闲/noctis-game-platform/output/release03/main-v0.11.0-publish.tar.gz"
+    },
+    "saved": {
+      "id": "appgprj_6abf9b28123c8191b75bb8e1b9c59dcd~appgver_10897d516d908191ac595193f8b0e16c",
+      "project_id": "appgprj_6abf9b28123c8191b75bb8e1b9c59dcd",
+      "version_number": 17,
+      "source": {
+        "commit_sha": "750f175ae67f6c9e7eed392546512ba5b86d4006"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_0000000031b881f4bb0a43585a893f59",
+        "content_hash": "sha256:2e7d70ba1cd34d39dd9a7512661ca3041e15046e6f6c2173ab33bab94fc47105",
+        "size_bytes": 131153920,
+        "file_count": 118
+      },
+      "deployment_id": null
+    },
+    "deployment": {
+      "id": "appgdep_6ad6e4d82904819190b1351fd4c22495",
+      "project_id": "appgprj_6abf9b28123c8191b75bb8e1b9c59dcd",
+      "version_id": "appgprj_6abf9b28123c8191b75bb8e1b9c59dcd~appgver_10897d516d908191ac595193f8b0e16c",
+      "status": "succeeded",
+      "url": "https://noctis-games.xiaoandy16.chatgpt.site",
+      "updated_at": "2026-10-20T03:50:13.958636+00:00",
+      "failure_message": null
+    },
+    "deliveryMode": "local archive upload"
+  },
+  "volumes": {
+    "g": {
+      "packaged": {
+        "project_id": "appgprj_6ad6ba3c06a88191aff23bf640511b01",
+        "checkout_path": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.3.0\\volume-g",
+        "commit_sha": "aa6f0fc65ba41632244a1a851b6195aa187b50bd",
+        "archive": "E:/UnrealProjects/ForestLetters/Builds/Hosting/v0.3.0/volume-g-final.tar.gz"
+      },
+      "saved": {
+        "id": "appgprj_6ad6ba3c06a88191aff23bf640511b01~appgver_0a5c3e960e8c81919cabe9aa9b3d81ca",
+        "project_id": "appgprj_6ad6ba3c06a88191aff23bf640511b01",
+        "version_number": 1,
+        "source": {
+          "commit_sha": "aa6f0fc65ba41632244a1a851b6195aa187b50bd"
+        },
+        "archive_storage": {
+          "archive_format": "tar",
+          "sediment_file_id": "file_00000000432881f5baf4958d9c43e729",
+          "content_hash": "sha256:2e87a7cb3db06e4fcb2cac343a2a9f71e0fadf8e8cf0b562f18541301fd4d46c",
+          "size_bytes": 251688960,
+          "file_count": 17
+        },
+        "deployment_id": null
+      },
+      "deployment": {
+        "id": "appgdep_6ad6c3ff71a881919c177d098426919d",
+        "project_id": "appgprj_6ad6ba3c06a88191aff23bf640511b01",
+        "version_id": "appgprj_6ad6ba3c06a88191aff23bf640511b01~appgver_0a5c3e960e8c81919cabe9aa9b3d81ca",
+        "status": "succeeded",
+        "url": "https://noctis-forest-download-g.xiaoandy16.chatgpt.site",
+        "updated_at": "2026-10-20T01:31:12.783106+00:00",
+        "failure_message": null
+      },
+      "deliveryMode": "local archive upload"
+    },
+    "h": {
+      "packaged": {
+        "project_id": "appgprj_6ad6ba49392c8191ba4ac7b60fe505a1",
+        "checkout_path": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.3.0\\volume-h",
+        "commit_sha": "a5f4b399fb9a0ef388550d9e1cc4e01d08b7dd8b",
+        "archive": "E:/UnrealProjects/ForestLetters/Builds/Hosting/v0.3.0/volume-h-final.tar.gz"
+      },
+      "saved": {
+        "id": "appgprj_6ad6ba49392c8191ba4ac7b60fe505a1~appgver_8ddf3f54006481918c15e7368bdd7d30",
+        "project_id": "appgprj_6ad6ba49392c8191ba4ac7b60fe505a1",
+        "version_number": 1,
+        "source": {
+          "commit_sha": "a5f4b399fb9a0ef388550d9e1cc4e01d08b7dd8b"
+        },
+        "archive_storage": {
+          "archive_format": "tar",
+          "sediment_file_id": "file_0000000071f081fba74897a98f53ac50",
+          "content_hash": "sha256:318a759d3b739e37a55a0560cf582764cc773365e2c713b28a9d8eaac77f6398",
+          "size_bytes": 251688960,
+          "file_count": 17
+        },
+        "deployment_id": null
+      },
+      "deployment": {
+        "id": "appgdep_6ad6d4fc1f6081919cab1ded744e900a",
+        "project_id": "appgprj_6ad6ba49392c8191ba4ac7b60fe505a1",
+        "version_id": "appgprj_6ad6ba49392c8191ba4ac7b60fe505a1~appgver_8ddf3f54006481918c15e7368bdd7d30",
+        "status": "succeeded",
+        "url": "https://noctis-forest-download-h.xiaoandy16.chatgpt.site",
+        "updated_at": "2026-10-20T02:43:13.007236+00:00",
+        "failure_message": null
+      },
+      "deliveryMode": "local archive upload"
+    },
+    "i": {
+      "packaged": {
+        "project_id": "appgprj_6ad6ba505b6881919bbb8659e9620897",
+        "checkout_path": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.3.0\\publish-i",
+        "commit_sha": "4d54cc1aef1922d90e8e25e41293aab42d5268c7",
+        "archive": "E:/UnrealProjects/ForestLetters/Builds/Hosting/v0.3.0/checkpoint-i-3.tar.gz"
+      },
+      "saved": {
+        "id": "appgprj_6ad6ba505b6881919bbb8659e9620897~appgver_2b599b76bf4c81919f4d2345cc0ffe97",
+        "project_id": "appgprj_6ad6ba505b6881919bbb8659e9620897",
+        "version_number": 1,
+        "source": {
+          "commit_sha": "4d54cc1aef1922d90e8e25e41293aab42d5268c7"
+        },
+        "archive_storage": {
+          "archive_format": "tar",
+          "sediment_file_id": "file_0000000018b881f8a3787bfed0579d80",
+          "content_hash": "sha256:f463ee213d64cb679249ed2e980a31dc7b535e3992723c432a41181d80cf6683",
+          "size_bytes": 251688960,
+          "file_count": 17
+        },
+        "deployment_id": "appgdep_6ad6db6dd220819182b7aa3034508079"
+      },
+      "deployment": {
+        "id": "appgdep_6ad6db6dd220819182b7aa3034508079",
+        "project_id": "appgprj_6ad6ba505b6881919bbb8659e9620897",
+        "version_id": "appgprj_6ad6ba505b6881919bbb8659e9620897~appgver_2b599b76bf4c81919f4d2345cc0ffe97",
+        "status": "succeeded",
+        "url": "https://noctis-forest-download-i.xiaoandy16.chatgpt.site",
+        "updated_at": "2026-10-20T03:14:05.234216+00:00",
+        "failure_message": null
+      },
+      "deliveryMode": "remote build after three verified archive-upload timeouts; local archive generation succeeded"
+    },
+    "j": {
+      "packaged": {
+        "project_id": "appgprj_6ad6ba57dab08191aec7fa9f95c6f2ac",
+        "checkout_path": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.3.0\\publish-j",
+        "commit_sha": "50226d7b9b2236a1e38880c8c30330921b678c42",
+        "archive": "E:/UnrealProjects/ForestLetters/Builds/Hosting/v0.3.0/checkpoint-j-3.tar.gz"
+      },
+      "saved": {
+        "id": "appgprj_6ad6ba57dab08191aec7fa9f95c6f2ac~appgver_059be69b7f8c819185ca17514135e60c",
+        "project_id": "appgprj_6ad6ba57dab08191aec7fa9f95c6f2ac",
+        "version_number": 1,
+        "source": {
+          "commit_sha": "50226d7b9b2236a1e38880c8c30330921b678c42"
+        },
+        "archive_storage": {
+          "archive_format": "tar",
+          "sediment_file_id": "file_0000000005c081f4bc09a0d4068d9662",
+          "content_hash": "sha256:d2101737e072cd363ed5d56267d71b0fa11d98953efb721f2cd0dbe2f28f72e3",
+          "size_bytes": 251688960,
+          "file_count": 17
+        },
+        "deployment_id": null
+      },
+      "deployment": {
+        "id": "appgdep_6ad6de67682c819194bbd91b7d30547c",
+        "project_id": "appgprj_6ad6ba57dab08191aec7fa9f95c6f2ac",
+        "version_id": "appgprj_6ad6ba57dab08191aec7fa9f95c6f2ac~appgver_059be69b7f8c819185ca17514135e60c",
+        "status": "succeeded",
+        "url": "https://noctis-forest-download-j.xiaoandy16.chatgpt.site",
+        "updated_at": "2026-10-20T03:23:56.506183+00:00",
+        "failure_message": null
+      },
+      "deliveryMode": "local archive upload"
+    },
+    "k": {
+      "packaged": {
+        "project_id": "appgprj_6ad6ba631a388191b354b0a019878ab6",
+        "checkout_path": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.3.0\\publish-k",
+        "commit_sha": "71a73de5404362fa4e726dfa95f46342b2998d9d",
+        "archive": "E:/UnrealProjects/ForestLetters/Builds/Hosting/v0.3.0/checkpoint-k-3.tar.gz"
+      },
+      "saved": {
+        "id": "appgprj_6ad6ba631a388191b354b0a019878ab6~appgver_eea235bdea308191a30e605e7ba4ac5c",
+        "project_id": "appgprj_6ad6ba631a388191b354b0a019878ab6",
+        "version_number": 1,
+        "source": {
+          "commit_sha": "71a73de5404362fa4e726dfa95f46342b2998d9d"
+        },
+        "archive_storage": {
+          "archive_format": "tar",
+          "sediment_file_id": "file_00000000529c81f5b5cdb69e659bd3ef",
+          "content_hash": "sha256:e288f222e2af6320c8bb0529d7d5dafe31c94f4002d03a7a378c20f62cd73842",
+          "size_bytes": 251688960,
+          "file_count": 17
+        },
+        "deployment_id": null
+      },
+      "deployment": {
+        "id": "appgdep_6ad6df1b63dc8191b108c786bd104bc3",
+        "project_id": "appgprj_6ad6ba631a388191b354b0a019878ab6",
+        "version_id": "appgprj_6ad6ba631a388191b354b0a019878ab6~appgver_eea235bdea308191a30e605e7ba4ac5c",
+        "status": "succeeded",
+        "url": "https://noctis-forest-download-k.xiaoandy16.chatgpt.site",
+        "updated_at": "2026-10-20T03:26:33.829606+00:00",
+        "failure_message": null
+      },
+      "deliveryMode": "local archive upload"
+    },
+    "l": {
+      "packaged": {
+        "project_id": "appgprj_6ad6ba69aec08191af80cbf2ee2a948c",
+        "checkout_path": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.3.0\\publish-l",
+        "commit_sha": "a1804529a57c79d1340702ecb4197377db7ad737",
+        "archive": "E:/UnrealProjects/ForestLetters/Builds/Hosting/v0.3.0/checkpoint-l-count12.tar.gz"
+      },
+      "saved": {
+        "id": "appgprj_6ad6ba69aec08191af80cbf2ee2a948c~appgver_d12794dbc68c81919c08096abd070e10",
+        "project_id": "appgprj_6ad6ba69aec08191af80cbf2ee2a948c",
+        "version_number": 1,
+        "source": {
+          "commit_sha": "a1804529a57c79d1340702ecb4197377db7ad737"
+        },
+        "archive_storage": {
+          "archive_format": "tar",
+          "sediment_file_id": "file_00000000a46c81fb9898b65cdd77677a",
+          "content_hash": "sha256:47f64b003e9cc604b0c5226d7eb17807a9bb7105b2e3088978a777bd97874113",
+          "size_bytes": 251688960,
+          "file_count": 17
+        },
+        "deployment_id": null
+      },
+      "deployment": {
+        "id": "appgdep_6ad6e0f49ba88191a723b5518d228016",
+        "project_id": "appgprj_6ad6ba69aec08191af80cbf2ee2a948c",
+        "version_id": "appgprj_6ad6ba69aec08191af80cbf2ee2a948c~appgver_d12794dbc68c81919c08096abd070e10",
+        "status": "succeeded",
+        "url": "https://noctis-forest-download-l.xiaoandy16.chatgpt.site",
+        "updated_at": "2026-10-20T03:34:30.648641+00:00",
+        "failure_message": null
+      },
+      "deliveryMode": "local archive upload"
+    },
+    "m": {
+      "packaged": {
+        "project_id": "appgprj_6ad6ba70cb2c81919c75f8b6a8b0e0ee",
+        "checkout_path": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.3.0\\publish-m-bounded",
+        "commit_sha": "b663aaae831c240e39809f3f5ee105fff1f527b3",
+        "archive": "E:/UnrealProjects/ForestLetters/Builds/Hosting/v0.3.0/checkpoint-m-count12.tar.gz"
+      },
+      "saved": {
+        "id": "appgprj_6ad6ba70cb2c81919c75f8b6a8b0e0ee~appgver_9b2ea498da808191a1cb49a45259c7a7",
+        "project_id": "appgprj_6ad6ba70cb2c81919c75f8b6a8b0e0ee",
+        "version_number": 1,
+        "source": {
+          "commit_sha": "b663aaae831c240e39809f3f5ee105fff1f527b3"
+        },
+        "archive_storage": {
+          "archive_format": "tar",
+          "sediment_file_id": "file_0000000071188243b6e4f36ea152c1e6",
+          "content_hash": "sha256:edb58e01fbe83304e9494b4153dbf7a232e503cb9f62ff47afffe8381c154775",
+          "size_bytes": 251688960,
+          "file_count": 17
+        },
+        "deployment_id": null
+      },
+      "deployment": {
+        "id": "appgdep_6ad6e2abdf388191b5d19c354cb39bdd",
+        "project_id": "appgprj_6ad6ba70cb2c81919c75f8b6a8b0e0ee",
+        "version_id": "appgprj_6ad6ba70cb2c81919c75f8b6a8b0e0ee~appgver_9b2ea498da808191a1cb49a45259c7a7",
+        "status": "succeeded",
+        "url": "https://noctis-forest-download-m.xiaoandy16.chatgpt.site",
+        "updated_at": "2026-10-20T03:42:07.085318+00:00",
+        "failure_message": null
+      },
+      "deliveryMode": "local archive upload"
+    },
+    "n": {
+      "packaged": {
+        "project_id": "appgprj_6ad6ba7d40948191af0599cf1feac048",
+        "checkout_path": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.3.0\\publish-n",
+        "commit_sha": "aadc9e6aa90e8862933372f43d7e60f84a1336b1",
+        "archive": "E:/UnrealProjects/ForestLetters/Builds/Hosting/v0.3.0/checkpoint-n-count12.tar.gz"
+      },
+      "saved": {
+        "id": "appgprj_6ad6ba7d40948191af0599cf1feac048~appgver_f13b5af0b250819198b88d52cefac22e",
+        "project_id": "appgprj_6ad6ba7d40948191af0599cf1feac048",
+        "version_number": 1,
+        "source": {
+          "commit_sha": "aadc9e6aa90e8862933372f43d7e60f84a1336b1"
+        },
+        "archive_storage": {
+          "archive_format": "tar",
+          "sediment_file_id": "file_000000007c0081fb8eb1ba275060dff0",
+          "content_hash": "sha256:b94d139659bca53c6c3e259d4457a4237a7b4dd58e022086ffb8acc29a1252b6",
+          "size_bytes": 251688960,
+          "file_count": 17
+        },
+        "deployment_id": null
+      },
+      "deployment": {
+        "id": "appgdep_6ad6e485e42c81919e121331708becca",
+        "project_id": "appgprj_6ad6ba7d40948191af0599cf1feac048",
+        "version_id": "appgprj_6ad6ba7d40948191af0599cf1feac048~appgver_f13b5af0b250819198b88d52cefac22e",
+        "status": "succeeded",
+        "url": "https://noctis-forest-download-n.xiaoandy16.chatgpt.site",
+        "updated_at": "2026-10-20T03:49:31.779056+00:00",
+        "failure_message": null
+      },
+      "deliveryMode": "local archive upload"
+    },
+    "o": {
+      "packaged": {
+        "project_id": "appgprj_6ad6ba83eb4481919851bf4a6e6349d1",
+        "checkout_path": "E:\\UnrealProjects\\ForestLetters\\Builds\\Hosting\\v0.3.0\\volume-o",
+        "commit_sha": "e5ba72fdf8dd9261d5647902c5d1a996a0b4b31c",
+        "archive": "E:/UnrealProjects/ForestLetters/Builds/Hosting/v0.3.0/volume-o-final.tar.gz"
+      },
+      "saved": {
+        "id": "appgprj_6ad6ba83eb4481919851bf4a6e6349d1~appgver_5274cf045a188191944c02f75ac85cb0",
+        "project_id": "appgprj_6ad6ba83eb4481919851bf4a6e6349d1",
+        "version_number": 1,
+        "source": {
+          "commit_sha": "e5ba72fdf8dd9261d5647902c5d1a996a0b4b31c"
+        },
+        "archive_storage": {
+          "archive_format": "tar",
+          "sediment_file_id": "file_00000000966c81f49652f22c63b0e5e3",
+          "content_hash": "sha256:1759e35616f9fa412b55ca2d200c5b0384780d0b6d692710b70714aa20f597e1",
+          "size_bytes": 104878080,
+          "file_count": 10
+        },
+        "deployment_id": null
+      },
+      "deployment": {
+        "id": "appgdep_6ad6d6b626e08191b69188674f924e5c",
+        "project_id": "appgprj_6ad6ba83eb4481919851bf4a6e6349d1",
+        "version_id": "appgprj_6ad6ba83eb4481919851bf4a6e6349d1~appgver_5274cf045a188191944c02f75ac85cb0",
+        "status": "succeeded",
+        "url": "https://noctis-forest-download-o.xiaoandy16.chatgpt.site",
+        "updated_at": "2026-10-20T02:50:20.864203+00:00",
+        "failure_message": null
+      },
+      "deliveryMode": "local archive upload"
+    }
+  },
+  "verification": {
+    "publicSmoke": {
+      "passed": true,
+      "checks": 14,
+      "report": "E:/休闲/noctis-game-platform/output/release03/browser-public-1792468275606/report.json"
+    },
+    "fullBrowserSHA": true,
+    "fullBrowser": {
+      "report": "E:/休闲/noctis-game-platform/output/release03/browser-full-public-1792468347892/report.json",
+      "bytes": 2138423307,
+      "sha256": "757e4a29c08863f3636ece6a601991a252778601761241a6e8cbf413d019431b",
+      "http200Parts": 102,
+      "childArrayBuffers": 101,
+      "zipFileSaved": false,
+      "nativeSaveDialogPerformed": false
+    },
+    "nativeTransport": {
+      "report": "E:\\UnrealProjects\\ForestLetters\\Builds\\LauncherRelease-v0.3.0\\transport-public-1792468347892/launcher-transport-proof.json",
+      "checks": 13,
+      "httpOrigins": 10,
+      "httpBytes": 209043467,
+      "cacheReuses": 10,
+      "scopeNote": "The final unpublished-candidate wording in the frozen diagnostic proof is inherited QA text. Actual website release is proven by the deployment records. The PowerShell GUI launch return was not treated as an OS process exit proof; acceptance uses the completed diagnostic report."
+    },
+    "legacyPublicAfter": {
+      "passed": true,
+      "checks": 6,
+      "report": "E:/休闲/noctis-game-platform/output/release03/legacy-http-1792468283152.json"
+    },
+    "anonymousVolumeReports": {
+      "g": "E:\\休闲\\noctis-game-platform\\output\\release03\\http-g-1792459964226.json",
+      "h": "E:\\休闲\\noctis-game-platform\\output\\release03\\http-h-1792464242442.json",
+      "i": "E:\\休闲\\noctis-game-platform\\output\\release03\\http-i-1792466122852.json",
+      "j": "E:\\休闲\\noctis-game-platform\\output\\release03\\http-j-1792466646944.json",
+      "k": "E:\\休闲\\noctis-game-platform\\output\\release03\\http-k-1792466803612.json",
+      "l": "E:\\休闲\\noctis-game-platform\\output\\release03\\http-l-1792467281574.json",
+      "m": "E:\\休闲\\noctis-game-platform\\output\\release03\\http-m-1792467737196.json",
+      "n": "E:\\休闲\\noctis-game-platform\\output\\release03\\http-n-1792468182785.json",
+      "o": "E:\\休闲\\noctis-game-platform\\output\\release03\\http-o-1792464667750.json"
+    }
+  },
+  "limits": {
+    "new30Minute60FPSAccepted": false,
+    "fullPhotorealisticAccepted": false,
+    "physicalPhoneTested": false,
+    "HKCUInstalled": false,
+    "OSProtocolToGameTested": false,
+    "atomicMultiSiteDeployment": false
+  },
+  "verifiedAt": "2026-10-20T04:06:02.284046+00:00"
+}
