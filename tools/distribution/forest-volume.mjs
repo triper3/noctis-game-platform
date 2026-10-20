@@ -11,8 +11,9 @@ import { DOWNLOAD_RELEASE_LAYOUTS, DOWNLOAD_VOLUMES, forestPartPath, PART_LIMIT,
 // copied byte-for-byte from the verified 0.1 source; only pinned data changes.
 const sourceDirectory = dirname(fileURLToPath(import.meta.url));
 const platformRoot = resolve(sourceDirectory, "../..");
-const VERSION = "0.2.0";
-const HOSTING_ROOT = "E:/UnrealProjects/ForestLetters/Builds/Hosting/v0.2.0";
+const VERSION = option("version", "0.3.0");
+assert(["0.2.0", "0.3.0"].includes(VERSION));
+const HOSTING_ROOT = `E:/UnrealProjects/ForestLetters/Builds/Hosting/v${VERSION}`;
 const PARENTS = ["https://games.soldavia-demo.com", "https://noctis-games.xiaoandy16.chatgpt.site", "http://127.0.0.1:4177", "http://localhost:4177"];
 const PAYLOAD_LIMIT = 240 * 1024 ** 2;
 const EXPANDED_LIMIT = 256 * 1024 ** 2;
@@ -84,7 +85,7 @@ function expectedVolumeRoot(hostingRoot, id) {
 }
 
 async function releaseInputs() {
-  const manifestFile = resolve(option("manifest", join(platformRoot, "public/downloads/forest-letters/releases/v0.2.0/manifest.json")));
+  const manifestFile = resolve(option("manifest", join(platformRoot, `public/downloads/forest-letters/releases/v${VERSION}/manifest.json`)));
   const planFile = option("hosting-plan");
   assert(planFile, "--hosting-plan=<actual versioned Sites plan> is required");
   const plan = await json(resolve(planFile));
@@ -109,7 +110,7 @@ async function releaseInputs() {
     if (volume.id === "platform") {
       assert.equal(volume.origin, "https://games.soldavia-demo.com");
       assert.equal(volume.project_id, "appgprj_6abf9b28123c8191b75bb8e1b9c59dcd");
-      assert.equal(volume.first, 37); assert.equal(volume.last, 37);
+      assert.equal(volume.first, manifest.parts.length); assert.equal(volume.last, manifest.parts.length);
     } else assert(DOWNLOAD_VOLUMES.some(entry => entry.id === volume.id && entry.origin === volume.origin), "Exact compiled origin registration");
     assert(Number.isSafeInteger(volume.first) && Number.isSafeInteger(volume.last));
     assert(volume.first >= 1 && volume.last >= volume.first && volume.last <= manifest.parts.length);
@@ -218,7 +219,7 @@ async function build() {
   await writePinned(join(root, "dist/release-volume.json"), JSON.stringify(metadata, null, 2) + "\n");
   await writePinned(join(root, "dist/download-bridge.js"), template.toString("utf8").replace("__FOREST_VOLUME_CONFIG__", JSON.stringify(metadata)));
   await writePinned(join(root, "dist/download-bridge.html"), '<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>林间来信 · 下载桥</title></head><body><script src="./download-bridge.js" defer></script><noscript>请返回游戏平台下载。</noscript></body></html>\n');
-  await writePinned(join(root, "dist/index.html"), `<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>林间来信 · v0.2发行卷 ${id.toUpperCase()}</title></head><body><main><h1>林间来信 v0.2 · 发行卷 ${id.toUpperCase()}</h1><p>本卷提供第 ${volume.first}–${volume.last} 个下载片段。完整下载与校验由游戏平台完成。</p><a href="https://games.soldavia-demo.com/#/games/forest-letters">返回游戏平台</a></main></body></html>\n`);
+  await writePinned(join(root, "dist/index.html"), `<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>林间来信 · v${VERSION}发行卷 ${id.toUpperCase()}</title></head><body><main><h1>林间来信 v${VERSION} · 发行卷 ${id.toUpperCase()}</h1><p>本卷提供第 ${volume.first}–${volume.last} 个下载片段。完整下载与校验由游戏平台完成。</p><a href="https://games.soldavia-demo.com/#/games/forest-letters">返回游戏平台</a></main></body></html>\n`);
   const result = await auditVolume(root, sourceRoot);
   console.log(JSON.stringify({ ...result, records: undefined }));
 }
@@ -243,7 +244,7 @@ async function verifyAll() {
   }
   assert.equal(totalBytes, manifest.totalBytes);
   const digest = hash.digest("hex"); assert.equal(digest, manifest.sha256);
-  const report = { status: "pass", checkedAt: new Date().toISOString(), version: VERSION, parts: records.length, totalBytes, sha256: digest, source: "actual sequential resource volume dist bytes plus primary same-origin part037", networkPerformed: false, browserEmbedVerified: false, records };
+  const report = { status: "pass", checkedAt: new Date().toISOString(), version: VERSION, parts: records.length, totalBytes, sha256: digest, source: "actual sequential resource volume dist bytes plus primary same-origin final part", networkPerformed: false, browserEmbedVerified: false, records };
   await writeFile(join(hostingRoot, "all-volumes-byte-audit.json"), JSON.stringify(report, null, 2) + "\n");
   console.log(JSON.stringify({ ...report, records: undefined }));
 }

@@ -188,7 +188,7 @@ export function createForestDownloadBridge(signal: AbortSignal) {
     title: "林间来信下载连接",
     volumes: DOWNLOAD_VOLUMES,
     accepts(part) {
-      const match = /^downloads\/forest-letters\/(?:releases\/v0\.2\.0\/)?ForestLetters-Windows-v(\d+\.\d+\.\d+)\.zip\.part(\d{3})$/.exec(part.path);
+      const match = /^downloads\/forest-letters\/(?:releases\/v0\.[23]\.0\/)?ForestLetters-Windows-v(\d+\.\d+\.\d+)\.zip\.part(\d{3})$/.exec(part.path);
       return part.path.startsWith(DOWNLOAD_ROOT) && !!match && Number.isSafeInteger(part.index) && part.index >= 1 && part.index <= 999 && Number(match[2]) === part.index && part.path === forestPartPath(match[1], part.index);
     },
   });

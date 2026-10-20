@@ -131,7 +131,7 @@ test("distribution volumes are fixed to the published release and cannot introdu
 });
 
 test("0.2 artifacts have an independent immutable release path, without replacing legacy 0.1", () => {
-  assert.equal(FOREST_MANIFEST_PATH, "downloads/forest-letters/releases/v0.2.0/manifest.json");
+  assert.equal(FOREST_MANIFEST_PATH, "downloads/forest-letters/releases/v0.3.0/manifest.json");
   assert.equal(forestPartPath("0.1.0", 13), "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part013");
   assert.equal(forestPartPath("0.2.0", 13), "downloads/forest-letters/releases/v0.2.0/ForestLetters-Windows-v0.2.0.zip.part013");
   const current = manifest([1]);
@@ -143,7 +143,7 @@ test("0.2 artifacts have an independent immutable release path, without replacin
 
 test("0.2 release pins the real ZIP contract and independently checks the primary last part", async () => {
   const publicRoot = new URL("../../public/", import.meta.url);
-  const release = validateForestManifest(JSON.parse(readFileSync(new URL(FOREST_MANIFEST_PATH, publicRoot), "utf8")));
+  const release = validateForestManifest(JSON.parse(readFileSync(new URL("downloads/forest-letters/releases/v0.2.0/manifest.json", publicRoot), "utf8")));
   assert.equal(release.version, "0.2.0");
   assert.equal(release.fileName, "ForestLetters-Windows-v0.2.0.zip");
   assert.equal(release.totalBytes, 767505477);
@@ -161,7 +161,7 @@ test("0.2 release pins the real ZIP contract and independently checks the primar
 
 test("0.2 remote volumes and the primary last part cannot be reassigned by a manifest", () => {
   const publicRoot = new URL("../../public/", import.meta.url);
-  const release = validateForestManifest(JSON.parse(readFileSync(new URL(FOREST_MANIFEST_PATH, publicRoot), "utf8")));
+  const release = validateForestManifest(JSON.parse(readFileSync(new URL("downloads/forest-letters/releases/v0.2.0/manifest.json", publicRoot), "utf8")));
   const origins = DOWNLOAD_VOLUMES.filter(volume => ["c", "d", "e"].includes(volume.id)).map(volume => volume.origin);
   assert.deepEqual(origins, ["https://noctis-forest-download-c.xiaoandy16.chatgpt.site", "https://noctis-forest-download-d.xiaoandy16.chatgpt.site", "https://noctis-forest-download-e.xiaoandy16.chatgpt.site"]);
   for (const [index, volume] of [[0, "a"], [12, "c"], [24, "d"], [36, "e"], [0, undefined], [0, "https://evil.example"]] as const) {
@@ -171,4 +171,23 @@ test("0.2 remote volumes and the primary last part cannot be reassigned by a man
   }
   const fewer = structuredClone(release); fewer.parts.pop(); fewer.totalBytes -= 12530757;
   assert.throws(() => validateForestManifest(fewer));
+});
+
+
+test("0.3 pins its real complete archive and primary final part while preserving old routes", async () => {
+  const publicRoot = new URL("../../public/", import.meta.url);
+  const release = validateForestManifest(JSON.parse(readFileSync(new URL(FOREST_MANIFEST_PATH, publicRoot), "utf8")));
+  assert.equal(release.version, "0.3.0");
+  assert.equal(release.totalBytes, 2138423307);
+  assert.equal(release.sha256, "757e4a29c08863f3636ece6a601991a252778601761241a6e8cbf413d019431b");
+  assert.equal(release.parts.length, 102);
+  assert.deepEqual(release.parts.map(part => part.volume), [..."ghijklmn"].flatMap(id => Array(12).fill(id)).concat(Array(5).fill("o"), [undefined]));
+  const last = release.parts.at(-1)!;
+  const hash = createHash("sha256"); let size = 0;
+  for await (const chunk of createReadStream(new URL(last.path, publicRoot))) { hash.update(chunk); size += chunk.length; }
+  assert.equal(size, last.bytes); assert.equal(hash.digest("hex"), last.sha256);
+  for (const index of [0, 12, 96, 101]) {
+    const wrong = structuredClone(release); wrong.parts[index].volume = "c";
+    assert.throws(() => validateForestManifest(wrong));
+  }
 });

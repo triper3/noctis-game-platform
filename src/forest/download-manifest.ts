@@ -6,11 +6,11 @@ export const MEMORY_LIMIT = 512 * 1024 * 1024;
 export const MANIFEST_LIMIT = 256 * 1024;
 export const SHA_PATTERN = /^[a-f0-9]{64}$/i;
 export const DOWNLOAD_ROOT = "downloads/forest-letters/";
-export const FOREST_RELEASE_ROOT = `${DOWNLOAD_ROOT}releases/v0.2.0/`;
+export const FOREST_RELEASE_ROOT = `${DOWNLOAD_ROOT}releases/v0.3.0/`;
 export const FOREST_MANIFEST_PATH = `${FOREST_RELEASE_ROOT}manifest.json`;
 
 export function forestPartPath(version: string, index: number): string {
-  const root = version === "0.2.0" ? FOREST_RELEASE_ROOT : DOWNLOAD_ROOT;
+  const root = version === "0.1.0" ? DOWNLOAD_ROOT : `${DOWNLOAD_ROOT}releases/v${version}/`;
   return `${root}ForestLetters-Windows-v${version}.zip.part${String(index).padStart(3, "0")}`;
 }
 // These fixed distribution origins serve the private-source game releases.
@@ -21,6 +21,15 @@ export const DOWNLOAD_VOLUMES = [
   { id: "c", origin: "https://noctis-forest-download-c.xiaoandy16.chatgpt.site", bridgePath: "/download-bridge.html" },
   { id: "d", origin: "https://noctis-forest-download-d.xiaoandy16.chatgpt.site", bridgePath: "/download-bridge.html" },
   { id: "e", origin: "https://noctis-forest-download-e.xiaoandy16.chatgpt.site", bridgePath: "/download-bridge.html" },
+  {"id": "g", "origin": "https://noctis-forest-download-g.xiaoandy16.chatgpt.site", "bridgePath": "/download-bridge.html"},
+  {"id": "h", "origin": "https://noctis-forest-download-h.xiaoandy16.chatgpt.site", "bridgePath": "/download-bridge.html"},
+  {"id": "i", "origin": "https://noctis-forest-download-i.xiaoandy16.chatgpt.site", "bridgePath": "/download-bridge.html"},
+  {"id": "j", "origin": "https://noctis-forest-download-j.xiaoandy16.chatgpt.site", "bridgePath": "/download-bridge.html"},
+  {"id": "k", "origin": "https://noctis-forest-download-k.xiaoandy16.chatgpt.site", "bridgePath": "/download-bridge.html"},
+  {"id": "l", "origin": "https://noctis-forest-download-l.xiaoandy16.chatgpt.site", "bridgePath": "/download-bridge.html"},
+  {"id": "m", "origin": "https://noctis-forest-download-m.xiaoandy16.chatgpt.site", "bridgePath": "/download-bridge.html"},
+  {"id": "n", "origin": "https://noctis-forest-download-n.xiaoandy16.chatgpt.site", "bridgePath": "/download-bridge.html"},
+  {"id": "o", "origin": "https://noctis-forest-download-o.xiaoandy16.chatgpt.site", "bridgePath": "/download-bridge.html"},
 ] as const;
 
 // Compiled release routing, independent of manifest-supplied data. New releases
@@ -40,6 +49,7 @@ export const DOWNLOAD_RELEASE_LAYOUTS: Readonly<Record<string, {
     { first: 25, last: 36, volume: "e" },
     { first: 37, last: 37 },
   ] },
+  "0.3.0": {"partCount": 102, "ranges": [{"first": 1, "last": 12, "volume": "g"}, {"first": 13, "last": 24, "volume": "h"}, {"first": 25, "last": 36, "volume": "i"}, {"first": 37, "last": 48, "volume": "j"}, {"first": 49, "last": 60, "volume": "k"}, {"first": 61, "last": 72, "volume": "l"}, {"first": 73, "last": 84, "volume": "m"}, {"first": 85, "last": 96, "volume": "n"}, {"first": 97, "last": 101, "volume": "o"}, {"first": 102, "last": 102}]},
 };
 
 /** Reject arbitrary URLs, traversal, reordered/missing parts and unreasonable allocation sizes. */

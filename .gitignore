@@ -20,3 +20,7 @@ AGENTS.md
 # Bulk v0.2 fragments live in dedicated Sites; only primary part037 is retained in source Git.
 public/downloads/forest-letters/releases/v0.2.0/*.part*
 !public/downloads/forest-letters/releases/v0.2.0/ForestLetters-Windows-v0.2.0.zip.part037
+
+# Bulk 0.3 parts are pinned in dedicated resource Sites; main keeps only 102.
+public/downloads/forest-letters/releases/v0.3.0/*.part*
+!public/downloads/forest-letters/releases/v0.3.0/ForestLetters-Windows-v0.3.0.zip.part102

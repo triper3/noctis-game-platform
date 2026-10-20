@@ -11,7 +11,7 @@ assert(argument, '--volume-root=<actual built release volume> is required');
 const root = resolve(argument.slice('--volume-root='.length));
 const release = JSON.parse(await readFile(join(root, 'dist/release-volume.json'), 'utf8'));
 const source = await readFile(join(root, 'dist/download-bridge.js'), 'utf8');
-assert.equal(release.version, '0.2.0');
+assert(['0.2.0', '0.3.0'].includes(release.version));
 assert.match(release.volume, /^[c-z]$/);
 const part = release.parts[0];
 const bytes = new Uint8Array(await readFile(join(root, 'dist', part.path)));
@@ -82,7 +82,7 @@ try {
   assert(security.replies.every((reply) => !reply.message.message || reply.message.message.length <= 240));
   checks.push('reject path traversal and byte mismatch before any fetch');
   const outsideIndex = release.firstPart > 1 ? release.firstPart - 1 : release.lastPart + 1;
-  const outsidePath = `downloads/forest-letters/releases/v0.2.0/ForestLetters-Windows-v0.2.0.zip.part${String(outsideIndex).padStart(3, '0')}`;
+  const outsidePath = `downloads/forest-letters/releases/v${release.version}/ForestLetters-Windows-v${release.version}.zip.part${String(outsideIndex).padStart(3, '0')}`;
   security.send({ type: 'fetch', path: outsidePath, bytes: 20971520 });
   assert.equal(security.replies.at(-1).message.type, 'error'); assert.equal(security.calls.length, 0);
   checks.push('refuse an adjacent unlisted volume part before fetch');
