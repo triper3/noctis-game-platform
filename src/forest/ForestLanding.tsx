@@ -239,6 +239,7 @@ export default function ForestLanding() {
           <p>首次安装一次免费的夜航启动器，之后可以从这里打开《林间来信》。启动器会在本机准备并打开游戏，不需要安装 Unreal 编辑器或启动个人服务器。</p>
           <p>游戏在自己的 Windows 电脑运行，采用第一人称鼠标和键盘。浏览器首次可能询问是否打开启动器；确认后请查看本机窗口。手机可阅读介绍，无法运行 Windows 游戏。</p>
           <p>来信与旅程保存在本机，尚无跨设备云存档。v0.3 带来伙伴小屋与日程、河岸四季、田野动物和星夜。完整照片级画质与稳定60帧仍在完善，首次加载可能需要等待。</p><p>操作：WASD 行走，鼠标环顾，空格跳跃，E 交谈 / 坐下 / 上下船，F 手电，M 地图，J 来信，Esc 菜单。快艇使用 W/S 油门与 A/D 转向，停稳靠岸后按 E 下船。</p>
+          <p className="forest-download-note">下载和使用前请阅读<a href={`${BASE}downloads/forest-letters/releases/v0.3.0/notices.html`} target="_blank" rel="noreferrer">来源与使用条款</a>，引擎署名与素材许可随发行保留。</p>
           <div className="forest-feature-pills"><span><TreePine size={15} /> 具体三维森林</span><span><Music2 size={15} /> 原创舒缓音景</span><span><PackageOpen size={15} /> 具体道具与挎包</span></div>
         </div>
         <div className="forest-download-card forest-launcher-card">
