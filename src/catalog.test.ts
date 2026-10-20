@@ -120,6 +120,13 @@ test("the untouched 0.8 forest description upgrades to 0.2 while personal change
   assert.deepEqual(upgradeBundledCatalog([forest01, edited, renamed, extra]), { games: [DEFAULT_GAMES[1], edited, renamed, extra], updated: 1 });
 });
 
+test("untouched 0.3 forest description upgrades while user edits remain intact", () => {
+  const old = { ...DEFAULT_GAMES[1], description: "在四季森林中认识伙伴与小动物。v0.3 增添专属小屋与生活日程、金色麦田、水车和星夜，保留来信、湖岸与快艇。Windows 第一人称独立游戏。" };
+  const edited = { ...old, description: old.description + " 我的旅程。" };
+  const renamed = { ...old, title: "我的森林" };
+  assert.deepEqual(upgradeBundledCatalog([old, edited, renamed]), { games: [DEFAULT_GAMES[1], edited, renamed], updated: 1 });
+});
+
 test("URLs reject unsafe schemes and browser slash ambiguities for links and covers", () => {
   const rejected = [
     "javascript:alert(1)",

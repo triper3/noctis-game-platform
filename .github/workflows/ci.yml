@@ -19,6 +19,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm run distribution:test
       - run: npm run build
       - run: npm run asset:test
       - run: npm run asset:build

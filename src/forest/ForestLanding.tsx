@@ -153,7 +153,7 @@ export default function ForestLanding() {
       const url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" })); objectUrls.current.add(url);
       const link = document.createElement("a"); link.href = url; link.download = latest.fileName; link.hidden = true; document.body.append(link); link.click(); link.remove();
       window.setTimeout(() => { URL.revokeObjectURL(url); objectUrls.current.delete(url); }, 60_000);
-      if (alive.current) setInstaller({ phase: "done", message: "启动器文件已校验，浏览器已开始保存。请运行下载的安装程序，再返回这里启动游戏。" });
+      if (alive.current) setInstaller({ phase: "done", message: "启动器文件已校验，浏览器已开始保存。运行后选择“安装/升级启动器”，再按窗口提示下载并更新游戏。之后可从本机入口游玩和检查更新。" });
     } catch (error) {
       const cancelled = abort.signal.aborted || (error instanceof DOMException && error.name === "AbortError");
       if (alive.current) setInstaller({ phase: cancelled ? "cancelled" : "error", message: cancelled ? "已取消启动器下载，可以重新开始。" : error instanceof Error ? error.message : "启动器下载未完成，请稍后重试。" });
@@ -220,7 +220,7 @@ export default function ForestLanding() {
       <section className="forest-hero" aria-labelledby="forest-title">
         <img className="forest-cover" src={`${BASE}images/covers/forest-letters.webp`} alt="林间阳光透过树冠，森林小屋与宁静小径相伴" />
         <div className="forest-hero-shade" />
-        <nav className="forest-topbar"><a href="#/" className="forest-back"><ArrowLeft size={17} /> 返回夜航</a><span>NOCTIS / FOREST LETTERS</span><a href="#/games/forest-letters" onClick={(event) => scrollToForestSection(event, "forest-download")}>Windows v0.3 <ArrowUpRight size={16} /></a></nav>
+        <nav className="forest-topbar"><a href="#/" className="forest-back"><ArrowLeft size={17} /> 返回夜航</a><span>NOCTIS / FOREST LETTERS</span><a href="#/games/forest-letters" onClick={(event) => scrollToForestSection(event, "forest-download")}>Windows v0.4 <ArrowUpRight size={16} /></a></nav>
         <div className="forest-hero-copy"><p className="forest-kicker"><Leaf size={16} /> 一封来信，一片慢慢改变的森林</p><h1 id="forest-title">林间来信</h1><p className="forest-subtitle">把脚步放慢一点。</p><p className="forest-intro">沿树影走进森林，和陌生的邻居共享一壶茶。<br />信会到来，风景会改变。没有必须赶赴的约定。</p><div className="forest-hero-actions"><a className="forest-primary" href="#/games/forest-letters" onClick={(event) => scrollToForestSection(event, windowsClient ? "forest-download" : "forest-screenshots")}><Monitor size={18} />{windowsClient ? "在 Windows 游玩" : "看看实机画面"}</a><a className="forest-secondary" href="#/games/forest-letters" onClick={(event) => scrollToForestSection(event, "forest-world")}><Compass size={18} /> 看看这片森林</a></div><p className="forest-art-note">封面是森林主题插画。实际游玩为 UE5.8 第一人称三维场景。</p></div>
         <div className="forest-stats"><span><strong>四季</strong> 森林与田野</span><span><strong>4</strong> 位伙伴</span><span><strong>多种</strong> 林间小居民</span><span><strong>3</strong> 段温柔故事</span></div>
       </section>
@@ -229,35 +229,36 @@ export default function ForestLanding() {
         <div className="forest-screenshot-grid">{screenshots.map((shot, index) => <ForestScreenshot key={shot.file} {...shot} index={index} />)}</div>
       </section>
       <section className="forest-section forest-world" id="forest-world" tabIndex={-1}><div className="forest-section-heading"><p className="forest-kicker">A PLACE TO TAKE YOUR TIME</p><h2>走到哪里，都能停一会儿。</h2><p>从森林核心沿河岸走向麦田、牧场和水车。湖湾、溪流、营地与林间邮屋连成一段步行旅程。</p></div><div className="forest-place-grid">{places.map(({ name, detail, icon: Icon }, index) => <article className="forest-place" key={name}><div className="forest-place-top"><Icon size={26} /><span>0{index + 1}</span></div><h3>{name}</h3><p>{detail}</p></article>)}</div></section>
-      <section className="forest-section forest-update" aria-labelledby="forest-update-title"><div className="forest-section-heading"><p className="forest-kicker">V0.3 / LIVING FOREST</p><h2 id="forest-update-title">四季流转，邻居各有自己的生活。</h2><p>延续来信、湖岸与快艇，沿小路走向金色麦田、水车与新的自然景物。</p></div><div className="forest-place-grid"><article className="forest-place"><div className="forest-place-top"><Heart size={26} /><span>01</span></div><h3>伙伴与专属小屋</h3><p>升级后的衣装与动作，配合各自的小屋、巡路和生活日程。故事仍从原来的清晨开始。</p></article><article className="forest-place"><div className="forest-place-top"><Waves size={26} /><span>02</span></div><h3>浅溪与宽阔湖面</h3><p>脚步带起柔和水环。清浅岸边逐渐过渡到深水，还能驾驶 Blender 制作的快艇。</p></article><article className="forest-place"><div className="forest-place-top"><TreePine size={26} /><span>03</span></div><h3>四季与星夜</h3><p>河岸随季节改变，月相与星光陪伴夜间散步。晨光、雨天与原有的路灯手电延续。</p></article><article className="forest-place"><div className="forest-place-top"><Map size={26} /><span>04</span></div><h3>地图与新来信</h3><p>查看真实地形地图，沿邮屋、浅溪与湖岸完成观察邀约。没有倒计时。</p></article></div></section>
+      <section className="forest-section forest-update" aria-labelledby="forest-update-title"><div className="forest-section-heading"><p className="forest-kicker">V0.4 / VOICES OF THE FOREST</p><h2 id="forest-update-title">相遇时，听见他们的声音。</h2><p>熟悉的小屋与四季继续流转。和邻居聊聊天，也听听湖岸与田野的回应。</p></div><div className="forest-place-grid"><article className="forest-place"><div className="forest-place-top"><Heart size={26} /><span>01</span></div><h3>伙伴中文对白</h3><p>林恩、阿岚、周叔和莫梨拥有各自的合成音色。交谈时配合字幕播放，林恩的湖岸邀约也有声音。</p></article><article className="forest-place"><div className="forest-place-top"><Waves size={26} /><span>02</span></div><h3>真实动物声音</h3><p>牛、绿头鸭和红胸鸲采用真实录音选段，声音随位置、距离与活动变化，保留林间的安静。</p></article><article className="forest-place"><div className="forest-place-top"><PackageOpen size={26} /><span>03</span></div><h3>程序内检查更新</h3><p>安装新版启动器后，从本机入口游玩和更新。已有文件会逐项核对，存档与游戏安装独立保存。</p></article><article className="forest-place"><div className="forest-place-top"><TreePine size={26} /><span>04</span></div><h3>继续慢慢生活</h3><p>专属小屋与日程、四季湖岸、麦田水车和月下星光继续保留，故事仍从原来的清晨开始。</p></article></div></section>
       <section className="forest-letter-section"><div className="forest-letter"><p className="forest-letter-date">林间邮屋 · 第一封来信</p><h2>给新来的邻居</h2><p>门廊的椅子给你留着。</p><p>这里没有必须做完的清单。若想认识邻居，沿橡树小径去看看；若不想说话，先听一会儿风也好。</p><p>空白纸和铅笔在桌上。愿意的话，留一句今天的心情给这片森林。</p><p className="forest-letter-sign">—— 林恩</p></div><div className="forest-letter-copy"><p className="forest-kicker">LETTERS CHANGE THE WORLD</p><h2>变化会留下来。<br />来信不会过期。</h2><p>旅人的帐篷搭起来了，野鸭来到湖湾，雨后的蕨谷长出蘑菇。鸟儿落上栖架，橡树草地的暖灯亮起。</p><ul><li><Pause size={18} /> 来信按实际游玩时间到达，菜单和后台暂停计时。</li><li><Mail size={18} /> 六封主信永久保留，离线不会挤来一大堆通知。</li><li><Heart size={18} /> 修好栏绳、挂一串风铃，或只是陪朋友坐坐。</li></ul></div></section>
       <section className="forest-section"><div className="forest-section-heading"><p className="forest-kicker">NEIGHBOURS, NOT QUEST MARKERS</p><h2>森林里，有人等你认识。</h2><p>他们有自己的停留，也会为你留一小段安静的时光。</p></div><div className="forest-friend-grid">{companions.map((friend) => <article className="forest-friend" key={friend.name}><span className="forest-friend-initial">{friend.name.slice(0, 1)}</span><p>{friend.role}</p><h3>{friend.name}</h3><blockquote>{friend.words}</blockquote></article>)}</div><div className="forest-animal-strip"><Feather size={23} /><div><h3>林鹿、赤狐、野兔、松鼠、绿头鸭与鸣禽</h3><p>轻声招呼，慢慢观察，把一次相遇留进图册。没有捕获、投喂或战斗任务。</p></div><BookOpen size={24} /></div></section>
       <section className="forest-download-section" id="forest-download" tabIndex={-1} aria-labelledby="forest-download-title">
         <div className="forest-download-copy">
           <p className="forest-kicker"><Monitor size={16} /> WINDOWS · UNREAL ENGINE 5.8</p>
           <h2 id="forest-download-title">从网页，走进森林。</h2>
-          <p>首次安装一次免费的夜航启动器，之后可以从这里打开《林间来信》。启动器会在本机准备并打开游戏，不需要安装 Unreal 编辑器或启动个人服务器。</p>
+          <p>安装一次免费的夜航启动器，之后从本机入口打开《林间来信》，点击“检查更新”就能获取新版本。启动器会在本机准备并打开游戏，不需要安装 Unreal 编辑器。</p>
           <p>游戏在自己的 Windows 电脑运行，采用第一人称鼠标和键盘。浏览器首次可能询问是否打开启动器；确认后请查看本机窗口。手机可阅读介绍，无法运行 Windows 游戏。</p>
-          <p>来信与旅程保存在本机，尚无跨设备云存档。v0.3 带来伙伴小屋与日程、河岸四季、田野动物和星夜。完整照片级画质与稳定60帧仍在完善，首次加载可能需要等待。</p><p>操作：WASD 行走，鼠标环顾，空格跳跃，E 交谈 / 坐下 / 上下船，F 手电，M 地图，J 来信，Esc 菜单。快艇使用 W/S 油门与 A/D 转向，停稳靠岸后按 E 下船。</p>
-          <p className="forest-download-note">下载和使用前请阅读<a href={`${BASE}downloads/forest-letters/releases/v0.3.0/notices.html`} target="_blank" rel="noreferrer">来源与使用条款</a>，引擎署名与素材许可随发行保留。</p>
-          <div className="forest-feature-pills"><span><TreePine size={15} /> 具体三维森林</span><span><Music2 size={15} /> 原创舒缓音景</span><span><PackageOpen size={15} /> 具体道具与挎包</span></div>
+          <p>v0.4 加入四位伙伴的中文合成配音，以及牛、绿头鸭和红胸鸲的真实录音选段。小屋日常、河岸四季、麦田水车和星夜继续保留。完整照片级画质与稳定60帧仍在完善，首次加载可能需要等待。</p><p>来信与旅程保存在本机，尚无跨设备云存档。操作：WASD 行走，鼠标环顾，空格跳跃，E 交谈 / 坐下 / 上下船，F 手电，M 地图，J 来信，Esc 菜单。快艇使用 W/S 油门与 A/D 转向，停稳靠岸后按 E 下船。</p>
+          <p className="forest-download-note">下载和使用前请阅读<a href={`${BASE}downloads/forest-letters/releases/v0.4.0/notices.html`} target="_blank" rel="noreferrer">来源与使用条款</a>，引擎署名与素材许可随发行保留。</p>
+          <div className="forest-feature-pills"><span><TreePine size={15} /> 具体三维森林</span><span><Music2 size={15} /> 伙伴语音与自然声</span><span><PackageOpen size={15} /> 程序内检查更新</span></div>
         </div>
         <div className="forest-download-card forest-launcher-card">
           {windowsClient ? <>
             {launcherState === "ready" && launcher ? <>
               <span className="forest-release"><Check size={15} />{review ? "候选启动器入口已准备" : "启动器入口已准备"}</span>
-              <h3>下一步，听见林间的风。<small>游戏 v{manifest?.version ?? "0.2.0"}</small></h3>
+              <h3>下一步，听见林间的风。<small>游戏 v{manifest?.version ?? "0.4.0"}</small></h3>
               <p className="forest-launcher-size">免费 Windows 启动器 v{launcher.version} · {launcherSizeLabel(launcher.bytes)}</p>
-              <ol className="forest-launcher-steps"><li><span>01</span>下载启动器</li><li><span>02</span>完成一次安装</li><li><span>03</span>返回这里，启动游戏</li></ol>
+              <ol className="forest-launcher-steps"><li><span>01</span>安装启动器</li><li><span>02</span>下载并更新游戏</li><li><span>03</span>从本机开始游玩</li></ol>
               <div className="forest-launcher-actions">
                 <button className="forest-primary" type="button" disabled={installerBusy} onClick={() => void downloadLauncher()}><Download size={18} />{installerBusy ? "正在获取启动器…" : "下载启动器"}</button>
                 <a className="forest-secondary" href={FOREST_LAUNCH_URI} onClick={() => setLaunchMessage("已向浏览器发出打开本机游戏的请求。若出现确认，请选择打开；是否启动请查看启动器窗口。")}><ArrowUpRight size={18} /> 已安装，启动游戏</a>
               </div>
-              <p className="forest-download-note">新玩家安装一次启动器。已安装旧版的玩家，请先下载安装 v0.3 启动器完成升级；新的启动入口会核对目标游戏版本。大型游戏资源首次需要下载。</p>
+              <p className="forest-download-note">首次运行时选择“安装/升级启动器”和安装位置；小安装包只准备启动器与本机入口，随后自动检查 v0.4，再点击“下载并更新游戏”。旧版玩家也需先换一次 v0.5 启动器。之后可在程序内检查并安装更新，无需每次回到浏览器下载。</p>
+              <p className="forest-download-note">从支持的旧版本升级且文件校验通过时，会复用未变文件，只下载改变的文件。大资源包改变时，更新量仍可能接近完整包；首次安装或校验不符时使用完整下载。存档独立保留。</p>
               <p className="forest-download-note">请在完成安装后点击启动。网页无法判断是否已安装或启动成功，请以本机启动器窗口为准。</p>
               {launchMessage && <p className="forest-launch-request" role="status">{launchMessage}</p>}
               {installer.phase !== "idle" && <div className={`forest-transfer is-${installer.phase}`} role="status" aria-live="polite"><p>{installer.message}</p>{installerBusy && <button type="button" onClick={() => installerController.current?.abort()}><X size={15} />取消启动器下载</button>}</div>}
-              <details className="forest-launcher-help"><summary>没有弹出启动器？</summary><p>请先安装本页的 v0.3 启动器，旧版不会误开旧游戏。安装后返回此页点击“已安装，启动游戏”。如果浏览器弹出打开应用确认，请选择打开；也可从本机启动器入口游玩。</p></details>
+              <details className="forest-launcher-help"><summary>没有弹出启动器？</summary><p>请先安装本页的 v0.5 启动器，再使用本机入口或本页“已安装，启动游戏”。如果浏览器弹出打开应用确认，请选择打开。后续更新在启动器中完成。</p></details>
               <details><summary>查看启动器文件校验值</summary><code className="forest-hash">{launcher.sha256}</code></details>
             </> : <>
               <span className="forest-release forest-preparing"><Leaf size={15} />{launcherState === "checking" ? "正在核对启动器文件" : "启动器入口准备中"}</span>

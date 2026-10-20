@@ -131,7 +131,7 @@ test("distribution volumes are fixed to the published release and cannot introdu
 });
 
 test("0.2 artifacts have an independent immutable release path, without replacing legacy 0.1", () => {
-  assert.equal(FOREST_MANIFEST_PATH, "downloads/forest-letters/releases/v0.3.0/manifest.json");
+  assert.equal(FOREST_MANIFEST_PATH, "downloads/forest-letters/releases/v0.4.0/manifest.json");
   assert.equal(forestPartPath("0.1.0", 13), "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part013");
   assert.equal(forestPartPath("0.2.0", 13), "downloads/forest-letters/releases/v0.2.0/ForestLetters-Windows-v0.2.0.zip.part013");
   const current = manifest([1]);
@@ -176,7 +176,7 @@ test("0.2 remote volumes and the primary last part cannot be reassigned by a man
 
 test("0.3 pins its real complete archive and primary final part while preserving old routes", async () => {
   const publicRoot = new URL("../../public/", import.meta.url);
-  const release = validateForestManifest(JSON.parse(readFileSync(new URL(FOREST_MANIFEST_PATH, publicRoot), "utf8")));
+  const release = validateForestManifest(JSON.parse(readFileSync(new URL("downloads/forest-letters/releases/v0.3.0/manifest.json", publicRoot), "utf8")));
   assert.equal(release.version, "0.3.0");
   assert.equal(release.totalBytes, 2138423307);
   assert.equal(release.sha256, "757e4a29c08863f3636ece6a601991a252778601761241a6e8cbf413d019431b");
@@ -189,5 +189,28 @@ test("0.3 pins its real complete archive and primary final part while preserving
   for (const index of [0, 12, 96, 101]) {
     const wrong = structuredClone(release); wrong.parts[index].volume = "c";
     assert.throws(() => validateForestManifest(wrong));
+  }
+});
+
+test("0.4 pins its actual archive, 103-fragment layout and new origins without changing old releases", async () => {
+  const publicRoot = new URL("../../public/", import.meta.url);
+  const release = validateForestManifest(JSON.parse(readFileSync(new URL(FOREST_MANIFEST_PATH, publicRoot), "utf8")));
+  assert.equal(release.version, "0.4.0"); assert.equal(release.totalBytes, 2139911630);
+  assert.equal(release.sha256, "59a0b07ee459e2074618e1056f1d777780b3040b7089d290a42f9f8ba9b27099");
+  assert.equal(release.parts.length, 103);
+  assert.deepEqual(release.parts.map(part => part.volume), [..."pqrstuvw"].flatMap(id => Array(12).fill(id)).concat(Array(6).fill("x"), [undefined]));
+  const last = release.parts.at(-1)!; assert.equal(last.bytes, 816590);
+  const hash = createHash("sha256"); let bytes = 0;
+  for await (const chunk of createReadStream(new URL(last.path, publicRoot))) { bytes += chunk.length; hash.update(chunk); }
+  assert.equal(bytes, last.bytes); assert.equal(hash.digest("hex"), last.sha256);
+  for (const index of [0, 12, 96, 102]) {
+    const wrong = structuredClone(release); wrong.parts[index].volume = "g";
+    assert.throws(() => validateForestManifest(wrong));
+  }
+  assert.deepEqual(DOWNLOAD_VOLUMES.filter(volume => [..."pqrstuvwx"].includes(volume.id)).map(volume => volume.origin),
+    [..."pqrstuvwx"].map(id => `https://noctis-forest-download-${id}.xiaoandy16.chatgpt.site`));
+  for (const version of ["0.1.0", "0.2.0", "0.3.0"]) {
+    const path = version === "0.1.0" ? `${DOWNLOAD_ROOT}manifest.json` : `${DOWNLOAD_ROOT}releases/v${version}/manifest.json`;
+    assert.equal(validateForestManifest(JSON.parse(readFileSync(new URL(path, publicRoot), "utf8"))).version, version);
   }
 });

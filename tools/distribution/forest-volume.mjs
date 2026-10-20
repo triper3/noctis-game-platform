@@ -5,14 +5,15 @@ import { copyFile, lstat, mkdir, readFile, readdir, realpath, writeFile } from "
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { validateVolumeExtras } from "./volume-extras.mjs";
 import { DOWNLOAD_RELEASE_LAYOUTS, DOWNLOAD_VOLUMES, forestPartPath, PART_LIMIT, validateForestManifest } from "../../src/forest/download-manifest.ts";
 
 // Original NOCTIS distribution implementation. The shared bridge template is
 // copied byte-for-byte from the verified 0.1 source; only pinned data changes.
 const sourceDirectory = dirname(fileURLToPath(import.meta.url));
 const platformRoot = resolve(sourceDirectory, "../..");
-const VERSION = option("version", "0.3.0");
-assert(["0.2.0", "0.3.0"].includes(VERSION));
+const VERSION = option("version", "0.4.0");
+assert(["0.2.0", "0.3.0", "0.4.0"].includes(VERSION));
 const HOSTING_ROOT = `E:/UnrealProjects/ForestLetters/Builds/Hosting/v${VERSION}`;
 const PARENTS = ["https://games.soldavia-demo.com", "https://noctis-games.xiaoandy16.chatgpt.site", "http://127.0.0.1:4177", "http://localhost:4177"];
 const PAYLOAD_LIMIT = 240 * 1024 ** 2;
@@ -162,9 +163,27 @@ async function auditVolume(root, sourceRoot) {
     records.push({ ...part, localPass: true, sourceByteHashMatch: Boolean(sourceRoot) });
   }
   assert.equal(volumeBytes, metadata.volumeBytes);
-  assert(volumeBytes <= PAYLOAD_LIMIT);
+  let extras;
+  try { extras = validateVolumeExtras(await json(join(root, "extra-assets.json")), VERSION, config.volume); }
+  catch (error) { if (error.code !== "ENOENT") throw error; }
+  let extraBytes = 0;
+  if (extras) {
+    assert.deepEqual(await json(join(root, "dist/release-extras.json")), extras);
+    for (const file of extras.files) {
+      assert(!metadata.parts.some(part => part.path === file.path), "An extra cannot replace a complete ZIP member");
+      const output = join(root, "dist", file.path);
+      assert.equal((await regular(output)).size, file.bytes);
+      assert.equal(await sha256(output), file.sha256);
+      if (sourceRoot) {
+        assert.equal((await regular(join(sourceRoot, file.path))).size, file.bytes);
+        assert.equal(await sha256(join(sourceRoot, file.path)), file.sha256);
+      }
+      extraBytes += file.bytes;
+    }
+  }
+  assert(volumeBytes + extraBytes <= PAYLOAD_LIMIT);
   const files = await exactFiles(join(root, "dist"));
-  const expected = ["download-bridge.html", "download-bridge.js", "index.html", "release-volume.json", ...metadata.parts.map(part => part.path)].sort();
+  const expected = ["download-bridge.html", "download-bridge.js", "index.html", "release-volume.json", ...metadata.parts.map(part => part.path), ...(extras ? ["release-extras.json", ...extras.files.map(file => file.path)] : [])].sort();
   assert.deepEqual(files, expected, "Exact public allowlist; no source/config/credential files");
   let expandedBytes = 0;
   for (const file of files) expandedBytes += (await regular(join(root, "dist", file))).size;
@@ -175,7 +194,7 @@ async function auditVolume(root, sourceRoot) {
   new vm.Script(bridge, { filename: "download-bridge.js" });
   const html = await readFile(join(root, "dist/download-bridge.html"), "utf8");
   assert(html.includes('src="./download-bridge.js"') && !/https?:\/\//.test(html));
-  const report = { status: "pass", checkedAt: new Date().toISOString(), volume: config.volume, projectId: config.projectId, expectedOrigin: config.expectedOrigin, parts: records.length, volumeBytes, expandedBytes, expandedLimitBytes: EXPANDED_LIMIT, publicFiles: files.length, sourceCompared: Boolean(sourceRoot), networkPerformed: false, browserEmbedVerified: false, records };
+  const report = { status: "pass", checkedAt: new Date().toISOString(), volume: config.volume, projectId: config.projectId, expectedOrigin: config.expectedOrigin, parts: records.length, volumeBytes, extraBytes, extraFiles: extras?.files ?? [], expandedBytes, expandedLimitBytes: EXPANDED_LIMIT, publicFiles: files.length, sourceCompared: Boolean(sourceRoot), networkPerformed: false, browserEmbedVerified: false, records };
   await writeFile(join(root, "artifact-check.json"), JSON.stringify(report, null, 2) + "\n");
   return report;
 }
@@ -214,6 +233,22 @@ async function build() {
     catch (error) { if (error.code !== "EEXIST") throw error; }
     assert.equal((await regular(output)).size, part.bytes);
     assert.equal(await sha256(output), part.sha256, "No silently replacing an existing different fragment");
+  }
+  const extraInput = option("extra-assets");
+  if (extraInput) {
+    const extras = validateVolumeExtras(await json(resolve(extraInput)), VERSION, id);
+    assert(volumeBytes + extras.files.reduce((sum, file) => sum + file.bytes, 0) <= PAYLOAD_LIMIT);
+    await writePinned(join(root, "extra-assets.json"), JSON.stringify(extras, null, 2) + "\n");
+    for (const file of extras.files) {
+      const input = join(sourceRoot, file.path), realInput = await realpath(input);
+      const inputRelative = relative(realSource, realInput);
+      assert(inputRelative && !isAbsolute(inputRelative) && inputRelative !== ".." && !inputRelative.startsWith(".." + sep));
+      assert.equal((await regular(input)).size, file.bytes); assert.equal(await sha256(input), file.sha256);
+      const output = join(root, "dist", file.path); await mkdir(dirname(output), { recursive: true });
+      try { await copyFile(input, output, constants.COPYFILE_EXCL); } catch (error) { if (error.code !== "EEXIST") throw error; }
+      assert.equal((await regular(output)).size, file.bytes); assert.equal(await sha256(output), file.sha256);
+    }
+    await writePinned(join(root, "dist/release-extras.json"), JSON.stringify(extras, null, 2) + "\n");
   }
   const metadata = { schema: 1, protocol: "noctis-forest-download-v1", volume: id, version: VERSION, expectedOrigin: volume.origin, firstPart: volume.first, lastPart: volume.last, volumeBytes, fileName: manifest.fileName, totalBytes: manifest.totalBytes, sha256: manifest.sha256, allowedParentOrigins: PARENTS, parts };
   await writePinned(join(root, "dist/release-volume.json"), JSON.stringify(metadata, null, 2) + "\n");

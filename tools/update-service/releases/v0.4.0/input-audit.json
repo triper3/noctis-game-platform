@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "inputRecords": [
+    {
+      "source": "Builds/Distribution/v0.4.0/manifest.json",
+      "bytes": 26988,
+      "sha256": "9ad893221296710f1fe3b323098b92e98f2a2e5a25a8a02aba1364e7cd47bf50"
+    },
+    {
+      "source": "Builds/Distribution/v0.4.0/hosting.json",
+      "bytes": 1529,
+      "sha256": "132691cc9a765f5f0bad0714b3afc973e108ff819bf6ea0e1136229af4cc3eec"
+    },
+    {
+      "source": "Builds/Distribution/v0.4.0/game-files.json",
+      "bytes": 12483,
+      "sha256": "36a0a2288708c818908e2a2e8607762eb0af2e3cf60a9bf78c8f8b65b622a286"
+    },
+    {
+      "source": "Builds/Distribution/v0.4.0/delta-from-v0.3.0/delta-descriptor.json",
+      "bytes": 32325,
+      "sha256": "61d95973fb1d13a1ae6f42046cb908f09557fc52e9905ed64e3326a696c3c90e"
+    },
+    {
+      "source": "Builds/LauncherUpdate-20261020/current-production-candidate.json",
+      "bytes": 1323,
+      "sha256": "a1d871bafba4a3d1868b183298010ce7b14288c9c52837339bffa4a85e5b5e3a"
+    }
+  ],
+  "inventoryBase64RepresentsExactSourceBytes": true,
+  "inventorySHA": "36a0a2288708c818908e2a2e8607762eb0af2e3cf60a9bf78c8f8b65b622a286",
+  "publicKeyFingerprint": "a778a53e69ce65a5b3509088459486bc8782db75905a4aea222b6ca87aa4e4db",
+  "templateBytes": 64485,
+  "templateSHA256": "3b7a43d159f96af82a2ee22f755eb5167ce462131a6020d893cd34939beacec6",
+  "secretRead": false,
+  "signedLocallyWithProductionKey": false,
+  "deployed": false
+}

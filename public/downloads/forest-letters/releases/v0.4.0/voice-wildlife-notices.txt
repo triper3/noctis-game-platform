@@ -1,0 +1,48 @@
+Forest Letters — Voice and wildlife audio, local candidate 2026-10-20
+
+CHARACTER SPEECH
+Generated offline from the game's own Chinese dialogue text using Kokoro-82M-v1.1-zh.
+Model: https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
+Pinned model revision: 01e7505bd6a7a2ac4975463114c3a7650a9f7218
+Model SHA256: b1d8410fa44dfb5c15471fd6c4225ea6b4e9ac7fa03c98e8bea47a9928476e2b
+Inference code: https://github.com/hexgrad/kokoro
+License: Apache License 2.0. Full license is included separately.
+The upstream model card credits LongMaoData for permissively provided Chinese data.
+Stock model voices: Linen zf_001; Molina zf_018; Arlan zm_010; Zhou zm_069.
+These are synthetic model voices, not recordings of the fictional characters and
+not a clone trained from an unauthorized third-party person's recordings.
+The model's native output is 24 kHz. Game import WAV is resampled to 48 kHz PCM16;
+this format conversion does not increase the source's acoustic detail.
+The speech model and Python runtime are production tools and are not shipped in the game.
+
+WILDLIFE RECORDINGS
+All recordings below were published by their authors under CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Cow moo #3, Cow moo #4, Cow moo #8 — spurioustransients
+https://freesound.org/people/spurioustransients/sounds/513557/
+https://freesound.org/people/spurioustransients/sounds/513564/
+https://freesound.org/people/spurioustransients/sounds/513565/
+Author describes real cow field recordings made 14 April 2020 in Pembrokeshire,
+Wales, using a Zoom Q2n recorder. These are not synthesized or human-imitated calls.
+
+Mallard Duck Quack Flying Away.wav — WavJunction.com
+https://freesound.org/people/WavJunction.com/sounds/456770/
+Author identifies the animal as a mallard duck quacking and flying away.
+
+Robin.wav — BeeProductive
+https://freesound.org/people/BeeProductive/sounds/372219/
+Author identifies a European robin singing. Goldfinches and a passing car occur
+in the original recording. Short, filtered excerpts are used; no claim of perfect
+species separation or complete background-noise removal is made.
+
+Acquisition: the originals require a Freesound login. This candidate uses only
+the public HQ MP3 share URLs expressly published on the same sound pages.
+These are lossy copies of the licensed recordings, not the authors' original WAVs.
+Adaptations: excerpting, mono fold-down, bandpass filtering, DC removal, level
+adjustment, 25 ms edge fades, and resampling to 48 kHz PCM16. No pitch changes.
+The exact crop, filter, source sample rate, URLs and SHA256 are in catalog.json
+and sources.json. License evidence snapshots are retained under Evidence/.
+
+The game as a whole is not released as CC0. These licenses apply to the named
+audio sources and do not replace licenses for other game assets.

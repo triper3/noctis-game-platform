@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "version": "0.4.0",
+  "volume": "x",
+  "files": [
+    {
+      "path": "downloads/forest-letters/releases/v0.4.0/delta-from-v0.3.0/ForestLetters-Delta-v0.3.0-to-v0.4.0.zip.part099",
+      "bytes": 5828751,
+      "sha256": "f0bf577d7ebc8404aa4cfde435d243fb4140f1dc1e0e76644ea58db46f5bafa5"
+    }
+  ]
+}
