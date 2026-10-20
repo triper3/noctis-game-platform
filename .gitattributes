@@ -16,3 +16,7 @@
 
 # Preserve the verified original download bridge template byte-for-byte.
 tools/distribution/bridge-template.js -text
+
+# Immutable public download contracts and artifacts retain exact published bytes
+# on Windows and Linux, including existing CRLF text. Keep this rule last.
+public/downloads/** -text whitespace=cr-at-eol
