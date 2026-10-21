@@ -13,7 +13,7 @@ import { DOWNLOAD_RELEASE_LAYOUTS, DOWNLOAD_VOLUMES, forestPartPath, PART_LIMIT,
 const sourceDirectory = dirname(fileURLToPath(import.meta.url));
 const platformRoot = resolve(sourceDirectory, "../..");
 const VERSION = option("version", "0.4.0");
-assert(["0.2.0", "0.3.0", "0.4.0"].includes(VERSION));
+assert(["0.2.0", "0.3.0", "0.4.0", "0.5.0"].includes(VERSION));
 const HOSTING_ROOT = `E:/UnrealProjects/ForestLetters/Builds/Hosting/v${VERSION}`;
 const PARENTS = ["https://games.soldavia-demo.com", "https://noctis-games.xiaoandy16.chatgpt.site", "http://127.0.0.1:4177", "http://localhost:4177"];
 const PAYLOAD_LIMIT = 240 * 1024 ** 2;
@@ -79,7 +79,7 @@ async function exactFiles(folder, prefix = "") {
   return result.sort();
 }
 function expectedVolumeRoot(hostingRoot, id) {
-  assert.match(id, /^[c-z]$/, "0.2 uses new volumes; old A/B stay intact");
+  assert.match(id, /^(?:[c-z]|[a-z]{2})$/, "0.2 uses new volumes; old A/B stay intact");
   const root = resolve(hostingRoot, `volume-${id}`);
   assert.equal(dirname(root).toLowerCase(), resolve(hostingRoot).toLowerCase());
   return root;
@@ -104,7 +104,7 @@ async function releaseInputs() {
   const seen = new Set();
   const covered = new Set();
   for (const volume of plan.volumes) {
-    assert.match(volume.id, /^(?:[c-z]|platform)$/, "Do not rewrite old A/B resource volumes");
+    assert.match(volume.id, /^(?:[c-z]|[a-z]{2}|platform)$/, "Do not rewrite old A/B resource volumes");
     assert(!seen.has(volume.id), "Unique volume IDs"); seen.add(volume.id);
     assert.match(volume.project_id, /^appgprj_[a-f0-9]{32}$/);
     canonicalOrigin(volume.origin);

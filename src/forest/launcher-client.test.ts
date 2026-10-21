@@ -31,7 +31,7 @@ test("installer manifest cannot choose an external origin, traversal, alternate 
     assert.throws(() => validateLauncherManifest({ ...baseManifest(), path }));
   }
   assert.throws(() => validateLauncherManifest({ ...baseManifest(), fileName: "OtherSetup.exe" }));
-  assert.equal(FOREST_LAUNCH_URI, "noctis-games://launch/forest-letters?version=0.4.0");
+  assert.equal(FOREST_LAUNCH_URI, "noctis-games://launch/forest-letters?version=0.5.0");
   assert.throws(() => validateLauncherManifest({ ...baseManifest(), path: "downloads/noctis/NoctisLauncherSetup.exe" }));
 });
 

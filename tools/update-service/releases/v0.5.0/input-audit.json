@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "inputs": [
+    {
+      "source": "Builds/Distribution/v0.5.0/manifest.json",
+      "bytes": 27089,
+      "sha256": "6e9521b54a388b33b02ff126a913695b7600a820f9d9b8d61f50642bad993079"
+    },
+    {
+      "source": "Builds/Distribution/v0.5.0/hosting.json",
+      "bytes": 1943,
+      "sha256": "337b6332db42d3d24f266adc4e40177fea5a21f649879c6df1b2b1fd465bc658"
+    },
+    {
+      "source": "Builds/Distribution/v0.5.0/game-files.json",
+      "bytes": 13216,
+      "sha256": "0995d82731b7bcc8157a0c5dc953921a7a6bb8850c6ed8fa69362a437d2d7d5f"
+    },
+    {
+      "source": "Builds/Distribution/v0.5.0/delta-from-v0.4.0/delta-descriptor.json",
+      "bytes": 32629,
+      "sha256": "a2cef1fc78200fc059720385c15e0bbf494869531b9567de82a28fabee221320"
+    },
+    {
+      "source": "Saved/Reports/Windows-v0.5.0-v3-accepted.json",
+      "bytes": 13878,
+      "sha256": "44811d4f6a07b696c90a1b2fe8a55ead0df9b6752566aaa418855058bf4b3135"
+    },
+    {
+      "source": "Builds/Distribution/v0.5.0/delta-from-v0.4.0/file-diff.json",
+      "bytes": 13923,
+      "sha256": "e524d9b7661540d95ffa77d91d05a744ea3ff3eff62e4a20aba375053012c8c6"
+    }
+  ],
+  "inventorySHA": "0995d82731b7bcc8157a0c5dc953921a7a6bb8850c6ed8fa69362a437d2d7d5f",
+  "productionPrivateKeyRead": false
+}

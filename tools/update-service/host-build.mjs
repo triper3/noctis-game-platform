@@ -13,7 +13,11 @@ assert.equal(hosting.project_id, settings.projectId, 'Preserve the officially op
 assert.equal(hosting.d1, null); assert.equal(hosting.r2, null);
 assert(!hosting.static && !hosting.capabilities && !hosting.plugins && !hosting.connectors);
 assert(Object.keys(hosting).every(key => ['project_id', 'd1', 'r2'].includes(key)));
-assert.equal(settings.schema, 1); assert.equal(settings.sequenceBase, 400000000000);
+assert.equal(settings.schema, 1);
+const release = JSON.parse(await readFile(resolve(root, 'template.json'), 'utf8'));
+const sequenceBases = { '0.4.0': 400000000000, '0.5.0': 500000000000 };
+assert(Object.hasOwn(sequenceBases, release.game.version));
+assert.equal(settings.sequenceBase, sequenceBases[release.game.version]);
 assert.equal(settings.feed, 'https://noctis-game-updates.xiaoandy16.chatgpt.site/stable.json');
 
 execFileSync(process.execPath, [resolve(root, 'build-service.mjs'),

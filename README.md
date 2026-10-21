@@ -1,5 +1,9 @@
 # NOCTIS 夜航
 
+<!-- RELEASE05_README -->
+**0.5发布准备中（2026-10-21 20:31）：** 用户已批准推送与更新网站；正式候选cooked验证完成，71段情境对白与导航/曝光修复。功能源码a58edf32已推送且CI15成功；新资源卷、签名更新服务及平台0.13尚未完成发布，正式网站仍为游戏0.4/平台0.12/Sites19。精确合同与限制见[docs/FOREST_RELEASE_v0.5.0.md](docs/FOREST_RELEASE_v0.5.0.md)。
+<!-- /RELEASE05_README -->
+
 **平台0.12 / 林间0.4已部署：** 2026-10-20 22:51:59（Asia/Shanghai）主站Sites19/source50552441部署succeeded，P–X九卷与正式更新Worker亦已成功部署。已加入四伙伴17段中文配音、9段真实动物录音、启动器0.5与程序内检查更新。原生0.3→0.4实际增量安装通过，正式站103片组合整包SHA、页面15/15通过，本轮发行验收完成。旧下载13份HTTP raw相等，1份许可HTML保留原内容但有已精确核对的938B CDN脚本注入，不能称14/14 raw相等。见[0.4发行记录](docs/FOREST_RELEASE_v0.4.0.md)。
 
 本轮92份已替代闲置中转/3,952,493,248B已逐项源路径消失、目标大小及SHA核验归集至 E:\CleanupReady\2026-10-20-225900-forest04-final-738461de；同盘移动未释放容量，等待用户手动删除，无回收站或永久删除。完整审计为原生Saved/Reports/2026-10-20-225900-forest04-final-738461de-complete.json，独立迁后复核Saved/Reports/Release04-final-collection-postmove-audit.json。旧主站准备归档补充候选继续保留，未加入此次92份。 当前04/03/V2、制作源、许可、存档及必要QA/失败证据保留。

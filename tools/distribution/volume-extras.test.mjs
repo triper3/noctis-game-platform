@@ -28,3 +28,12 @@ test('extra resources require real bounded bytes and complete lowercase hashes',
     const value = valid(); value.files[0].sha256 = sha256; assert.throws(() => validateVolumeExtras(value, '0.4.0', 'x'));
   }
 });
+
+test('0.5 tail uses AG independently; immutable 0.4 remains restricted to X', () => {
+  const input = valid(); input.version = '0.5.0'; input.volume = 'ag';
+  input.files[0].path = input.files[0].path.replace('v0.4.0', 'v0.5.0');
+  assert.deepEqual(validateVolumeExtras(input, '0.5.0', 'ag'), input);
+  for (const [version, volume] of [['0.5.0', 'x'], ['0.5.0', 'af'], ['0.4.0', 'ag'], ['0.3.0', 'ag']]) {
+    assert.throws(() => validateVolumeExtras(input, version, volume));
+  }
+});

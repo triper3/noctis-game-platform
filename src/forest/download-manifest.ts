@@ -6,7 +6,7 @@ export const MEMORY_LIMIT = 512 * 1024 * 1024;
 export const MANIFEST_LIMIT = 256 * 1024;
 export const SHA_PATTERN = /^[a-f0-9]{64}$/i;
 export const DOWNLOAD_ROOT = "downloads/forest-letters/";
-export const FOREST_RELEASE_ROOT = `${DOWNLOAD_ROOT}releases/v0.4.0/`;
+export const FOREST_RELEASE_ROOT = `${DOWNLOAD_ROOT}releases/v0.5.0/`;
 export const FOREST_MANIFEST_PATH = `${FOREST_RELEASE_ROOT}manifest.json`;
 
 export function forestPartPath(version: string, index: number): string {
@@ -39,6 +39,15 @@ export const DOWNLOAD_VOLUMES = [
   { id: "v", origin: "https://noctis-forest-download-v.xiaoandy16.chatgpt.site", bridgePath: "/download-bridge.html" },
   { id: "w", origin: "https://noctis-forest-download-w.xiaoandy16.chatgpt.site", bridgePath: "/download-bridge.html" },
   { id: "x", origin: "https://noctis-forest-download-x.xiaoandy16.chatgpt.site", bridgePath: "/download-bridge.html" },
+  {"id": "y", "origin": "https://noctis-forest-download-y.xiaoandy16.chatgpt.site", "bridgePath": "/download-bridge.html"},
+  {"id": "z", "origin": "https://noctis-forest-download-z.xiaoandy16.chatgpt.site", "bridgePath": "/download-bridge.html"},
+  {"id": "aa", "origin": "https://noctis-forest-download-aa.xiaoandy16.chatgpt.site", "bridgePath": "/download-bridge.html"},
+  {"id": "ab", "origin": "https://noctis-forest-download-ab.xiaoandy16.chatgpt.site", "bridgePath": "/download-bridge.html"},
+  {"id": "ac", "origin": "https://noctis-forest-download-ac.xiaoandy16.chatgpt.site", "bridgePath": "/download-bridge.html"},
+  {"id": "ad", "origin": "https://noctis-forest-download-ad.xiaoandy16.chatgpt.site", "bridgePath": "/download-bridge.html"},
+  {"id": "ae", "origin": "https://noctis-forest-download-ae.xiaoandy16.chatgpt.site", "bridgePath": "/download-bridge.html"},
+  {"id": "af", "origin": "https://noctis-forest-download-af.xiaoandy16.chatgpt.site", "bridgePath": "/download-bridge.html"},
+  {"id": "ag", "origin": "https://noctis-forest-download-ag.xiaoandy16.chatgpt.site", "bridgePath": "/download-bridge.html"},
 ] as const;
 
 // Compiled release routing, independent of manifest-supplied data. New releases
@@ -66,6 +75,7 @@ export const DOWNLOAD_RELEASE_LAYOUTS: Readonly<Record<string, {
     { first: 73, last: 84, volume: "v" }, { first: 85, last: 96, volume: "w" },
     { first: 97, last: 102, volume: "x" }, { first: 103, last: 103 },
   ] },
+  "0.5.0": {"partCount": 103, "ranges": [{"first": 1, "last": 12, "volume": "y"}, {"first": 13, "last": 24, "volume": "z"}, {"first": 25, "last": 36, "volume": "aa"}, {"first": 37, "last": 48, "volume": "ab"}, {"first": 49, "last": 60, "volume": "ac"}, {"first": 61, "last": 72, "volume": "ad"}, {"first": 73, "last": 84, "volume": "ae"}, {"first": 85, "last": 96, "volume": "af"}, {"first": 97, "last": 103, "volume": "ag"}]},
 };
 
 /** Reject arbitrary URLs, traversal, reordered/missing parts and unreasonable allocation sizes. */

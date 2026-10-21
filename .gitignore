@@ -29,3 +29,7 @@ public/downloads/forest-letters/releases/v0.3.0/*.part*
 public/downloads/forest-letters/releases/v0.4.0/**/*.part*
 public/downloads/forest-letters/releases/v0.4.0/*.part*
 !public/downloads/forest-letters/releases/v0.4.0/ForestLetters-Windows-v0.4.0.zip.part103
+
+# All immutable 0.5 binary resources live in dedicated Y-AG Sites.
+public/downloads/forest-letters/releases/v0.5.0/*.part*
+public/downloads/forest-letters/releases/v0.5.0/**/*.part*

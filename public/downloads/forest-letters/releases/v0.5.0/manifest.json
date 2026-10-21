@@ -1,0 +1,731 @@
+{
+  "schema": 1,
+  "status": "ready",
+  "version": "0.5.0",
+  "fileName": "ForestLetters-Windows-v0.5.0.zip",
+  "totalBytes": 2146853242,
+  "sha256": "495dd9d4b85b39b6a3ee965ab75fe4441e1f059857eda5690df1577ac5871b60",
+  "parts": [
+    {
+      "index": 1,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part001",
+      "bytes": 20971520,
+      "sha256": "18918e2e8df1dc5d38370bbe23780345495772905673e20b214822c78e0701fc",
+      "volume": "y"
+    },
+    {
+      "index": 2,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part002",
+      "bytes": 20971520,
+      "sha256": "85d96bbcd00e43f10555ad8862babc222147eb35ca78ac76db57204a47e86d38",
+      "volume": "y"
+    },
+    {
+      "index": 3,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part003",
+      "bytes": 20971520,
+      "sha256": "340c995e8abf63841fecd3145a3a7bff81b969265ac5e367ede3df0570f393f0",
+      "volume": "y"
+    },
+    {
+      "index": 4,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part004",
+      "bytes": 20971520,
+      "sha256": "41cbfa94e0eb8aab12d86443962e4082021b54fe199183383827428a53a5aa6c",
+      "volume": "y"
+    },
+    {
+      "index": 5,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part005",
+      "bytes": 20971520,
+      "sha256": "9e47a81bdfe6bbe7914b0a2ee6bac474a0136730c9c6d2b0301406119cb195ba",
+      "volume": "y"
+    },
+    {
+      "index": 6,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part006",
+      "bytes": 20971520,
+      "sha256": "9de6094a021b79f49b51ef4eebe12d470d4d14a8a0a42f7890e5b8aa4f96594a",
+      "volume": "y"
+    },
+    {
+      "index": 7,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part007",
+      "bytes": 20971520,
+      "sha256": "6eb3aa62058ee03af02b7e38a70638ccdd6e391d086adfcaa8e5c918dba14635",
+      "volume": "y"
+    },
+    {
+      "index": 8,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part008",
+      "bytes": 20971520,
+      "sha256": "e9e744348b28f7bc8bbdea55fa673e654df50f8d8a1db647b01591d3d1f80008",
+      "volume": "y"
+    },
+    {
+      "index": 9,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part009",
+      "bytes": 20971520,
+      "sha256": "a9de27968dc169b6cdbec057cf8f6bf97bc9d699907e443e6a4084ce8352e0c0",
+      "volume": "y"
+    },
+    {
+      "index": 10,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part010",
+      "bytes": 20971520,
+      "sha256": "58497f659e87bb933f2926954f8eb7af8f5eb977e5e3468399975f24160155cb",
+      "volume": "y"
+    },
+    {
+      "index": 11,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part011",
+      "bytes": 20971520,
+      "sha256": "a91c4fd503270c26a4c80331ec2a73c7257910a3934ddac12c2f7b1b8b8fbb56",
+      "volume": "y"
+    },
+    {
+      "index": 12,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part012",
+      "bytes": 20971520,
+      "sha256": "8260252b8b84f3913553fc938e4a686b0c27054e9a1494cb594812fa82595c53",
+      "volume": "y"
+    },
+    {
+      "index": 13,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part013",
+      "bytes": 20971520,
+      "sha256": "767a85e4a68f117d71fc86e028c46353f6f29f9899714f4586e5a0b893139930",
+      "volume": "z"
+    },
+    {
+      "index": 14,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part014",
+      "bytes": 20971520,
+      "sha256": "270585a0d13ea59fda21746bad474566ba680382e7bc99062d5f8fbaa1b655c5",
+      "volume": "z"
+    },
+    {
+      "index": 15,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part015",
+      "bytes": 20971520,
+      "sha256": "ae8434711a3c921be8db3fe4314ea3d56a508cf7593d4e48b21b0950382e6df2",
+      "volume": "z"
+    },
+    {
+      "index": 16,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part016",
+      "bytes": 20971520,
+      "sha256": "54c54cdbf27e61b248ce56a8f7ee60dd40e49f0ffe031bd43c3d8a1d8819bbc6",
+      "volume": "z"
+    },
+    {
+      "index": 17,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part017",
+      "bytes": 20971520,
+      "sha256": "17f618d3a384eab4583536aa37b0a99f0ba5a535a0de4c0ecd065998a45dd1de",
+      "volume": "z"
+    },
+    {
+      "index": 18,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part018",
+      "bytes": 20971520,
+      "sha256": "0523f75efc7e6c2784815fc5efcf97a6d2f8d7f248cb2bd732204013fd08d18d",
+      "volume": "z"
+    },
+    {
+      "index": 19,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part019",
+      "bytes": 20971520,
+      "sha256": "1b9dc3477cd6dbc3b645cd9ff8ce4341acbe7fd2b9300a2ec9cbcda7cab974bb",
+      "volume": "z"
+    },
+    {
+      "index": 20,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part020",
+      "bytes": 20971520,
+      "sha256": "88c84ced31862b0b34708bfb4bd5a1d45eaa9d56193e88c48a07f90440e0dad1",
+      "volume": "z"
+    },
+    {
+      "index": 21,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part021",
+      "bytes": 20971520,
+      "sha256": "6b16aa01ddb138fc6229495e61f747cf33293103512035c100cd5d4b145db821",
+      "volume": "z"
+    },
+    {
+      "index": 22,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part022",
+      "bytes": 20971520,
+      "sha256": "a61d57885b3c36224dffe407d16e841204470f3d800a46513e7bf87cced402b8",
+      "volume": "z"
+    },
+    {
+      "index": 23,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part023",
+      "bytes": 20971520,
+      "sha256": "7fd0afc8dff2a7162daef49c2969dc8e07491e669999ee37149dd322ae5e65be",
+      "volume": "z"
+    },
+    {
+      "index": 24,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part024",
+      "bytes": 20971520,
+      "sha256": "1a1515da2ed56030448936f5f2542899e8e6bb94609f2cf10a8e838d7f3ce153",
+      "volume": "z"
+    },
+    {
+      "index": 25,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part025",
+      "bytes": 20971520,
+      "sha256": "5ed298e64aedcaa7441dc7f8a0958614bc3510e0201b740b079355fc2b74544f",
+      "volume": "aa"
+    },
+    {
+      "index": 26,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part026",
+      "bytes": 20971520,
+      "sha256": "aa4f809b028754d8a909b1173dfe4b3f7df78f031ed0b281bef870678014586f",
+      "volume": "aa"
+    },
+    {
+      "index": 27,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part027",
+      "bytes": 20971520,
+      "sha256": "9b02f6377a345e9c8328ab667cfc5580ef0cf7c7522d00e12936b99e225b197b",
+      "volume": "aa"
+    },
+    {
+      "index": 28,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part028",
+      "bytes": 20971520,
+      "sha256": "0585c1b816803b066fbd40cb6a3eb6c68e593ca869ba74296684c800050aee30",
+      "volume": "aa"
+    },
+    {
+      "index": 29,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part029",
+      "bytes": 20971520,
+      "sha256": "5280d96b2e5f2407204637050cd3714327b7e9dee44fcc39ba0f0a90eca8b0fe",
+      "volume": "aa"
+    },
+    {
+      "index": 30,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part030",
+      "bytes": 20971520,
+      "sha256": "27fa2c64d6baec8985df4d493d8f2f30f4d865b5d3c63a7a7a34491ad012cfeb",
+      "volume": "aa"
+    },
+    {
+      "index": 31,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part031",
+      "bytes": 20971520,
+      "sha256": "0abcd47594cb7059f3420d51ef5560e2313bc6d37d38e9a06d2b04526c4c13b2",
+      "volume": "aa"
+    },
+    {
+      "index": 32,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part032",
+      "bytes": 20971520,
+      "sha256": "fdd2726ce947a0aace826a24a36bdceac80ba04a43a5ada8e1c3bee732d854eb",
+      "volume": "aa"
+    },
+    {
+      "index": 33,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part033",
+      "bytes": 20971520,
+      "sha256": "dc4c35771f26517c8ade04a1723489b40cba02ff4bc97d7380dd67d8c08e0135",
+      "volume": "aa"
+    },
+    {
+      "index": 34,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part034",
+      "bytes": 20971520,
+      "sha256": "f812663cc73cf1e50d763212dee2348144d8ea88bbcc25919f995f226716c8cb",
+      "volume": "aa"
+    },
+    {
+      "index": 35,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part035",
+      "bytes": 20971520,
+      "sha256": "82d22eb3998dc93c708343752f960ac1c263402c908623577f3b951eb7dd06b1",
+      "volume": "aa"
+    },
+    {
+      "index": 36,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part036",
+      "bytes": 20971520,
+      "sha256": "1f4407997f14265b198324cf687e81fa3aa652328efd67d25b8740f09b2a673a",
+      "volume": "aa"
+    },
+    {
+      "index": 37,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part037",
+      "bytes": 20971520,
+      "sha256": "2b7fd181b4ae5cd1e66344f8e71b31ee909e3bc945c4ea77926aef5b0cbb3438",
+      "volume": "ab"
+    },
+    {
+      "index": 38,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part038",
+      "bytes": 20971520,
+      "sha256": "310ffebc7b31dc600ccf43156c3462d9148dcbe4982a891323e59f86af091b43",
+      "volume": "ab"
+    },
+    {
+      "index": 39,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part039",
+      "bytes": 20971520,
+      "sha256": "c6029654b92b16d2a527c159c2e7fb3daad3fa52ae597c987907221e57787138",
+      "volume": "ab"
+    },
+    {
+      "index": 40,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part040",
+      "bytes": 20971520,
+      "sha256": "683c5903506512911f0b68632c4bb46e3ae0e67dfd639707566da9e8dd8d978d",
+      "volume": "ab"
+    },
+    {
+      "index": 41,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part041",
+      "bytes": 20971520,
+      "sha256": "a23f7272300a8f7afcb3a681a381cce422ac0840d219bd6814986456adb18f05",
+      "volume": "ab"
+    },
+    {
+      "index": 42,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part042",
+      "bytes": 20971520,
+      "sha256": "9dfcc7a0305464feaa2b50bc5df7828d96136ed4c14f406e18f7e10133b75d0d",
+      "volume": "ab"
+    },
+    {
+      "index": 43,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part043",
+      "bytes": 20971520,
+      "sha256": "e44f7725f17089dce29cf0ba445e895b77b84f5fcf8b1e1cf0418f55e02fd2a5",
+      "volume": "ab"
+    },
+    {
+      "index": 44,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part044",
+      "bytes": 20971520,
+      "sha256": "7ed6422469dd0dfa58ec55f72e0c267fe2e59b1473703f2d6bd5ffebc71dfd70",
+      "volume": "ab"
+    },
+    {
+      "index": 45,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part045",
+      "bytes": 20971520,
+      "sha256": "77d2886fcdc8bd1a33269dfa6d1c5c34c1b108d5148da08460f814bc74db4070",
+      "volume": "ab"
+    },
+    {
+      "index": 46,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part046",
+      "bytes": 20971520,
+      "sha256": "50ef1d61509fbba48f2fec0c9b8b98f4b067608b039c41f226aa4ee12ddd75d8",
+      "volume": "ab"
+    },
+    {
+      "index": 47,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part047",
+      "bytes": 20971520,
+      "sha256": "a0da3c5ab922377b51e60afe9954d6a8e25e9aaa0990696b9dbcdb794866d60f",
+      "volume": "ab"
+    },
+    {
+      "index": 48,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part048",
+      "bytes": 20971520,
+      "sha256": "3c689d2ea705edca83676b5dbda01ccb6b39391f567fb5d3627fbe2f08db707f",
+      "volume": "ab"
+    },
+    {
+      "index": 49,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part049",
+      "bytes": 20971520,
+      "sha256": "c1c6bb7abc661546ee6f9f79a469ba9e545351fac0d4d92e0fb07aa4a2f133a4",
+      "volume": "ac"
+    },
+    {
+      "index": 50,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part050",
+      "bytes": 20971520,
+      "sha256": "8a536f648fc89b0640e465a2efbdc57d3f6ea3085dda89a3db1aba4ab245aada",
+      "volume": "ac"
+    },
+    {
+      "index": 51,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part051",
+      "bytes": 20971520,
+      "sha256": "903cd1bcaaac9109e710396cc601cae49543fb3f9164569a98c6cf7ecbd83eb5",
+      "volume": "ac"
+    },
+    {
+      "index": 52,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part052",
+      "bytes": 20971520,
+      "sha256": "4812c09bb92eff9b36093b647cc79e0a12ee39d9e8d2644cd9dbb67924ce60e4",
+      "volume": "ac"
+    },
+    {
+      "index": 53,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part053",
+      "bytes": 20971520,
+      "sha256": "09d23742604d883fd15260b33953aa329eff46ffc2ba81b8cc755699d71a1a99",
+      "volume": "ac"
+    },
+    {
+      "index": 54,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part054",
+      "bytes": 20971520,
+      "sha256": "f440cce2ff982d7ec9b037eece4e9d380583e575c6340690609de18da4a6d606",
+      "volume": "ac"
+    },
+    {
+      "index": 55,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part055",
+      "bytes": 20971520,
+      "sha256": "cea560afc6ca101559380058e351821a82378bdd3be1e6192efe4c4e8d3b8e5d",
+      "volume": "ac"
+    },
+    {
+      "index": 56,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part056",
+      "bytes": 20971520,
+      "sha256": "6f054563e6c5f2b37b4851d0a83fc95d87661042b50dd477c4e8cf6df3a17c54",
+      "volume": "ac"
+    },
+    {
+      "index": 57,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part057",
+      "bytes": 20971520,
+      "sha256": "76b4e92c73b8df1e66de0f1f0303271f7b905764004793c96710e06974b119d1",
+      "volume": "ac"
+    },
+    {
+      "index": 58,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part058",
+      "bytes": 20971520,
+      "sha256": "d9781db9ad5f7381d32f109b15a8d59b34d33b8a0c1ff76555e3d1b7111a84b4",
+      "volume": "ac"
+    },
+    {
+      "index": 59,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part059",
+      "bytes": 20971520,
+      "sha256": "2e6c2dde32d1227bb471c81aafded9043cb4bbb877c642dce1ad5a8fe31813d4",
+      "volume": "ac"
+    },
+    {
+      "index": 60,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part060",
+      "bytes": 20971520,
+      "sha256": "e77931715d48005ed0ed49dd6ca72df6a04346a25cb02fdcab65f834e05e558b",
+      "volume": "ac"
+    },
+    {
+      "index": 61,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part061",
+      "bytes": 20971520,
+      "sha256": "91a7c45d11e044233e1ee9c8be022568018ef1943401c772bf6caf89e41a0022",
+      "volume": "ad"
+    },
+    {
+      "index": 62,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part062",
+      "bytes": 20971520,
+      "sha256": "a1a3ff48de1b4e0e0b9a28ee3270ba843bc380263156a291602c92b2402bd43d",
+      "volume": "ad"
+    },
+    {
+      "index": 63,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part063",
+      "bytes": 20971520,
+      "sha256": "7ee8ac0693e556734f15b2b53bbbe2ba3827d7c9f3a9f9da5d23fd030f2ff1d1",
+      "volume": "ad"
+    },
+    {
+      "index": 64,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part064",
+      "bytes": 20971520,
+      "sha256": "f3f00218d35a65fcba9f13043e19b0287593c7099c2bd592902ac917051733bc",
+      "volume": "ad"
+    },
+    {
+      "index": 65,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part065",
+      "bytes": 20971520,
+      "sha256": "f7f4765eee4f5d4d5f1081fcf451b4ba6744342acbb8ce1e8e09f368591e597b",
+      "volume": "ad"
+    },
+    {
+      "index": 66,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part066",
+      "bytes": 20971520,
+      "sha256": "d0588e085e4fd602fb6ca0c6db7ef4ec4c5ca5626f8766a517352cce033c3340",
+      "volume": "ad"
+    },
+    {
+      "index": 67,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part067",
+      "bytes": 20971520,
+      "sha256": "258f3984fbb3a39ddbe4082a73374b61dafd8936a31ddbd03d59f4ab87d841ed",
+      "volume": "ad"
+    },
+    {
+      "index": 68,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part068",
+      "bytes": 20971520,
+      "sha256": "24a5cd777e9edd691382b9f50984f22cff0ce3f60e46a087ea86f174b03f3a17",
+      "volume": "ad"
+    },
+    {
+      "index": 69,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part069",
+      "bytes": 20971520,
+      "sha256": "d0010f7274b2015b72b4fd9a8126539046712bd51c8328ccf15f087d08af6471",
+      "volume": "ad"
+    },
+    {
+      "index": 70,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part070",
+      "bytes": 20971520,
+      "sha256": "dd04b667ee1d0971d5966950a63d7d139a717b6a543a95fbd804085950bda267",
+      "volume": "ad"
+    },
+    {
+      "index": 71,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part071",
+      "bytes": 20971520,
+      "sha256": "3f2d4add9442357e76e8f16cb95a3e0ea8762e3ad05b29034c9d9f51ad96882a",
+      "volume": "ad"
+    },
+    {
+      "index": 72,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part072",
+      "bytes": 20971520,
+      "sha256": "c2779667f41bf02dd3525955e7e97dda3dec372f35898d3796c02a20aa08e9f2",
+      "volume": "ad"
+    },
+    {
+      "index": 73,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part073",
+      "bytes": 20971520,
+      "sha256": "070a07ca6fef2aa9a890a4bd07420f57a0008509616f611819b6d5fcb84a557e",
+      "volume": "ae"
+    },
+    {
+      "index": 74,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part074",
+      "bytes": 20971520,
+      "sha256": "dd44ae7569f4a631f803876e17b13bdf7680d0db4787dbe435ff92002dc6da77",
+      "volume": "ae"
+    },
+    {
+      "index": 75,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part075",
+      "bytes": 20971520,
+      "sha256": "43c4741103e611d13424fcab9b6926270ba213a4fdd5c936d235886ce82dba8e",
+      "volume": "ae"
+    },
+    {
+      "index": 76,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part076",
+      "bytes": 20971520,
+      "sha256": "5f5d44461f9d7790ccb464f0a658b8e5eb109c356283e501fe0ff13e578e6aa6",
+      "volume": "ae"
+    },
+    {
+      "index": 77,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part077",
+      "bytes": 20971520,
+      "sha256": "7dff6023df1ff6ee818a9e2aa60c5aa5674fb69d1fc5835c1326062b0c63ad6a",
+      "volume": "ae"
+    },
+    {
+      "index": 78,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part078",
+      "bytes": 20971520,
+      "sha256": "437c47ad09e3efb7040a89ed5bef6829277ac2207bb25e887fe6b823b522ee87",
+      "volume": "ae"
+    },
+    {
+      "index": 79,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part079",
+      "bytes": 20971520,
+      "sha256": "c7ffb38d03f6b1c472dd0fed3d8fba34023c81e4a8e74c673f2f19b329b0c093",
+      "volume": "ae"
+    },
+    {
+      "index": 80,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part080",
+      "bytes": 20971520,
+      "sha256": "a5d75aa2206847dce7b1642678b4ff967f3157a9497f14ab6f6fbf399d2699ed",
+      "volume": "ae"
+    },
+    {
+      "index": 81,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part081",
+      "bytes": 20971520,
+      "sha256": "e6344e8f6efaaef148d9e39f3a21fe8bac2c40d7e991521321ff117b0d615243",
+      "volume": "ae"
+    },
+    {
+      "index": 82,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part082",
+      "bytes": 20971520,
+      "sha256": "57a840fd47c08554a681618562b291d60b731b488bfae0016734946d8032d82b",
+      "volume": "ae"
+    },
+    {
+      "index": 83,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part083",
+      "bytes": 20971520,
+      "sha256": "120bfb7f4ffe545fb1727726aa96004abd3ebd64c2e673ed1431169720a2821c",
+      "volume": "ae"
+    },
+    {
+      "index": 84,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part084",
+      "bytes": 20971520,
+      "sha256": "fd4bab223365846be53ce3bac83db1d1f426c3e775b1166acf2d0a4e950ee180",
+      "volume": "ae"
+    },
+    {
+      "index": 85,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part085",
+      "bytes": 20971520,
+      "sha256": "361df7bfceb181ec63792cb8114018c9f30bd1ad1ae452bda396d780bbe5c38e",
+      "volume": "af"
+    },
+    {
+      "index": 86,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part086",
+      "bytes": 20971520,
+      "sha256": "577972537c34f9bc05bbbec66419706a54b9bccbf98faf4b29cb08d2b70cf552",
+      "volume": "af"
+    },
+    {
+      "index": 87,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part087",
+      "bytes": 20971520,
+      "sha256": "4744fbbcb8172a34370ec1d5d8e94976f565df239b735c6603075042c7f5dff9",
+      "volume": "af"
+    },
+    {
+      "index": 88,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part088",
+      "bytes": 20971520,
+      "sha256": "e232d92a849c7c22a1a8bd27d72c502ba706032650503fa6c6fd5154b286c063",
+      "volume": "af"
+    },
+    {
+      "index": 89,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part089",
+      "bytes": 20971520,
+      "sha256": "35a6aed4d9fa71cbf3d8171b06d7cf0c22ddc6b4e2fb64218f2dbcb456e8ebf2",
+      "volume": "af"
+    },
+    {
+      "index": 90,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part090",
+      "bytes": 20971520,
+      "sha256": "1e4a3cad0a4e5b3fa0d36b2dded37f363cb959d41d71ad2397830134456c7172",
+      "volume": "af"
+    },
+    {
+      "index": 91,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part091",
+      "bytes": 20971520,
+      "sha256": "fbb86a11ea9d8b358b1978bb1904e3f02662cc12cde46c373034d1c04cd58d28",
+      "volume": "af"
+    },
+    {
+      "index": 92,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part092",
+      "bytes": 20971520,
+      "sha256": "88c93812544a41172ad3705c62ad2ce4fe9bad3e270f8abf8092fe0d9efadd33",
+      "volume": "af"
+    },
+    {
+      "index": 93,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part093",
+      "bytes": 20971520,
+      "sha256": "b289410d3122ac0478816679e1682c583ed802b708f3342bc29cf05b47090097",
+      "volume": "af"
+    },
+    {
+      "index": 94,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part094",
+      "bytes": 20971520,
+      "sha256": "c374035dc288b9461080310157b008d275796d76815d5232ecb087648da3cf06",
+      "volume": "af"
+    },
+    {
+      "index": 95,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part095",
+      "bytes": 20971520,
+      "sha256": "b9eb52fd798ebcac10fbbb26d3d0da0e39c786efdee4fb15f844fae376c51c9a",
+      "volume": "af"
+    },
+    {
+      "index": 96,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part096",
+      "bytes": 20971520,
+      "sha256": "fb971505a5f4ae86a059ff397941f9e93d51f96be16617ce91c8b2f7ebad3817",
+      "volume": "af"
+    },
+    {
+      "index": 97,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part097",
+      "bytes": 20971520,
+      "sha256": "4f95f8c7a15053e9ca8a7fb52efe2580f36a3d640e4bfc80706a07a69fe41428",
+      "volume": "ag"
+    },
+    {
+      "index": 98,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part098",
+      "bytes": 20971520,
+      "sha256": "7e794e8d3b80a5e3638a9e15e102a8a24b5bf22239735a08037ae11784d80d93",
+      "volume": "ag"
+    },
+    {
+      "index": 99,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part099",
+      "bytes": 20971520,
+      "sha256": "cb817e1894d1a2eef2e807539712f2efc82ee2629b4e677ef9d9d9fa6e283dd3",
+      "volume": "ag"
+    },
+    {
+      "index": 100,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part100",
+      "bytes": 20971520,
+      "sha256": "4834feb844350546c17280156d942e095e9b9a5a1a453749a2e158f0e26b19d4",
+      "volume": "ag"
+    },
+    {
+      "index": 101,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part101",
+      "bytes": 20971520,
+      "sha256": "703cfb662f4ce011daacbc38ed6ed72051f3fa7de7a6d788a4e7d1bece5978a5",
+      "volume": "ag"
+    },
+    {
+      "index": 102,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part102",
+      "bytes": 20971520,
+      "sha256": "361e54d859cc475fbf2d165fec6773a7c5ce3a326b5248f6221c0871fd1c9e2a",
+      "volume": "ag"
+    },
+    {
+      "index": 103,
+      "path": "downloads/forest-letters/releases/v0.5.0/ForestLetters-Windows-v0.5.0.zip.part103",
+      "bytes": 7758202,
+      "sha256": "adde88d30fdebcb172623e011f4997dd185626b41d5bc4e0ffd2c3999923b338",
+      "volume": "ag"
+    }
+  ]
+}
