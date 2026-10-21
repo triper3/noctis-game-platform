@@ -43,7 +43,17 @@ function localMaterialExports(): Plugin {
       });
     },
     closeBundle() {
-      if (!building || !existsSync(materialRoot)) return;
+      if (!building) return;
+      // The workbench only serves editable asset categories. Copying all of
+      // public also duplicated every historical multi-gigabyte game download.
+      for (const directory of ["models", "materials", "textures", "images"]) {
+        const source = path.join(projectRoot, "public", directory);
+        if (existsSync(source)) cpSync(source, path.join(outputRoot, directory), {
+          recursive: true,
+          filter: (file) => !lstatSync(file).isSymbolicLink(),
+        });
+      }
+      if (!existsSync(materialRoot)) return;
       cpSync(materialRoot, path.join(outputRoot, "creative-materials"), {
         recursive: true,
         filter(source) {
@@ -55,9 +65,9 @@ function localMaterialExports(): Plugin {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   root: fileURLToPath(new URL("./", import.meta.url)),
-  publicDir: `${projectRoot}/public`,
+  publicDir: command === "build" ? false : `${projectRoot}/public`,
   base: "./",
   plugins: [localMaterialExports()],
   build: {
@@ -67,4 +77,4 @@ export default defineConfig({
   },
   server: { host: "127.0.0.1", port: 5193, strictPort: true },
   preview: { host: "127.0.0.1", port: 5193, strictPort: true },
-});
+}));
