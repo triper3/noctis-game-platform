@@ -1,31 +1,41 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { createReadStream, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { DOWNLOAD_ROOT, DOWNLOAD_VOLUMES, FOREST_MANIFEST_PATH, forestPartPath, MANIFEST_LIMIT, MEMORY_LIMIT, PART_LIMIT, validateForestManifest } from "./download-manifest.ts";
 import type { ForestDownloadManifest } from "./download-manifest.ts";
 
 const HASH = "aB".repeat(32);
 
-test("the shipped ready release contains every real fragment and the complete ZIP hash", async () => {
+const historicalPins = {
+  "0.1.0": "e365e4eaf21478d64106da3371b3312f295d6b4a5520c0efcaa1482410f79846",
+  "0.2.0": "d38aef2ca1fc50c8f515ccdbc0ad5aa1c22ee17608633231182dd0f412b66a39",
+  "0.3.0": "3ede381edacc8d96d6cd254b0576510ece4572e876a748b431cab41250375919",
+  "0.4.0": "ade5f43faa41f20e23dac6570c2def2ca8b6e1a8364c21968ff49191504edea0",
+} as const;
+function historicalRelease(version: keyof typeof historicalPins): ForestDownloadManifest {
+  const path = version === "0.1.0" ? `${DOWNLOAD_ROOT}manifest.json` : `${DOWNLOAD_ROOT}releases/v${version}/manifest.json`;
+  const original = JSON.parse(readFileSync(new URL(`../../public/${path}`, import.meta.url), "utf8"));
+  assert.equal(createHash("sha256").update(JSON.stringify(original)).digest("hex"), historicalPins[version], `immutable historical metadata ${version}`);
+  return validateForestManifest(original);
+}
+test("historical0.1 metadata retains its complete pinned archive identity after payload retirement", () => {
+  const checked = historicalRelease("0.1.0");
+  assert.equal(checked.totalBytes, 520978681);
+  assert.equal(checked.sha256, "9170979bffdfa26e2b129230e550968ae44ee555b284d339e2a3a957521f859b");
+  assert.equal(checked.parts.length, 25);
+});
+test("the current delivery channel ships no retired game payloads while retaining immutable metadata", () => {
   const publicRoot = new URL("../../public/", import.meta.url);
-  const checked = validateForestManifest(JSON.parse(readFileSync(new URL(`${DOWNLOAD_ROOT}manifest.json`, publicRoot), "utf8")));
-  const whole = createHash("sha256");
-  let total = 0;
-  for (const part of checked.parts) {
-    const hash = createHash("sha256");
-    let size = 0;
-    for await (const chunk of createReadStream(new URL(part.path, publicRoot))) {
-      size += chunk.length;
-      hash.update(chunk);
-      whole.update(chunk);
-    }
-    assert.equal(size, part.bytes, `real size ${part.index}`);
-    assert.equal(hash.digest("hex"), part.sha256, `real bytes ${part.index}`);
-    total += size;
+  for (const version of Object.keys(historicalPins) as (keyof typeof historicalPins)[]) {
+    for (const part of historicalRelease(version).parts) assert.equal(existsSync(new URL(part.path, publicRoot)), false, `retired binary must not return to source: ${part.path}`);
   }
-  assert.equal(total, checked.totalBytes);
-  assert.equal(whole.digest("hex"), checked.sha256);
+  assert.equal(existsSync(new URL("downloads/forest-letters/releases/v0.4.0/delta-from-v0.3.0/ForestLetters-Delta-v0.3.0-to-v0.4.0.zip.part099", publicRoot)), false);
+  const channel = JSON.parse(readFileSync(new URL(`${DOWNLOAD_ROOT}delivery-channel.json`, publicRoot), "utf8"));
+  const current = validateForestManifest(JSON.parse(readFileSync(new URL(FOREST_MANIFEST_PATH, publicRoot), "utf8")));
+  assert.equal(channel.enabled, true); assert.equal(channel.version, current.version);
+  assert.equal(channel.sha256, current.sha256); assert.equal(channel.totalBytes, current.totalBytes);
+  assert.equal(channel.repository, "triper3/forest-letters-downloads");
 });
 function manifest(sizes: number[] = [PART_LIMIT, 3]): ForestDownloadManifest {
   const fileName = "ForestLetters-Windows-v0.1.0.zip";
@@ -141,9 +151,8 @@ test("0.2 artifacts have an independent immutable release path, without replacin
   assert.equal(validateForestManifest(current).version, "0.2.0");
 });
 
-test("0.2 release pins the real ZIP contract and independently checks the primary last part", async () => {
-  const publicRoot = new URL("../../public/", import.meta.url);
-  const release = validateForestManifest(JSON.parse(readFileSync(new URL("downloads/forest-letters/releases/v0.2.0/manifest.json", publicRoot), "utf8")));
+test("historical0.2 retains its complete pinned ZIP contract after binary retirement", () => {
+  const release = historicalRelease("0.2.0");
   assert.equal(release.version, "0.2.0");
   assert.equal(release.fileName, "ForestLetters-Windows-v0.2.0.zip");
   assert.equal(release.totalBytes, 767505477);
@@ -153,10 +162,6 @@ test("0.2 release pins the real ZIP contract and independently checks the primar
   assert.ok(release.parts.slice(0, 36).every(part => part.bytes === PART_LIMIT));
   const last = release.parts[36];
   assert.equal(last.bytes, 12530757);
-  const hash = createHash("sha256"); let size = 0;
-  for await (const chunk of createReadStream(new URL(last.path, publicRoot))) { hash.update(chunk); size += chunk.length; }
-  assert.equal(size, last.bytes);
-  assert.equal(hash.digest("hex"), last.sha256);
 });
 
 test("0.2 remote volumes and the primary last part cannot be reassigned by a manifest", () => {
@@ -174,35 +179,27 @@ test("0.2 remote volumes and the primary last part cannot be reassigned by a man
 });
 
 
-test("0.3 pins its real complete archive and primary final part while preserving old routes", async () => {
-  const publicRoot = new URL("../../public/", import.meta.url);
-  const release = validateForestManifest(JSON.parse(readFileSync(new URL("downloads/forest-letters/releases/v0.3.0/manifest.json", publicRoot), "utf8")));
+test("historical0.3 pins archive and route metadata after retiring the old payload", () => {
+  const release = historicalRelease("0.3.0");
   assert.equal(release.version, "0.3.0");
   assert.equal(release.totalBytes, 2138423307);
   assert.equal(release.sha256, "757e4a29c08863f3636ece6a601991a252778601761241a6e8cbf413d019431b");
   assert.equal(release.parts.length, 102);
   assert.deepEqual(release.parts.map(part => part.volume), [..."ghijklmn"].flatMap(id => Array(12).fill(id)).concat(Array(5).fill("o"), [undefined]));
-  const last = release.parts.at(-1)!;
-  const hash = createHash("sha256"); let size = 0;
-  for await (const chunk of createReadStream(new URL(last.path, publicRoot))) { hash.update(chunk); size += chunk.length; }
-  assert.equal(size, last.bytes); assert.equal(hash.digest("hex"), last.sha256);
   for (const index of [0, 12, 96, 101]) {
     const wrong = structuredClone(release); wrong.parts[index].volume = "c";
     assert.throws(() => validateForestManifest(wrong));
   }
 });
 
-test("0.4 pins its actual archive, 103-fragment layout and new origins without changing old releases", async () => {
+test("historical0.4 preserves exact archive and origin metadata while its payload is retired", () => {
   const publicRoot = new URL("../../public/", import.meta.url);
-  const release = validateForestManifest(JSON.parse(readFileSync(new URL("downloads/forest-letters/releases/v0.4.0/manifest.json", publicRoot), "utf8")));
+  const release = historicalRelease("0.4.0");
   assert.equal(release.version, "0.4.0"); assert.equal(release.totalBytes, 2139911630);
   assert.equal(release.sha256, "59a0b07ee459e2074618e1056f1d777780b3040b7089d290a42f9f8ba9b27099");
   assert.equal(release.parts.length, 103);
   assert.deepEqual(release.parts.map(part => part.volume), [..."pqrstuvw"].flatMap(id => Array(12).fill(id)).concat(Array(6).fill("x"), [undefined]));
   const last = release.parts.at(-1)!; assert.equal(last.bytes, 816590);
-  const hash = createHash("sha256"); let bytes = 0;
-  for await (const chunk of createReadStream(new URL(last.path, publicRoot))) { bytes += chunk.length; hash.update(chunk); }
-  assert.equal(bytes, last.bytes); assert.equal(hash.digest("hex"), last.sha256);
   for (const index of [0, 12, 96, 102]) {
     const wrong = structuredClone(release); wrong.parts[index].volume = "g";
     assert.throws(() => validateForestManifest(wrong));
