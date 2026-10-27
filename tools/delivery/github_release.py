@@ -124,14 +124,15 @@ class GitHub:
 def verify_activation(plan):
     public=urllib.request.build_opener(NoRedirect())
     url='https://games.soldavia-demo.com/downloads/forest-letters/delivery-channel.json'
-    with public.open(url,timeout=30) as response:
+    headers={'User-Agent':'NoctisLauncher/0.7.0','Accept-Encoding':'identity','Cache-Control':'no-cache'}
+    with public.open(urllib.request.Request(url,headers=headers),timeout=30) as response:
         require(response.status==200,'Public website activation not verified')
         data=response.read(8193);require(len(data)<=8192,'Public channel metadata too large');channel=json.loads(data)
     require(channel.get('enabled') is True and channel.get('repository')==REPOSITORY and channel.get('provider')=='github-releases' and channel.get('version')==plan['version'] and channel.get('sha256')==plan['gameSHA256'] and channel.get('totalBytes')==plan['gameBytes'],'Website has not switched to this exact release; keep older payloads')
     first=next(a for a in plan['assets'] if a['name'].endswith('.part001'))
     probe='https://noctis-game-updates.xiaoandy16.chatgpt.site/downloads/forest-letters/github/v'+plan['version']+'/'+first['name']
     expected=materialize(first)[:4096]
-    with public.open(urllib.request.Request(probe,headers={'Range':'bytes=0-4095'}),timeout=30) as response:
+    with public.open(urllib.request.Request(probe,headers={**headers,'Range':'bytes=0-4095'}),timeout=30) as response:
         require(response.status==206 and response.headers.get('Content-Range')=='bytes 0-4095/'+str(first['bytes']) and response.read(4097)==expected,'Public delivery Range/actual-byte proof failed; keep older payloads')
 
 def selected_release(remote,version):

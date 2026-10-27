@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "enabled": false,
+  "enabled": true,
   "provider": "github-releases",
   "repository": "triper3/forest-letters-downloads",
   "version": "0.5.0",

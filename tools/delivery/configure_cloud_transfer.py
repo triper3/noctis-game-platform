@@ -64,6 +64,7 @@ files={'.github/cloud_transfer.py':Path(__file__).with_name('cloud_transfer.py')
 for path,text in files.items():
     assert not any(value in text for value in ('E:/UnrealProjects','E:\\\\UnrealProjects','BEGIN PRIVATE KEY','publicKeyXml'))
     target=prefix+'/contents/'+path;existing=remote.request('GET',target)
+    if existing and base64.b64decode(existing['content']).decode()==text:continue
     payload=dict(message='Configure public binary-only cloud transfer; keep game and platform source private',content=base64.b64encode(text.encode()).decode())
     if existing:payload['sha']=existing['sha']
     response=remote.request('PUT',target,payload);assert response
