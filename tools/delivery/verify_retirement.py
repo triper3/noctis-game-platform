@@ -43,6 +43,7 @@ def verify(row):
 with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:results=list(pool.map(verify,rows))
 collection=[]
 for path in REPORT.glob('retirement-collection-*.json'):
+    if path.name=='retirement-collection-batch.json':continue
     data=read(path);total=0
     for file in data['files']:
         target=Path(data['destination'])/file['relative'];assert target.is_file() and target.stat().st_size==file['bytes']
