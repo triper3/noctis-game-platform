@@ -5,7 +5,7 @@ import { FOREST_LAUNCH_URI, LAUNCHER_FILE_NAME, LAUNCHER_FILE_PATH, LAUNCHER_LIM
 import type { LauncherManifest } from "./launcher-client.ts";
 
 const HASH = "AB".repeat(32);
-const baseManifest = (): LauncherManifest => ({ schemaVersion: 1, status: "ready", version: "0.5.0", fileName: LAUNCHER_FILE_NAME, path: LAUNCHER_FILE_PATH, bytes: 128, sha256: HASH });
+const baseManifest = (): LauncherManifest => ({ schemaVersion: 1, status: "ready", version: "0.7.0", fileName: LAUNCHER_FILE_NAME, path: LAUNCHER_FILE_PATH, bytes: 128, sha256: HASH });
 const subtle = webcrypto.subtle as unknown as SubtleCrypto;
 const nativeFixture = () => { const bytes = new Uint8Array(128); bytes[0] = 0x4d; bytes[1] = 0x5a; return bytes; };
 const declaredFixture = (bytes: Uint8Array): LauncherManifest => ({ ...baseManifest(), bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") });
@@ -58,7 +58,7 @@ test("only Windows desktop visitors see installation and launch controls", () =>
 test("installer and manifest URLs stay same origin and never inherit launch arguments", () => {
   const page = "http://127.0.0.1:4178/#/games/forest-letters?path=evil";
   assert.equal(launcherAssetUrl("./", page, "installer").href, `http://127.0.0.1:4178/${LAUNCHER_FILE_PATH}`);
-  assert.equal(launcherAssetUrl("./", page, "manifest").href, "http://127.0.0.1:4178/downloads/noctis/releases/v0.5.0/launcher-manifest.json");
+  assert.equal(launcherAssetUrl("./", page, "manifest").href, "http://127.0.0.1:4178/downloads/noctis/releases/v0.7.0/launcher-manifest.json");
   assert.throws(() => launcherAssetUrl("https://evil.example/", page, "installer"));
   assert.throws(() => launcherAssetUrl("./", "file:///E:/preview/index.html", "installer"));
 });

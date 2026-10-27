@@ -17,7 +17,9 @@ assert.equal(settings.schema, 1);
 const release = JSON.parse(await readFile(resolve(root, 'template.json'), 'utf8'));
 const sequenceBases = { '0.4.0': 400000000000, '0.5.0': 500000000000 };
 assert(Object.hasOwn(sequenceBases, release.game.version));
-assert.equal(settings.sequenceBase, sequenceBases[release.game.version]);
+const deliveryRevision = settings.deliveryRevision || 0;
+assert(Number.isInteger(deliveryRevision) && deliveryRevision >= 0 && deliveryRevision <= 8);
+assert.equal(settings.sequenceBase, sequenceBases[release.game.version] + deliveryRevision * 10000000000);
 assert.equal(settings.feed, 'https://noctis-game-updates.xiaoandy16.chatgpt.site/stable.json');
 
 execFileSync(process.execPath, [resolve(root, 'build-service.mjs'),

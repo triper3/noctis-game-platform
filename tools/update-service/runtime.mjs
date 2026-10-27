@@ -6,6 +6,84 @@ const SECRET_NAME = 'UPDATE_SIGNING_PRIVATE_KEY_PKCS8';
 const MAX_ENVELOPE = 1024 * 1024;
 const ALGORITHM = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };
 const VERSION = '1.0.0';
+const GITHUB_REPOSITORY = 'triper3/forest-letters-downloads';
+const DOWNLOAD_PREFIX = '/downloads/forest-letters/github/';
+const DOWNLOAD_PARENTS = new Set(['https://games.soldavia-demo.com']);
+
+// Stream public release bytes through the existing service for browser CORS.
+// No R2 bucket, persistent storage, credentials, arbitrary URL or signing API.
+export async function githubDownload(request, template, upstream = globalThis.fetch) {
+  const url = new URL(request.url), method = request.method.toUpperCase();
+  const origin = request.headers.get('Origin');
+  const cors = origin && DOWNLOAD_PARENTS.has(origin) ? {'Access-Control-Allow-Origin':origin,'Vary':'Origin'} : {};
+  const error = (status, message) => new Response(method === 'HEAD' ? null : message, {status,headers:{...cors,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+  if (origin && !DOWNLOAD_PARENTS.has(origin)) return error(403,'Origin not allowed');
+  if (url.search || !url.pathname.startsWith(DOWNLOAD_PREFIX)) return error(400,'Invalid download path');
+  const game = template.game;
+  if (game.hosting?.provider !== 'github-releases' || game.hosting.repository !== GITHUB_REPOSITORY) return error(404,'Delivery channel inactive');
+  if (!['GET','HEAD','OPTIONS'].includes(method)) return error(405,'Method not allowed');
+  const versionPrefix = DOWNLOAD_PREFIX + 'v' + game.version + '/';
+  if (!url.pathname.startsWith(versionPrefix)) return error(410,'Only the current release is available');
+  const name = url.pathname.slice(versionPrefix.length);
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/.test(name)) return error(404,'Unknown release asset');
+  const part = game.release.parts.find(p => p.path.slice(p.path.lastIndexOf('/') + 1) === name);
+  if (!part) return error(404,'Unknown release asset');
+  if (!Number.isSafeInteger(part.bytes) || part.bytes < 1 || part.bytes > 20*1024*1024 || !/^[a-f0-9]{64}$/.test(part.sha256)) return error(503,'Invalid fixed release contract');
+  if (method === 'OPTIONS') return new Response(null,{status:204,headers:{...cors,'Access-Control-Allow-Methods':'GET, HEAD, OPTIONS','Access-Control-Allow-Headers':'Range','Access-Control-Max-Age':'600'}});
+  let expectedStart = 0, expectedEnd = part.bytes - 1;
+  const range = request.headers.get('Range');
+  if (range) {
+    const match = /^bytes=(\d+)-(\d*)$/.exec(range);
+    if (!match) return error(416,'Single byte range required');
+    expectedStart = Number(match[1]); expectedEnd = match[2] ? Number(match[2]) : expectedEnd;
+    if (!Number.isSafeInteger(expectedStart) || !Number.isSafeInteger(expectedEnd) || expectedStart < 0 || expectedEnd < expectedStart || expectedEnd >= part.bytes) return error(416,'Range exceeds signed asset size');
+  }
+  let target = `https://github.com/${GITHUB_REPOSITORY}/releases/download/v${game.version}/${name}`;
+  const abort = new AbortController(); let streaming = false;
+  const cancel = () => abort.abort(); request.signal.addEventListener('abort',cancel,{once:true});
+  if(request.signal.aborted) abort.abort();
+  try {
+    let result;
+    for (let hop=0; hop<4; hop++) {
+      const headers = {'Accept-Encoding':'identity','User-Agent':'Noctis-Public-Release-Delivery/1.0'};
+      if (range) headers.Range = range;
+      result = await upstream(target,{method:method === 'HEAD' ? 'HEAD':'GET',headers,redirect:'manual',signal:abort.signal});
+      if (![301,302,303,307,308].includes(result.status)) break;
+      const location = result.headers.get('Location');
+      if (result.body) await result.body.cancel();
+      if (hop === 3 || !location) return error(502,'Release redirect failed');
+      const next = new URL(location,target);
+      if (next.protocol !== 'https:' || next.port && next.port !== '443' || next.username || next.password || next.hash || !['release-assets.githubusercontent.com','objects.githubusercontent.com'].includes(next.hostname) || !next.pathname.startsWith('/github-production-release-asset')) return error(502,'Release redirect refused');
+      target = next.href;
+    }
+    const expectedBytes = expectedEnd - expectedStart + 1;
+    const contentRange = result.headers.get('Content-Range');
+    if (result.status !== (range ? 206:200) || Number(result.headers.get('Content-Length')) !== expectedBytes || range && contentRange !== `bytes ${expectedStart}-${expectedEnd}/${part.bytes}` || !['identity',null].includes(result.headers.get('Content-Encoding'))) {
+      if (result.body) await result.body.cancel();
+      return error(502,'Release response contract mismatch');
+    }
+    const headers = new Headers({...cors,'Content-Type':'application/octet-stream','Content-Length':String(expectedBytes),'Accept-Ranges':'bytes','Cache-Control':'public, max-age=3600','X-Content-Type-Options':'nosniff','Access-Control-Expose-Headers':'Content-Length, Content-Range, Accept-Ranges'});
+    if (range) headers.set('Content-Range',contentRange);
+    if (method === 'HEAD') return new Response(null,{status:result.status,headers});
+    // Keep cancellation linked until the streaming body is consumed or cancelled.
+    const reader = result.body.getReader(); let delivered = 0;
+    const body = new ReadableStream({
+      async pull(controller) {
+        try {
+          const chunk = await reader.read();
+          if (chunk.done) {request.signal.removeEventListener('abort',cancel);if(delivered!==expectedBytes)controller.error(new Error('Release stream truncated'));else controller.close();return;}
+          delivered += chunk.value.byteLength;
+          if(delivered>expectedBytes){abort.abort();await reader.cancel();throw new Error('Release stream exceeds contract');}
+          controller.enqueue(chunk.value);
+        } catch(e) {request.signal.removeEventListener('abort',cancel);controller.error(e);}
+      },
+      async cancel(reason) {request.signal.removeEventListener('abort',cancel);abort.abort();await reader.cancel(reason);},
+    });
+    streaming = true;
+    return new Response(body,{status:result.status,headers});
+  } catch {return error(502,'Release source unavailable');}
+  finally {if(!streaming) request.signal.removeEventListener('abort',cancel);}
+}
 
 function bytes64(text) {
   if (typeof text !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(text)) throw new Error('Invalid base64');
@@ -109,6 +187,7 @@ export function createUpdateService(config, options = {}) {
 
   return {
     async fetch(request, env) {
+      if (new URL(request.url).pathname.startsWith(DOWNLOAD_PREFIX)) return githubDownload(request,template,options.fetch || globalThis.fetch);
       const method = request.method.toUpperCase();
       if (method !== 'GET' && method !== 'HEAD') return response({ error: 'Method not allowed' }, 405, method, { Allow: 'GET, HEAD' });
       const url = new URL(request.url);

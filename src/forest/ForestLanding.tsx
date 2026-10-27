@@ -5,6 +5,8 @@ import { DOWNLOAD_ROOT, FOREST_MANIFEST_PATH, MANIFEST_LIMIT, MEMORY_LIMIT, vali
 import type { ForestDownloadManifest } from "./download-manifest.ts";
 import { createForestDownloadBridge } from "./download-bridge.ts";
 import { createForestZipVerifier } from "./zip-verifier.ts";
+import {DELIVERY_CONFIG_PATH, readDeliveryPart, validateDeliveryChannel} from './delivery-channel.ts';
+import type {ForestDeliveryChannel} from './delivery-channel.ts';
 import { FOREST_LAUNCH_URI, isLocalLauncherReview, isWindowsDesktopClient, launcherAssetUrl, prepareLauncher, readAndVerifyLauncher } from "./launcher-client.ts";
 import type { LauncherManifest } from "./launcher-client.ts";
 export { validateForestManifest } from "./download-manifest.ts";
@@ -106,6 +108,7 @@ export default function ForestLanding() {
   const [manifestState, setManifestState] = useState<"checking" | "ready" | "preparing">("checking");
   const [transfer, setTransfer] = useState<TransferState>(INITIAL);
   const controller = useRef<AbortController | null>(null);
+  const [delivery,setDelivery] = useState<ForestDeliveryChannel|null>(null);
   const installerController = useRef<AbortController | null>(null);
   const alive = useRef(true);
   const objectUrls = useRef(new Set<string>());
@@ -124,6 +127,10 @@ export default function ForestLanding() {
         const response = await fetch(trustedUrl(FOREST_MANIFEST_PATH), { signal: abort.signal, cache: "no-store", credentials: "same-origin", redirect: "error" });
         const bytes = await readBounded(response, MANIFEST_LIMIT, abort.signal);
         const checked = validateForestManifest(JSON.parse(new TextDecoder().decode(bytes)));
+        let channel:ForestDeliveryChannel|null=null;
+        const channelResponse=await fetch(trustedUrl(DELIVERY_CONFIG_PATH),{signal:abort.signal,cache:'no-store',credentials:'same-origin',redirect:'error'});
+        if(channelResponse.status!==404){const channelBytes=await readBounded(channelResponse,8192,abort.signal);channel=validateDeliveryChannel(JSON.parse(new TextDecoder().decode(channelBytes)),checked);}
+        if(alive.current)setDelivery(channel);
         if (alive.current) { setManifest(checked); setManifestState("ready"); }
       } catch { if (alive.current && !abort.signal.aborted) { setManifest(null); setManifestState("preparing"); } }
     }
@@ -182,7 +189,7 @@ export default function ForestLanding() {
       for (const part of manifest.parts) {
         if (abort.signal.aborted) throw new DOMException("Cancelled", "AbortError");
         update({ phase: "downloading", completed, total: manifest.totalBytes, part: part.index, message: `正在下载 ${part.index} / ${manifest.parts.length}，可随时取消。` });
-        const bytes = part.volume ? await bridge.readPart(part) : await readBounded(await fetch(trustedUrl(part.path), { signal: abort.signal, cache: "no-store", credentials: "same-origin", redirect: "error" }), part.bytes, abort.signal, true);
+        const bytes = delivery ? await readDeliveryPart(delivery,manifest,part,abort.signal) : part.volume ? await bridge.readPart(part) : await readBounded(await fetch(trustedUrl(part.path), { signal: abort.signal, cache: "no-store", credentials: "same-origin", redirect: "error" }), part.bytes, abort.signal, true);
         update({ phase: "verifying", completed, total: manifest.totalBytes, part: part.index, message: `正在校验第 ${part.index} 个片段。` });
         const digest = hex(await crypto.subtle.digest("SHA-256", bytes));
         if (abort.signal.aborted) throw new DOMException("Cancelled", "AbortError");
@@ -253,12 +260,12 @@ export default function ForestLanding() {
                 <button className="forest-primary" type="button" disabled={installerBusy} onClick={() => void downloadLauncher()}><Download size={18} />{installerBusy ? "正在获取启动器…" : "下载启动器"}</button>
                 <a className="forest-secondary" href={FOREST_LAUNCH_URI} onClick={() => setLaunchMessage("已向浏览器发出打开本机游戏的请求。若出现确认，请选择打开；是否启动请查看启动器窗口。")}><ArrowUpRight size={18} /> 已安装，启动游戏</a>
               </div>
-              <p className="forest-download-note">首次运行时选择“安装/升级启动器”和安装位置；小安装包只准备启动器与本机入口，随后自动检查 v0.5，再点击“下载并更新游戏”。已装 v0.5 启动器可直接检查更新；更早的启动器请先升级。之后可在程序内检查并安装更新，无需每次回到浏览器下载。</p>
+              <p className="forest-download-note">首次运行时选择“安装/升级启动器”和安装位置；小安装包只准备启动器与本机入口，随后自动检查游戏更新，再点击“下载并更新游戏”。旧版启动器请先检查并升级启动器，也可以重新下载本页的安装包。之后可在程序内检查并安装更新，无需每次回到浏览器下载。</p>
               <p className="forest-download-note">从支持的旧版本升级且文件校验通过时，会复用未变文件，只下载改变的文件。大资源包改变时，更新量仍可能接近完整包；首次安装或校验不符时使用完整下载。存档独立保留。</p>
               <p className="forest-download-note">请在完成安装后点击启动。网页无法判断是否已安装或启动成功，请以本机启动器窗口为准。</p>
               {launchMessage && <p className="forest-launch-request" role="status">{launchMessage}</p>}
               {installer.phase !== "idle" && <div className={`forest-transfer is-${installer.phase}`} role="status" aria-live="polite"><p>{installer.message}</p>{installerBusy && <button type="button" onClick={() => installerController.current?.abort()}><X size={15} />取消启动器下载</button>}</div>}
-              <details className="forest-launcher-help"><summary>没有弹出启动器？</summary><p>请先安装本页的 v0.5 启动器，再使用本机入口或本页“已安装，启动游戏”。如果浏览器弹出打开应用确认，请选择打开。后续更新在启动器中完成。</p></details>
+              <details className="forest-launcher-help"><summary>没有弹出启动器？</summary><p>请先安装本页的新版启动器，再使用本机入口或本页“已安装，启动游戏”。如果浏览器弹出打开应用确认，请选择打开。后续更新在启动器中完成。</p></details>
               <details><summary>查看启动器文件校验值</summary><code className="forest-hash">{launcher.sha256}</code></details>
             </> : <>
               <span className="forest-release forest-preparing"><Leaf size={15} />{launcherState === "checking" ? "正在核对启动器文件" : "启动器入口准备中"}</span>

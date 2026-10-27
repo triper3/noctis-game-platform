@@ -1,6 +1,6 @@
 {
   "name": "noctis-game-platform",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "distribution:test": "node --test tools/distribution/volume-extras.test.mjs",
-    "test": "node --experimental-strip-types --test src/catalog.test.ts src/temple/model.test.ts src/temple/audio.test.ts src/temple/spatial-levels.test.ts src/temple/three/navigation.test.ts src/temple/three/vfx.test.ts src/temple/three/first-person.test.ts src/temple/three/cinematic-config.test.ts src/temple/three/cinematic-architecture.test.ts src/temple/three/raycast-acceleration.test.ts src/temple/game-shortcuts.test.ts src/temple/three/mechanics-state.test.ts src/temple/three/mechanical-stage.test.ts src/temple/three/mechanical-assets.test.ts src/forest/download-manifest.test.ts src/forest/launcher-client.test.ts src/forest/zip-verifier.test.ts src/frontier/download-manifest.test.ts src/frontier/download-client.test.ts",
+    "test": "node --experimental-strip-types --test src/catalog.test.ts src/temple/model.test.ts src/temple/audio.test.ts src/temple/spatial-levels.test.ts src/temple/three/navigation.test.ts src/temple/three/vfx.test.ts src/temple/three/first-person.test.ts src/temple/three/cinematic-config.test.ts src/temple/three/cinematic-architecture.test.ts src/temple/three/raycast-acceleration.test.ts src/temple/game-shortcuts.test.ts src/temple/three/mechanics-state.test.ts src/temple/three/mechanical-stage.test.ts src/temple/three/mechanical-assets.test.ts src/forest/download-manifest.test.ts src/forest/launcher-client.test.ts src/forest/zip-verifier.test.ts src/frontier/download-manifest.test.ts src/frontier/download-client.test.ts src/forest/delivery-channel.test.ts",
     "blender:build": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/blender/run-blender.ps1 -Mode Build",
     "blender:validate": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/blender/run-blender.ps1 -Mode Validate",
     "creative:status": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/creative/run-creative.ps1 -Mode Status",
@@ -23,7 +23,8 @@
     "blender:cinematic:build": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/blender/run-blender.ps1 -Mode CinematicBuild",
     "blender:cinematic:validate": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/blender/run-blender.ps1 -Mode CinematicValidate",
     "blender:mechanics:build": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/blender/run-blender.ps1 -Mode MechanicsBuild",
-    "blender:mechanics:validate": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/blender/run-blender.ps1 -Mode MechanicsValidate"
+    "blender:mechanics:validate": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/blender/run-blender.ps1 -Mode MechanicsValidate",
+    "delivery:test": "node --test tools/update-service/test-github-delivery.mjs && python tools/delivery/test_github_release.py"
   },
   "dependencies": {
     "@noble/hashes": "2.4.0",

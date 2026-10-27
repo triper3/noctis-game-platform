@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "enabled": false,
+  "provider": "github-releases",
+  "repository": "triper3/forest-letters-downloads",
+  "version": "0.5.0",
+  "totalBytes": 2146853242,
+  "sha256": "495dd9d4b85b39b6a3ee965ab75fe4441e1f059857eda5690df1577ac5871b60"
+}

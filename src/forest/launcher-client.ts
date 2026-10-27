@@ -1,8 +1,8 @@
 /** Fixed native entry and bounded same-origin installer delivery. No installation probe. */
 export const FOREST_LAUNCH_URI = "noctis-games://launch/forest-letters?version=0.5.0";
-export const LAUNCHER_VERSION = "0.5.0";
-export const LAUNCHER_MANIFEST_PATH = "downloads/noctis/releases/v0.5.0/launcher-manifest.json";
-export const LAUNCHER_FILE_PATH = "downloads/noctis/releases/v0.5.0/NoctisLauncherSetup.exe";
+export const LAUNCHER_VERSION = "0.7.0";
+export const LAUNCHER_MANIFEST_PATH = "downloads/noctis/releases/v0.7.0/launcher-manifest.json";
+export const LAUNCHER_FILE_PATH = "downloads/noctis/releases/v0.7.0/NoctisLauncherSetup.exe";
 export const LAUNCHER_FILE_NAME = "NoctisLauncherSetup.exe";
 export const LAUNCHER_LIMIT = 64 * 1024 * 1024;
 export const LAUNCHER_MANIFEST_LIMIT = 16 * 1024;
