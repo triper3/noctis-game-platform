@@ -1,0 +1,59 @@
+ForestLetters / 林间来信 — artwork notices for the 0.3 living-forest release
+
+Current human companions — Epic MetaHuman foundations and ForestLetters adaptations
+https://www.unrealengine.com/eula/unreal
+https://www.metahuman.com/en-US/license
+Linen, Arlan, Zhou and Molina use Epic MetaHuman foundations, including the
+official face/DNA, RigLogic, skin and eyes. Project clothing, fitting, authored
+body interactions and runtime integration are adaptations. These characters
+and Epic components are not CC0 or entirely original ForestLetters artwork.
+The compiled game is distributed under the applicable Epic/Unreal terms;
+it is not a standalone redistribution of MetaHuman source or Core Data.
+Authoring details accompany LICENSES/LINEN-METAHUMAN-PROVENANCE.md and
+LICENSES/COMPANIONS-METAHUMAN-PROVENANCE.md in the game download.
+
+Fox — Alexei Ostapenko (alexanders823)
+Original artwork: https://sketchfab.com/3d-models/fox-4e37c303f8a241aaa2511bd9f3019273
+Artist: https://sketchfab.com/alexanders823
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+ForestLetters adaptation: measured bind/unit normalization, calm jaw/tail rest,
+real Rigify control binding, authored animations and game LODs; original UV
+and artist PBR retained. Later near-field geometry refinements, when included,
+are also ForestLetters modifications. The original author does not endorse
+ForestLetters. This attribution applies to the Fox artwork and its derivatives;
+it does not change the license of unrelated game code or artwork.
+
+Official Blender human base mesh bundle — Dan Ulrich / Blender Studio
+https://www.blender.org/download/demo-files/
+https://download.blender.org/demo/asset-bundles/human-base-meshes/
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+This bundle was used by the earlier Linen prototype; it is not the foundation
+of the current MetaHuman presentation. Earlier prototype/reference assets,
+when retained in the compiled package, remain covered by this attribution.
+
+Poly Haven — CC0 scanned environment assets and PBR textures
+https://polyhaven.com/license
+Detailed source IDs and author records remain in the accompanying project
+source manifests; game tree conversion, placement and materials are modified.
+
+Original animal sources by CDmir (Cestmir Dammer) and TinyWorlds
+https://opengameart.org/content/rabbit-0
+https://opengameart.org/content/deer-female
+https://opengameart.org/content/undead-squirrel-animated
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Adapted models are modified for natural appearance, rigging and game actions.
+
+Noto Sans CJK SC Regular — SIL Open Font License 1.1
+The complete font license is distributed in ../Fonts/OFL.txt.
+
+Tree BOX projection / color bridge: adapted from Blender Cycles.
+https://github.com/blender/blender/blob/blender-v4.5-release/intern/cycles/kernel/svm/image.h
+Copyright 2011-2022 Blender Foundation. Apache License 2.0.
+ForestLetters changes: Python / Unreal material-node implementation, physical
+source units, independent projection conventions and explicit vertex colors.
+The complete Apache license is distributed in Apache-2.0.txt beside this file.
+
+Animal surface/rig/animation adaptations and original scenery are described
+by the accompanying provenance records. Artwork license attribution does not
+imply that every animal passed photographic-quality or performance acceptance.

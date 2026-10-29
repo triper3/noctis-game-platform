@@ -1,0 +1,1 @@
+Original deterministic Python standard-library synthesis. No sampled recording, borrowed music or third-party sound. Recipe: Scripts/quality02/boat_motor_audio.py.

@@ -1,0 +1,6 @@
+Forest Letters original synthesized audio
+Generated with Scripts/generate_forest_audio.py, fixed seed 5260105.
+These files are programmatically authored sounds, not outdoor field recordings, not sampled instruments, and not a claim of studio orchestral production.
+No external musical composition, voice, recording, sample pack, or paid plugin is used.
+Both musical stems are 48 kHz stereo, 16-bit PCM, 32 seconds, 60 BPM, eight 4/4 bars. Environment tracks are 48 kHz mono, 30 seconds.
+The manifest records byte hashes and measured peak values. Real hardware playback and Unreal import/mix verification are separate steps.

@@ -6,7 +6,7 @@ export const MEMORY_LIMIT = 512 * 1024 * 1024;
 export const MANIFEST_LIMIT = 256 * 1024;
 export const SHA_PATTERN = /^[a-f0-9]{64}$/i;
 export const DOWNLOAD_ROOT = "downloads/forest-letters/";
-export const FOREST_RELEASE_ROOT = `${DOWNLOAD_ROOT}releases/v0.5.0/`;
+export const FOREST_RELEASE_ROOT = `${DOWNLOAD_ROOT}releases/v0.6.0/`;
 export const FOREST_MANIFEST_PATH = `${FOREST_RELEASE_ROOT}manifest.json`;
 
 export function forestPartPath(version: string, index: number): string {

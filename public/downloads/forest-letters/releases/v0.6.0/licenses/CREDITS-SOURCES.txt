@@ -1,0 +1,124 @@
+林间来信 / Forest Letters v0.6.0
+
+第三方森林素材：Poly Haven，CC0-1.0。
+许可：https://polyhaven.com/license
+CC0 法律文本：https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+fern_02
+https://polyhaven.com/a/fern_02
+作者：{"Rob Tuytel": "scanning", "Rico Cilliers": "modeling"}
+许可：CC0-1.0
+
+grass_medium_01
+https://polyhaven.com/a/grass_medium_01
+作者：{"Rob Tuytel": "Photography", "Rico Cilliers": "Modeling"}
+许可：CC0-1.0
+
+rock_moss_set_01
+https://polyhaven.com/a/rock_moss_set_01
+作者：{"Kless Gyzen": "All"}
+许可：CC0-1.0
+
+fir_sapling
+https://polyhaven.com/a/fir_sapling
+作者：{"Rob Tuytel": "photography", "Rico Cilliers": "modeling"}
+许可：CC0-1.0
+
+forest_ground_04
+https://polyhaven.com/a/forest_ground_04
+作者：{"Rob Tuytel": "Photography, Processing", "Rico Cilliers": "Minor adjustment"}
+许可：CC0-1.0
+
+pine_bark
+https://polyhaven.com/a/pine_bark
+作者：{"Dimitrios Savva": "All"}
+许可：CC0-1.0
+
+rocky_trail
+https://polyhaven.com/a/rocky_trail
+作者：{"Amal Kumar": "All"}
+许可：CC0-1.0
+
+weathered_planks
+https://polyhaven.com/a/weathered_planks
+作者：{"Dario Barresi": "Processing", "Dimitrios Savva": "Photography"}
+许可：CC0-1.0
+
+
+rough_wood
+https://polyhaven.com/a/rough_wood
+作者：{"Rob Tuytel": "All"}
+许可：CC0-1.0
+
+
+wood_floor_worn
+https://polyhaven.com/a/wood_floor_worn
+作者：{"Dimitrios Savva": "All"}
+许可：CC0-1.0
+
+
+rock_face_03
+https://polyhaven.com/a/rock_face_03
+作者：{"Dario Barresi": "Photography", "Rico Cilliers": "Processing"}
+许可：CC0-1.0
+
+
+roof_slates_02
+https://polyhaven.com/a/roof_slates_02
+作者：{"Rob Tuytel": "All"}
+许可：CC0-1.0
+
+
+fir_tree_01
+https://polyhaven.com/a/fir_tree_01
+作者：{"Rob Tuytel": "photography", "Rico Cilliers": "modeling"}
+许可：CC0-1.0
+https://polyhaven.com/license
+
+Leaf001
+https://ambientcg.com/a/Leaf001
+作者：{"ambientCG / Lennart Demes": "asset creator and publisher"}
+许可：CC0-1.0
+https://docs.ambientcg.com/license/
+
+Leaf002
+https://ambientcg.com/a/Leaf002
+作者：{"ambientCG / Lennart Demes": "asset creator and publisher"}
+许可：CC0-1.0
+https://docs.ambientcg.com/license/
+
+birch_bark_adrian_pelletier
+https://pixnio.com/flora-plants/trees/birch-trees-pictures/nature-texture-tree-birch-bark-wood-old-pattern
+作者：{"Adrian Pelletier": "photography"}
+许可：CC0-1.0
+https://pixnio.com/creative-commons-license
+
+本0.6.0发行保留伙伴、小屋日程、河岸四季、田野动物与星夜，并新增伙伴语音与真实动物叫声。
+四位伙伴使用Epic MetaHuman派生人体、脸部DNA及相关运行组件，并含本项目制作的衣装与动作。
+狐狸模型为Alexei Ostapenko的CC BY 4.0作品的派生；兔、鹿基础为CC0。完整归属见随包各来源文件。
+建筑道具、田野景物、部分动物、阔叶/白桦及快艇几何为本项目原创。
+原有配乐、环境底层与快艇声为项目程序合成；0.4伙伴台词由Kokoro中文模型离线合成，0.5使用Qwen3-TTS预设声线离线制作71段情感/情境对白，牛/绿头鸭/欧洲红胸鸲叫声来自作者公开的CC0真实录音。
+Epic/Unreal Engine 相关运行组件适用其各自许可；CC0/OFL不覆盖整个游戏或引擎。
+Unreal Engine 许可：https://www.unrealengine.com/eula/unreal
+
+当前0.5：71段情感与情境伙伴对白，保留9段真实动物录音。旧0.4配音来源记录随包保留。
+Kokoro-82M-v1.1-zh：Apache License 2.0，模型revision 01e7505bd6a7a2ac4975463114c3a7650a9f7218。
+模型：https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh；推理：https://github.com/hexgrad/kokoro
+Freesound录音作者与逐项来源、处理及格式限制见 LICENSES/VOICE-WILDLIFE-ATTRIBUTION.txt。
+Kokoro Apache全文见 LICENSES/KOKORO-APACHE-2.0.txt；模型权重和推理环境不随玩家成品提供。
+
+0.5修复曝光缓存、调时后旧目标和门廊台阶/切角卡住；71段原创中文对白按情境和近期记录轮换。
+Qwen代码/模型适用Apache License 2.0；无声音克隆、运行时TTS或完整自动口型。
+
+0.6.0新增内容与许可：
+六位桃源居民、常春隐秘山谷、村落与实体门灯日常；新增72句离线制作的居民对白，保留原71句伙伴情境对白及9段真实动物录音。
+六居民各10句玩家对白、2句邻里交流；Qwen3-TTS官方stock音色离线合成，无真人声音克隆、运行时TTS或联网推理。
+新增居民对白代码/模型许可Apache-2.0；原文及制作说明见TAOYUAN-RESIDENTS-QWEN-APACHE-2.0.txt、TAOYUAN-RESIDENTS-VOICE-PROVENANCE.md。
+六居民的Epic派生人体、脸部DNA、RigLogic、基础服装及技术动作适用Epic/Unreal条款，非CC0、非全原创人物或真人动捕。
+衣装、互动动作、山体与村落制作保留项目自己的可编辑源；扫描材质复用既有Poly Haven CC0来源，不将第三方素材标作原创。
+NVIDIA DLSS UE5.8插件8.9.0 / DLSS超分辨率：专有NVIDIA许可，全文见NVIDIA-DLSS-LICENSE.txt。
+NVIDIA来源：https://developer.nvidia.com/rtx/dlss
+只使用DLSS超分辨率；不含已启用的帧生成。性能档调整光照、反射、阴影，有画质取舍；不支持DLSS时使用引擎回退。
+Epic许可：https://www.unrealengine.com/eula/unreal
+MetaHuman许可：https://www.unrealengine.com/eula/mhc
+这些许可不把整个游戏或引擎变成CC0。制作软件和模型权重不随玩家包分发。

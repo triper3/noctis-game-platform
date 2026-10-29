@@ -1,0 +1,30 @@
+// Pure fixed06 contract boundaries; no source checkout or cloud mutation.
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {makeRelease06,LAUNCHER,BASE_INVENTORY_SHA,githubRelease,validateInventory} from './prepare-release06.mjs';
+const here=dirname(fileURLToPath(import.meta.url));
+const key=await readFile(resolve(here,'releases/v0.5.0-github-delivery/public-key.xml'),'utf8');
+const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+const inventory=Buffer.from(JSON.stringify({schema:1,files:['ForestLetters.exe','ForestLetters/Binaries/Win64/ForestLetters.exe','ForestLetters/Content/Paks/ForestLetters.ucas'].map(path=>({path,bytes:4,sha256:'a'.repeat(64)}))}));
+const body=Buffer.from('data');
+const manifest={schema:1,status:'ready',version:'0.6.0',fileName:'ForestLetters-Windows-v0.6.0.zip',totalBytes:body.length,sha256:hash(body),parts:[{index:1,path:'downloads/forest-letters/releases/v0.6.0/ForestLetters-Windows-v0.6.0.zip.part001',bytes:body.length,sha256:hash(body)}]};
+const make=(extra={})=>makeRelease06({manifest,inventoryBytes:inventory,publicKey:key,launcher:LAUNCHER,...extra});
+const checks=[];
+function check(name,fn){fn();checks.push(name);}
+check('Fixed06 copies parts to github without mutating the webpage manifest',()=>{const result=make();assert.equal(result.template.game.release.parts[0].volume,'github');assert(!Object.hasOwn(manifest.parts[0],'volume'));assert.equal(result.settings.sequenceBase,600000000000);assert.equal(result.template.game.savesFrom,'0.5.0');assert.equal(result.template.game.minimumLauncher,'0.7.0');assert(!result.template.game.delta);});
+check('Production public identity cannot be replaced',()=>assert.throws(()=>make({publicKey:key+'corrupt'})));
+check('Accepted07 direct installer cannot be redirected',()=>{assert.throws(()=>make({launcher:{...LAUNCHER,url:'https://attacker.invalid/setup.exe'}}));});
+check('No old release can be silently resigned as06',()=>{assert.throws(()=>make({manifest:{...manifest,version:'0.5.0'}}));});
+check('Legacy Sites volumes cannot enter fixed06',()=>{assert.throws(()=>make({manifest:{...manifest,parts:[{...manifest.parts[0],volume:'y'}]}}));});
+check('Traversal is rejected before the Worker build',()=>{assert.throws(()=>make({manifest:{...manifest,parts:[{...manifest.parts[0],path:'../../private'}]}}));});
+check('Actual .NET512 part budget is enforced',()=>{assert.throws(()=>githubRelease({...manifest,parts:Array(513).fill(manifest.parts[0])}));});
+check('Actual07 inventory256 member budget rejects257',()=>{const value=JSON.parse(inventory);for(let i=0;i<254;i++)value.files.push({path:`Engine/Content/fixture-${i}.bin`,bytes:1,sha256:'a'.repeat(64)});assert.equal(value.files.length,257);assert.throws(()=>validateInventory(Buffer.from(JSON.stringify(value))));});
+check('Case-insensitive inventory duplicates are rejected',()=>{const value=JSON.parse(inventory);value.files.push({...value.files[0],path:'forestletters.EXE'});assert.throws(()=>validateInventory(Buffer.from(JSON.stringify(value))));});
+check('Player saves cannot enter the published inventory',()=>{const value=JSON.parse(inventory);value.files.push({path:'Saved/SaveGames/ForestLetters_A.sav',bytes:4,sha256:'a'.repeat(64)});assert.throws(()=>validateInventory(Buffer.from(JSON.stringify(value))));});
+check('Optional delta must only contain target inventory members',()=>{const delta={fromVersion:'0.5.0',fromInventorySHA:BASE_INVENTORY_SHA,release:{...manifest,fileName:'ForestLetters-Delta-v0.5.0-to-v0.6.0.zip'},files:{schema:1,files:[{path:'private.key',bytes:4,sha256:'a'.repeat(64)}]}};assert.throws(()=>make({delta,notes:'Fixture delta for contract rejection'}));});
+check('Optional delta must pin the actual05 base inventory',()=>{const delta={fromVersion:'0.5.0',fromInventorySHA:'b'.repeat(64),release:{...manifest,fileName:'ForestLetters-Delta-v0.5.0-to-v0.6.0.zip'},files:{schema:1,files:[JSON.parse(inventory).files[0]]}};assert.throws(()=>make({delta,notes:'Fixture wrong base'}));});
+check('Valid optional shared-prefix delta gets fixed GitHub hosting',()=>{const delta={fromVersion:'0.5.0',fromInventorySHA:BASE_INVENTORY_SHA,release:{...manifest,fileName:'ForestLetters-Delta-v0.5.0-to-v0.6.0.zip'},files:{schema:1,files:[JSON.parse(inventory).files[0]]}};const result=make({delta,notes:'Fixture optional file-level delta'});assert.equal(result.template.game.delta.hosting.provider,'github-releases');assert.equal(result.template.game.delta.release.parts[0].volume,'github');});
+console.log(JSON.stringify({status:'pass',passed:checks.length,failed:0,checks,network:false,productionPrivateKeyRead:false,published:false}));

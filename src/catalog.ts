@@ -54,7 +54,7 @@ export const DEFAULT_GAMES: GameSlot[] = [
     title: "林间来信",
     subtitle: "LET THE WORLD SLOW DOWN",
     description:
-      "在四季森林中认识伙伴与小动物。v0.5 带来71段情感对白，修复调时后的人物行走与曝光缓存，延续小屋日常、自然声、来信与湖岸。Windows 第一人称独立游戏。",
+      "走进常春山谷，认识六位新邻居，体验门灯与小屋日常。v0.6 加入DLSS超分辨率和均衡性能档，保留四季森林、伙伴对白、来信与湖岸。Windows 第一人称独立游戏。",
     genre: "休闲治愈",
     status: "ready",
     theme: "emerald",
@@ -116,11 +116,12 @@ export function upgradeBundledCatalog(games: GameSlot[]): { games: GameSlot[]; u
   const forest02 = { ...DEFAULT_GAMES[1], description: "走进六百米森林，认识伙伴与林间小动物。v0.2 可坐下交谈、沿溪涉水、驾驶快艇穿过湖面，在昼夜与天气变化中拆开来信。Windows 第一人称独立游戏。" };
   const forest03 = { ...DEFAULT_GAMES[1], description: "在四季森林中认识伙伴与小动物。v0.3 增添专属小屋与生活日程、金色麦田、水车和星夜，保留来信、湖岸与快艇。Windows 第一人称独立游戏。" };
   const forest04 = { ...DEFAULT_GAMES[1], description: "在四季森林中认识伙伴与小动物。v0.4 加入伙伴中文配音、真实动物声音和启动器内检查更新，延续小屋日常、麦田水车、来信与湖岸。Windows 第一人称独立游戏。" };
+  const forest05 = { ...DEFAULT_GAMES[1], description: "在四季森林中认识伙伴与小动物。v0.5 带来71段情感对白，修复调时后的人物行走与曝光缓存，延续小屋日常、自然声、来信与湖岸。Windows 第一人称独立游戏。" };
   let updated = 0;
   return { games: games.map(entry => {
     const index = legacy.findIndex(old => old.id === entry.id);
     if (index < 0) return entry;
-    const originals = index === 1 ? [legacy[index], previousForest, forest01, forest02, forest03, forest04] : index === 2 ? [legacy[index], previousFrontier] : [legacy[index]];
+    const originals = index === 1 ? [legacy[index], previousForest, forest01, forest02, forest03, forest04, forest05] : index === 2 ? [legacy[index], previousFrontier] : [legacy[index]];
     if (!originals.some(old => Object.keys(old).every(key => entry[key as keyof GameSlot] === old[key as keyof GameSlot]))) return entry;
     updated++;
     return { ...DEFAULT_GAMES[index] };

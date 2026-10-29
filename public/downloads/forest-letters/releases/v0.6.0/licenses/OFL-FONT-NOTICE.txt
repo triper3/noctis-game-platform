@@ -1,0 +1,4 @@
+© 2014-2021 Adobe (http://www.adobe.com/).
+Noto Sans CJK SC Regular
+https://github.com/notofonts/noto-cjk
+SIL Open Font License 1.1; full license accompanies this notice.

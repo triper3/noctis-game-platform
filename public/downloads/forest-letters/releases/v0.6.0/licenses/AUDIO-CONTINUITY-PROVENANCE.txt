@@ -1,0 +1,5 @@
+Original deterministic synthesis: no field recordings, sampled instruments, borrowed music, voices or paid plugins. Nature timbres are stylized, not a claim of species-accurate recordings.
+Generator: Scripts/quality02/nature_audio.py, fixed seed 526021008.
+Eight stereo 48 kHz PCM sources; 128 s music and 72 s ambience.
+Old SourceAssets/Audio and Quality02/Audio are untouched.
+Measurements are PCM peak/RMS, not LUFS or listening approval. The 60 s preview is an offline mix, not Unreal output.

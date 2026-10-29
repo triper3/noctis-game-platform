@@ -8,6 +8,7 @@ import type { ForestDownloadManifest } from "./download-manifest.ts";
 const HASH = "aB".repeat(32);
 
 const historicalPins = {
+  "0.5.0": "9834768386ea97ad28ca2c4b06f3992cb3ae12f93600bfa29ce0fb95075af542",
   "0.1.0": "e365e4eaf21478d64106da3371b3312f295d6b4a5520c0efcaa1482410f79846",
   "0.2.0": "d38aef2ca1fc50c8f515ccdbc0ad5aa1c22ee17608633231182dd0f412b66a39",
   "0.3.0": "3ede381edacc8d96d6cd254b0576510ece4572e876a748b431cab41250375919",
@@ -141,7 +142,7 @@ test("distribution volumes are fixed to the published release and cannot introdu
 });
 
 test("0.2 artifacts have an independent immutable release path, without replacing legacy 0.1", () => {
-  assert.equal(FOREST_MANIFEST_PATH, "downloads/forest-letters/releases/v0.5.0/manifest.json");
+  assert.equal(FOREST_MANIFEST_PATH, "downloads/forest-letters/releases/v0.6.0/manifest.json");
   assert.equal(forestPartPath("0.1.0", 13), "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part013");
   assert.equal(forestPartPath("0.2.0", 13), "downloads/forest-letters/releases/v0.2.0/ForestLetters-Windows-v0.2.0.zip.part013");
   const current = manifest([1]);
@@ -213,8 +214,7 @@ test("historical0.4 preserves exact archive and origin metadata while its payloa
 });
 
 test("0.5 pins all 103 parts to independent Y-AG sources and retains the exact package identity", () => {
-  const publicRoot = new URL("../../public/", import.meta.url);
-  const release = validateForestManifest(JSON.parse(readFileSync(new URL(FOREST_MANIFEST_PATH, publicRoot), "utf8")));
+  const release = historicalRelease("0.5.0");
   assert.equal(release.version, "0.5.0");
   assert.equal(release.totalBytes, 2146853242);
   assert.equal(release.sha256, "495dd9d4b85b39b6a3ee965ab75fe4441e1f059857eda5690df1577ac5871b60");
@@ -232,4 +232,20 @@ test("0.5 pins all 103 parts to independent Y-AG sources and retains the exact p
     delete invalid.parts[index].volume;
     assert.throws(() => validateForestManifest(invalid));
   }
+});
+
+test("current0.6 pins the actual158-part GitHub package and79-member inventory without Site volume routing", () => {
+  const publicRoot = new URL("../../public/", import.meta.url);
+  const release = validateForestManifest(JSON.parse(readFileSync(new URL(FOREST_MANIFEST_PATH, publicRoot), "utf8")));
+  assert.equal(release.version, "0.6.0");
+  assert.equal(release.totalBytes, 3306215058);
+  assert.equal(release.sha256, "7b53a0c8e22f0b2b62928b01e1c44563d3c8ea3acb509ab8bb71c9a7ce0bad3d");
+  assert.equal(release.parts.length, 158);
+  for (const part of release.parts) {
+    assert.equal(part.volume, undefined);
+    assert.equal(existsSync(new URL(part.path, publicRoot)), false);
+  }
+  const inventory = readFileSync(new URL("downloads/forest-letters/releases/v0.6.0/game-files.json", publicRoot));
+  assert.equal(createHash("sha256").update(inventory).digest("hex"), "cefc5fc0a7b577d4ecb5bae4177005c16fc51c20582c703bd9864843473087f1");
+  assert.equal(JSON.parse(inventory.toString("utf8")).files.length, 79);
 });

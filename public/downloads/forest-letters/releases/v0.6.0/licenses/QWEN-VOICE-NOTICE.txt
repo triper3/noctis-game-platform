@@ -1,0 +1,19 @@
+Forest Letters - expressive dialogue local candidate, 2026-10-21
+
+71 original Chinese dialogue/performance directions are authored for NOCTIS.
+Speech is synthesized offline with Qwen3-TTS-12Hz-1.7B-CustomVoice,
+published by the Qwen Team, Alibaba Cloud, under Apache License 2.0.
+Official project: https://github.com/QwenLM/Qwen3-TTS
+Model: https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice
+Pinned model revision: 0c0e3051f131929182e2c023b9537f8b1c68adfe
+
+Official stock voices: Dylan (Arlan), Eric (Zhou), Vivian (Molina),
+Serena (Linen). Character names do not identify the original voice performers.
+No third-party human voice recording or human voice clone was used.
+The game plays cooked audio only. It includes no TTS model, Python runtime,
+cloud synthesis connection or inference service.
+
+The nine animal recordings and their existing credits remain in VoiceWildlife04.
+Other art, font, MetaHuman and engine licenses remain applicable; this notice
+does not relicense the entire game as Apache-2.0 or public domain.
+Full Apache-2.0 license is provided alongside this notice.

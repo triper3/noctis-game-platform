@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "inputs": [
+    {
+      "source": "Builds/Distribution/v0.6.0/manifest.json",
+      "bytes": 38048,
+      "sha256": "1881060b7786eb347ced4064b2b6e775d8675b8883648da36396223fc31e194e"
+    },
+    {
+      "source": "Builds/Distribution/v0.6.0/game-files.json",
+      "bytes": 14673,
+      "sha256": "cefc5fc0a7b577d4ecb5bae4177005c16fc51c20582c703bd9864843473087f1"
+    }
+  ],
+  "inventorySHA": "cefc5fc0a7b577d4ecb5bae4177005c16fc51c20582c703bd9864843473087f1",
+  "launcherSHA": "99c5e4a66ce06a5e2cd744d8a0876bed0e8acf2ab2d58c2924eaf501a3500026",
+  "productionPrivateKeyRead": false
+}

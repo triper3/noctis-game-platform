@@ -127,6 +127,14 @@ test("untouched 0.3 forest description upgrades while user edits remain intact",
   assert.deepEqual(upgradeBundledCatalog([old, edited, renamed]), { games: [DEFAULT_GAMES[1], edited, renamed], updated: 1 });
 });
 
+test("untouched05 forest description upgrades to06 without overwriting personal cards", () => {
+  const old = { ...DEFAULT_GAMES[1], description: "在四季森林中认识伙伴与小动物。v0.5 带来71段情感对白，修复调时后的人物行走与曝光缓存，延续小屋日常、自然声、来信与湖岸。Windows 第一人称独立游戏。" };
+  const edited = { ...old, description: old.description + " 我的旅程。" };
+  const renamed = { ...old, title: "我的森林" };
+  assert.deepEqual(upgradeBundledCatalog([old, edited, renamed]), { games: [DEFAULT_GAMES[1], edited, renamed], updated: 1 });
+  assert.ok(DEFAULT_GAMES[1].description.includes("v0.6"));
+});
+
 test("URLs reject unsafe schemes and browser slash ambiguities for links and covers", () => {
   const rejected = [
     "javascript:alert(1)",

@@ -3,7 +3,7 @@
   "enabled": true,
   "provider": "github-releases",
   "repository": "triper3/forest-letters-downloads",
-  "version": "0.5.0",
-  "totalBytes": 2146853242,
-  "sha256": "495dd9d4b85b39b6a3ee965ab75fe4441e1f059857eda5690df1577ac5871b60"
+  "version": "0.6.0",
+  "totalBytes": 3306215058,
+  "sha256": "7b53a0c8e22f0b2b62928b01e1c44563d3c8ea3acb509ab8bb71c9a7ce0bad3d"
 }

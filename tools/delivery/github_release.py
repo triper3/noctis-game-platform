@@ -7,11 +7,13 @@ LFS, public source export or duplicate whole-game ZIP is created.
 import argparse
 import concurrent.futures
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -144,7 +146,8 @@ def selected_release(remote,version):
     require(len(candidates)<=1,'Multiple drafts share this tag; never create or overwrite another')
     return candidates[0] if candidates else None
 
-def publish(plan,remote,create_repository=False,prune=False,activation_check=verify_activation,progress=None):
+def publish(plan,remote,create_repository=False,prune=False,activation_check=verify_activation,progress=None,stage_only=False):
+    require(not (stage_only and prune),'Draft-only staging cannot prune previous assets')
     require(plan['schema']==1 and plan['repository']==REPOSITORY and re.fullmatch(r'\d+\.\d+\.\d+',plan['version']),'Invalid selected release')
     require(plan['fingerprint']==canonical(plan),'Plan changed after review')
     require(1<=len(plan['assets'])<=1000 and len({a['name'] for a in plan['assets']})==len(plan['assets']),'Invalid/duplicate asset list')
@@ -160,7 +163,9 @@ def publish(plan,remote,create_repository=False,prune=False,activation_check=ver
     metadata=MARKER+'\n'+json.dumps(dict(fingerprint=plan['fingerprint'],names=[a['name'] for a in plan['assets']]),separators=(',',':'))
     if release is None:release=remote.request('POST',prefix+'/releases',dict(tag_name=tag,name='林间来信 '+plan['version'],body=metadata,draft=True,prerelease=False))
     require(release['body']==metadata,'Existing release has different provenance; never overwrite or move its tag')
-    release_path=prefix+'/releases/'+str(release['id'])
+    require(not stage_only or release['draft'],'Release is already public; draft-only staging cannot change its publication state')
+    release_id=release['id']
+    release_path=prefix+'/releases/'+str(release_id)
     existing={a['name']:a for a in remote.pages(release_path+'/assets')}
     def transfer(asset):
         old=existing.get(asset['name'])
@@ -170,9 +175,30 @@ def publish(plan,remote,create_repository=False,prune=False,activation_check=ver
             return asset['name']
         require(release['draft'],'Published release is immutable; missing asset cannot be silently added')
         body=materialize(asset)
-        result=remote.request('POST',release_path+'/assets',body=body,name=asset['name'])
+        state='uploaded'
+        for attempt in range(3):
+            try:
+                result=remote.request('POST',release_path+'/assets',body=body,name=asset['name'])
+                break
+            except urllib.error.HTTPError:
+                # HTTPError is a URLError subclass, but HTTP/contract failures
+                # are not evidence that retransmission is safe.
+                raise
+            except (urllib.error.URLError,TimeoutError,ConnectionError,http.client.IncompleteRead):
+                current=remote.request('GET',release_path)
+                require(current and current['id']==release_id and current['body']==metadata and current['draft'],'Release changed after an interrupted upload; no retransmission allowed')
+                matches=[row for row in remote.pages(release_path+'/assets') if row['name']==asset['name']]
+                require(len(matches)<=1,'Repeated remote asset name after interrupted upload; no overwrite allowed')
+                if matches:
+                    result=matches[0]
+                    require(result.get('state')=='uploaded' and result['size']==asset['bytes'] and result.get('digest')=='sha256:'+asset['sha256'],'Interrupted upload left a different/incomplete asset; no automatic overwrite or delete')
+                    state='recovered'
+                    break
+                if attempt==2:
+                    raise
+                time.sleep(2**attempt)
         require(result and result.get('state')=='uploaded' and result['size']==asset['bytes'] and result.get('digest')=='sha256:'+asset['sha256'],'Uploaded GitHub digest differs or unavailable; draft remains inactive')
-        if progress:progress(asset,'uploaded')
+        if progress:progress(asset,state)
         return asset['name']
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         uploaded=list(pool.map(transfer,plan['assets']))
@@ -188,6 +214,10 @@ def publish(plan,remote,create_repository=False,prune=False,activation_check=ver
         tag=prior.get('tag_name','')
         require(re.fullmatch(r'v\d+\.\d+\.\d+',tag),'Managed release tag is not recognized; preserve all previous assets')
         require(tuple(map(int,tag[1:].split('.'))) < selected,'A newer managed release exists; refuse rollback activation or cleanup')
+    if stage_only:
+        staged=selected_release(remote,plan['version'])
+        require(staged and staged['id']==release['id'] and staged['body']==metadata and staged['draft'],'Draft publication state changed while uploading; staging cannot confirm an inactive release')
+        return dict(success=True,repository=REPOSITORY,version=plan['version'],releaseId=release['id'],assets=len(assets),draft=True,published=False,stageOnly=True,removedOlderAssets=[],latestOnlyPruningRequested=False,sourceRepositoriesChanged=False,url=staged.get('html_url'))
     activated=release if not release['draft'] else remote.request('PATCH',release_path,dict(draft=False,make_latest='true'))
     require(activated and not activated['draft'],'Activation not confirmed; no old payload cleanup')
     removed=[]
@@ -201,18 +231,18 @@ def publish(plan,remote,create_repository=False,prune=False,activation_check=ver
                 if asset['name'] not in names:continue
                 remote.request('DELETE',prefix+'/releases/assets/'+str(asset['id']));removed.append(asset['name'])
             require(not any(a['name'] in names for a in remote.pages(prefix+'/releases/'+str(prior['id'])+'/assets')),'Older managed assets remain; latest-only cleanup not verified')
-    return dict(success=True,repository=REPOSITORY,version=plan['version'],releaseId=release['id'],assets=len(assets),removedOlderAssets=removed,latestOnlyPruningRequested=prune,sourceRepositoriesChanged=False,url=activated.get('html_url'))
+    return dict(success=True,repository=REPOSITORY,version=plan['version'],releaseId=release['id'],assets=len(assets),draft=False,published=True,stageOnly=False,removedOlderAssets=removed,latestOnlyPruningRequested=prune,sourceRepositoriesChanged=False,url=activated.get('html_url'))
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);sub=parser.add_subparsers(dest='mode',required=True)
     prepare_cmd=sub.add_parser('plan');prepare_cmd.add_argument('--native',required=True);prepare_cmd.add_argument('--launcher',required=True);prepare_cmd.add_argument('--output',required=True)
-    publish_cmd=sub.add_parser('publish');publish_cmd.add_argument('--plan',required=True);publish_cmd.add_argument('--apply',action='store_true');publish_cmd.add_argument('--create-download-repository',action='store_true');publish_cmd.add_argument('--prune-older-managed-assets',action='store_true');publish_cmd.add_argument('--receipt',required=True)
+    publish_cmd=sub.add_parser('publish');publish_cmd.add_argument('--plan',required=True);publish_cmd.add_argument('--apply',action='store_true');publish_cmd.add_argument('--create-download-repository',action='store_true');publish_modes=publish_cmd.add_mutually_exclusive_group();publish_modes.add_argument('--prune-older-managed-assets',action='store_true');publish_modes.add_argument('--stage-only',action='store_true');publish_cmd.add_argument('--receipt',required=True)
     args=parser.parse_args()
     if args.mode=='plan':
         plan=prepare(args.native,args.launcher,args.output);print(json.dumps(dict(success=True,plan=args.output,assets=len(plan['assets']),bytes=sum(a['bytes'] for a in plan['assets']),published=False)))
     else:
         require(args.apply,'Publication requires explicit --apply after user review')
-        result=publish(read(args.plan),GitHub(os.environ.get('GITHUB_TOKEN')),args.create_download_repository,args.prune_older_managed_assets)
+        result=publish(read(args.plan),GitHub(os.environ.get('GITHUB_TOKEN')),args.create_download_repository,args.prune_older_managed_assets,stage_only=args.stage_only)
         Path(args.receipt).write_text(json.dumps(result,indent=2),encoding='utf-8');print(json.dumps(result))
 
 if __name__=='__main__':main()

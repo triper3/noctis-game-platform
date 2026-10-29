@@ -1,0 +1,12 @@
+0.6.0新增内容与许可：
+六位桃源居民、常春隐秘山谷、村落与实体门灯日常；新增72句离线制作的居民对白，保留原71句伙伴情境对白及9段真实动物录音。
+六居民各10句玩家对白、2句邻里交流；Qwen3-TTS官方stock音色离线合成，无真人声音克隆、运行时TTS或联网推理。
+新增居民对白代码/模型许可Apache-2.0；原文及制作说明见TAOYUAN-RESIDENTS-QWEN-APACHE-2.0.txt、TAOYUAN-RESIDENTS-VOICE-PROVENANCE.md。
+六居民的Epic派生人体、脸部DNA、RigLogic、基础服装及技术动作适用Epic/Unreal条款，非CC0、非全原创人物或真人动捕。
+衣装、互动动作、山体与村落制作保留项目自己的可编辑源；扫描材质复用既有Poly Haven CC0来源，不将第三方素材标作原创。
+NVIDIA DLSS UE5.8插件8.9.0 / DLSS超分辨率：专有NVIDIA许可，全文见NVIDIA-DLSS-LICENSE.txt。
+NVIDIA来源：https://developer.nvidia.com/rtx/dlss
+只使用DLSS超分辨率；不含已启用的帧生成。性能档调整光照、反射、阴影，有画质取舍；不支持DLSS时使用引擎回退。
+Epic许可：https://www.unrealengine.com/eula/unreal
+MetaHuman许可：https://www.unrealengine.com/eula/mhc
+这些许可不把整个游戏或引擎变成CC0。制作软件和模型权重不随玩家包分发。
