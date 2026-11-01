@@ -142,7 +142,7 @@ test("distribution volumes are fixed to the published release and cannot introdu
 });
 
 test("0.2 artifacts have an independent immutable release path, without replacing legacy 0.1", () => {
-  assert.equal(FOREST_MANIFEST_PATH, "downloads/forest-letters/releases/v0.6.0/manifest.json");
+  assert.equal(FOREST_MANIFEST_PATH, "downloads/forest-letters/releases/v0.7.0/manifest.json");
   assert.equal(forestPartPath("0.1.0", 13), "downloads/forest-letters/ForestLetters-Windows-v0.1.0.zip.part013");
   assert.equal(forestPartPath("0.2.0", 13), "downloads/forest-letters/releases/v0.2.0/ForestLetters-Windows-v0.2.0.zip.part013");
   const current = manifest([1]);
@@ -234,9 +234,9 @@ test("0.5 pins all 103 parts to independent Y-AG sources and retains the exact p
   }
 });
 
-test("current0.6 pins the actual158-part GitHub package and79-member inventory without Site volume routing", () => {
+test("historical0.6 retains its actual158-part GitHub metadata after the07 channel selection", () => {
   const publicRoot = new URL("../../public/", import.meta.url);
-  const release = validateForestManifest(JSON.parse(readFileSync(new URL(FOREST_MANIFEST_PATH, publicRoot), "utf8")));
+  const release = validateForestManifest(JSON.parse(readFileSync(new URL("downloads/forest-letters/releases/v0.6.0/manifest.json", publicRoot), "utf8")));
   assert.equal(release.version, "0.6.0");
   assert.equal(release.totalBytes, 3306215058);
   assert.equal(release.sha256, "7b53a0c8e22f0b2b62928b01e1c44563d3c8ea3acb509ab8bb71c9a7ce0bad3d");

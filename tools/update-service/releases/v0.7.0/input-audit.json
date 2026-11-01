@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "inputs": [
+    {
+      "source": "Builds/Distribution/v0.7.0/manifest.json",
+      "bytes": 38527,
+      "sha256": "044918b425b695026f36536e73880535e19625f4dd63909a7725b0c865644881"
+    },
+    {
+      "source": "Builds/Distribution/v0.7.0/game-files.json",
+      "bytes": 15027,
+      "sha256": "76683d7ec201a3a5f2774db43bad61df65d2d234c0e57a461550f8c677d1598a"
+    },
+    {
+      "source": "Builds/Distribution/v0.7.0/delta-from-v0.6.0/delta-descriptor.json",
+      "bytes": 46998,
+      "sha256": "120174b01135b2d6a9c36adb17199210c504f7b1443c2092baf0ca635ff768a3"
+    }
+  ],
+  "inventorySHA": "76683d7ec201a3a5f2774db43bad61df65d2d234c0e57a461550f8c677d1598a",
+  "launcherSHA": "99c5e4a66ce06a5e2cd744d8a0876bed0e8acf2ab2d58c2924eaf501a3500026",
+  "productionPrivateKeyRead": false
+}

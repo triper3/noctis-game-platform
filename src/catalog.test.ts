@@ -132,7 +132,13 @@ test("untouched05 forest description upgrades to06 without overwriting personal 
   const edited = { ...old, description: old.description + " 我的旅程。" };
   const renamed = { ...old, title: "我的森林" };
   assert.deepEqual(upgradeBundledCatalog([old, edited, renamed]), { games: [DEFAULT_GAMES[1], edited, renamed], updated: 1 });
-  assert.ok(DEFAULT_GAMES[1].description.includes("v0.6"));
+  assert.ok(DEFAULT_GAMES[1].description.includes("v0.7"));
+});
+
+test("untouched06 forest card upgrades to07 while personal descriptions stay", () => {
+  const old = { ...DEFAULT_GAMES[1], description: "走进常春山谷，认识六位新邻居，体验门灯与小屋日常。v0.6 加入DLSS超分辨率和均衡性能档，保留四季森林、伙伴对白、来信与湖岸。Windows 第一人称独立游戏。" };
+  const personal = { ...old, description: old.description + " 我的旅程。" };
+  assert.deepEqual(upgradeBundledCatalog([old, personal]), { games: [DEFAULT_GAMES[1], personal], updated: 1 });
 });
 
 test("URLs reject unsafe schemes and browser slash ambiguities for links and covers", () => {
